@@ -50,7 +50,7 @@ La ventana no debe aplicarse indiscriminadamente. Al declararse una acción ordi
 
 Si existe al menos una intervención válida, mantener abierta la ventana hasta 10 segundos; si se produce una intervención, resolver inmediatamente sin agotar el tiempo restante. Si no existe ninguna oportunidad válida para el propio Kona ni para los demás Konas elegibles registrados, resolver inmediatamente, sin esperar los 10 segundos.
 
-No confundir **Prestar ropa** con transferir Newén: según el Estado Maestro vigente, Prestar ropa consume la participación del colaborador y aumenta en 1 el Peso de la Capacidad de quien conduce. Exaltar consume una parte del Newén del Kona que realiza la acción. Las Gracias no admiten estas ayudas; las Manifestaciones mantienen sus reglas específicas.
+No existe transferencia de Newén entre Konas. **Prestar ropa** no gasta ni entrega Newén: consume la participación del colaborador y aumenta en 1 el Peso de la Capacidad de quien conduce. **Exaltar** consume una parte del Newén del Kona que realiza la Exaltación. Las Gracias no admiten estas ayudas; las Manifestaciones mantienen sus reglas específicas.
 
 ### QA de aceptación
 
