@@ -1,0 +1,18 @@
+{
+  "version": "0.24.206-lab.6.19",
+  "candidate_zip": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.19_GRACIAS_BATALLA.zip",
+  "candidate_sha256": "3d1a12cdfe5b423a99a9b916f0eb4a3ab9b6082b38e0b8334585bd66d5de47a2",
+  "candidate_bytes": 8184425,
+  "zip_entries": 210,
+  "zip_crc": "PASS",
+  "test_suites": 23,
+  "pass_groups": 147,
+  "gracia_battle_matrix": {
+    "graces": 4,
+    "portes_per_grace": 3,
+    "combinations_passed": 12
+  },
+  "runtime_foundry": "PENDING",
+  "installed": false,
+  "current_h7": "meliaz-bridge-lab 0.24.206-lab.6.17"
+}
