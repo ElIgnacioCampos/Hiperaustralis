@@ -21,7 +21,7 @@ Costes: I = una parte de Newén; II = dos partes (la mitad); III = tres partes.
 
 1. El botón de Gracia abre el selector de Porte cuando corresponde.
 2. Al confirmar el Porte, descuenta inmediatamente el coste de Newén.
-3. Publica en chat sólo `[Kona] usó [Gracia]`.
+3. Publica en chat sólo `[Kona] usó [Gracia]` y conserva el control de copia existente.
 4. En combate registra en ese mismo acto la acción del Kona en el marcador de la ronda.
 5. Elimina el botón adicional «Registrar Gracia resuelta».
 6. Si el marcador rechaza el registro, elimina el anuncio y revierte el Newén si el valor no ha cambiado por otra operación.
@@ -40,7 +40,7 @@ El Bridge no tira dados ni aplica daño, Peso, bonificaciones o consecuencias po
 ## Artefacto candidato
 
 - Archivo: `MELIAZ_BRIDGE_LAB_0.24.206-lab.6.19_GRACIAS_BATALLA.zip`
-- SHA-256: `3d1a12cdfe5b423a99a9b916f0eb4a3ab9b6082b38e0b8334585bd66d5de47a2`
+- SHA-256: `2e4df7739ba2730c3a741eb4661e9bfc48750ef277141b5d1bbfaaebfba97020`
 - Tamaño: 8,184,425 bytes.
 - Entradas: 210.
 - CRC: PASS.
