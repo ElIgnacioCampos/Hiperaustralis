@@ -10,7 +10,7 @@ Se limita este bloque a las cuatro Gracias originales actualizadas. No incorpora
 
 | Oficio | Gracia | Porte I | Porte II | Porte III |
 |---|---|---|---|---|
-| Sabio | Pewma Rüpü | Percibir | Buscar / conducir Pu Kona por la Senda del Sueño | Inmiscuirse |
+| Sabio | Pewma | Percibir | Buscar / conducir Pu Kona por la Senda del Sueño | Inmiscuirse |
 | Cantor | Entonar | Conmover | Armonizar | Resonar con el Territorio |
 | Viajero | Franquear | El Viajero | El Viajero y uno o más acompañantes (acompañamiento parcial) | Todo Pu Kona |
 | Guerrero | Arremetida | Hasta dos Rivales | Hasta tres Rivales | Todos los Rivales que abarque la maniobra |
@@ -27,14 +27,45 @@ Costes: I = una parte de Newén; II = dos partes (la mitad); III = tres partes.
 6. Si el marcador rechaza el registro, elimina el anuncio y revierte el Newén si el valor no ha cambiado por otra operación.
 7. Fuera de combate conserva el gasto y el anuncio, sin registrar acción de ronda.
 
-El Bridge no tira dados ni aplica daño, Peso, bonificaciones o consecuencias por su cuenta. El jugador explica la Gracia en mesa y la LVDM la resuelve conforme al Estado Maestro. Arremetida conserva su regla específica; no se inventan efectos ofensivos para Pewma Rüpü, Entonar o Franquear.
+El Bridge no tira dados ni aplica daño, Peso, bonificaciones o consecuencias por su cuenta. El jugador explica la Gracia en mesa y la LVDM la resuelve conforme al Estado Maestro. Arremetida conserva su regla específica; no se inventan efectos ofensivos para Pewma, Entonar o Franquear.
+
+
+## Requisitos LVDM añadidos — ciclo por ronda y ventana de resolución
+
+### Interfaz Actuar por jugador
+
+1. Al comenzar el combate, abrir automáticamente Actuar en el cliente de cada jugador para su Kona elegible.
+2. La interfaz permanece abierta hasta que ese Kona actúe o pase.
+3. Al actuar o pasar, se cierra sólo en el cliente de ese jugador.
+4. Al comenzar la ronda siguiente, vuelve a abrirse automáticamente para cada Kona elegible que aún no haya actuado ni pasado en esa ronda.
+5. La acción de un jugador no cierra ni bloquea la interfaz de los demás. No reabrir repetidamente en la misma ronda si el jugador la cerró manualmente.
+6. Los incapacitados o participantes sin acción disponible no reciben apertura automática.
+
+### Ventana de resolución de 10 segundos
+
+La ventana no debe aplicarse indiscriminadamente. Al declararse una acción ordinaria, evaluar las intervenciones legalmente disponibles en esa ronda:
+
+- **Exaltar:** el Kona que conduce puede aportar una parte de su propio Newén si aún no Exaltó esa acción, no lo dejó preparado y conserva Newén suficiente.
+- **Prestar ropa:** otro Kona registrado en el combate puede colaborar si está habilitado, aún no consumió su participación en la ronda, no tiene otra acción/intervención pendiente y la acción admite la colaboración.
+
+Si existe al menos una intervención válida, mantener abierta la ventana hasta 10 segundos; si se produce una intervención, resolver inmediatamente sin agotar el tiempo restante. Si no existe ninguna oportunidad válida para el propio Kona ni para los demás Konas elegibles registrados, resolver inmediatamente, sin esperar los 10 segundos.
+
+No confundir **Prestar ropa** con transferir Newén: según el Estado Maestro vigente, Prestar ropa consume la participación del colaborador y aumenta en 1 el Peso de la Capacidad de quien conduce. Exaltar consume una parte del Newén del Kona que realiza la acción. Las Gracias no admiten estas ayudas; las Manifestaciones mantienen sus reglas específicas.
+
+### QA de aceptación
+
+- Combate nuevo: cada jugador elegible recibe automáticamente su interfaz Actuar.
+- Acción o Pasar de un jugador: se cierra sólo su interfaz.
+- Ronda siguiente: reapertura automática en los clientes elegibles.
+- Probar 10 segundos con (a) Exaltar disponible, (b) Prestar ropa disponible, (c) ambas disponibles, (d) ninguna disponible. En (d), resolución inmediata; en (a)-(c), máximo 10 segundos y resolución inmediata tras una intervención.
+- Verificar que un Kona ya usado, incapacitado o con otra acción pendiente no se ofrezca como colaborador.
 
 ## QA local
 
 - 23 suites Node: PASS.
 - 147 grupos de afirmaciones: PASS.
 - 12 combinaciones de las cuatro Gracias por los tres Portes: PASS.
-- Incluye validación de coste inmediato, anuncio, registro de acción, alias Pewma/Pewma Rüpü, fallo de registro con reversión y ausencia del botón extra.
+- Incluye validación de coste inmediato, anuncio, registro de acción, alias Pewma/Pewma, fallo de registro con reversión y ausencia del botón extra.
 - No equivale a D3 runtime en Foundry.
 
 ## Artefacto candidato
@@ -51,7 +82,7 @@ El Bridge no tira dados ni aplica daño, Peso, bonificaciones o consecuencias po
 ## Pendientes separados, no incluidos en este candidato
 
 - Mini contador Newén/Aguante en el centro del disco Actuar, sin agrandar ni desarmar.
-- Apertura automática de Actuar para cada jugador hasta que actúe o pase.
+- Apertura automática de Actuar para cada jugador al iniciar el combate y al comenzar cada nueva ronda; se cierra individualmente cuando ese jugador actúa o pasa. La acción de otro Kona no debe cerrar las interfaces ajenas.
 - Aviso automático sólo al GM al completar cuatro rondas, con el texto solicitado y cierre al pulsar Aceptar.
 - Hacer explícitos los estados y el uso de Mascota desde la interfaz.
 
