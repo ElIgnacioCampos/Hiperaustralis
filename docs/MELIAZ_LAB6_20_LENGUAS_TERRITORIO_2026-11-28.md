@@ -1,0 +1,59 @@
+# MELIAZ LAB.6.20 — Lenguas como Items de Territorio
+
+**Fecha:** 2026-11-28  
+**Estado:** candidato Bridge construido; D3 y alta nativa de Items pendientes.  
+**Base binaria exacta:** `MELIAZ_BRIDGE_LAB_0.24.206-lab.6.18_GALERIA256.zip`.  
+**Variante:** cada Lengua ocupa uno de los cuatro slots compartidos de Territorio.
+
+## Decisión de prueba
+
+Lenguas se incorpora como tipo de Item documental dentro de Territorio. Comparte los cuatro espacios existentes con Flora, Fauna, Funga y Bioma. No hay quinto slot ni sección paralela.
+
+Esta prueba contradice temporalmente la regla vigente del Estado Maestro, que mantiene Lenguas fuera de los cuatro espacios. **No se modifica el Maestro**: la variante requiere prueba y aprobación autoral antes de canonizarse.
+
+## Cambios del Bridge
+
+- `inferHiperaItemKind` reconoce `lengua` por flag de Bridge, `system.props.hipera_tipo` o namespace `hiperaustralis-lengua-item`.
+- El selector CI137 de Territorio acepta Items de tipo `lengua`.
+- El contador compartido incluye Lenguas, Flora, Fauna, Funga, Bioma y referencias Journal.
+- La cuadrícula existente de cuatro slots representa una Lengua igual que cualquier otro Item de Territorio.
+- La selección desde galería, el drag-and-drop, el control de duplicados, la retirada y la persistencia usan el mismo circuito de Territorio.
+- La identidad de duplicado se conserva mediante `flags.hiperaustralis-lengua-item.seedId` (LEN-01, etc.).
+- Se conserva la galería 256 px de LAB.6.18.
+- Se incorporan sin modificación los cuatro WebP RGBA aprobados: Mapudungun, Aymara, Kunsa y Nórdico.
+
+## Protección de datos anteriores
+
+No se borran ni migran los campos históricos `system.props.lengua_1..4` ni `flags.meliaz-bridge-lab.lenguasExtraV1`. La prueba opera mediante Items embebidos en el Actor; no reescribe el registro antiguo de Lenguas.
+
+## Pruebas locales
+
+- `node --check bridge.js`: PASS.
+- 17 aserciones locales: PASS.
+- Se verificó reconocimiento de Lengua por los tres mecanismos de tipo.
+- Se verificó el límite compartido de cuatro entradas, incluyendo referencias Journal.
+- Se verificó la identidad estable de LEN-01 para evitar duplicados.
+- Se verificó que la galería y ambas rutas de drag-and-drop admiten Lenguas.
+- Se verificó que el código histórico de Lenguas permanece intacto.
+- ZIP: 134 entradas; CRC PASS.
+- Los cuatro WebP del paquete coinciden byte a byte con el ZIP de origen y sus SHA-256 del manifiesto.
+
+## Artefacto candidato
+
+- Archivo: `MELIAZ_BRIDGE_LAB_0.24.206-lab.6.20_LENGUAS_TERRITORIO.zip`
+- Tamaño: 8,361,695 bytes.
+- SHA-256: `fae963189a4a3f59773e03295a4226fab210b742341e473873017eb54a384ba5`
+- No instalado.
+
+## Pendiente antes de probar en Foundry
+
+El ZIP de assets aporta cuatro WebP, no Items nativos. Las fichas editoriales v03 son candidatas, no plantillas Foundry. Antes de crear `Territorio/Lenguas` y los cuatro Items de prueba hay que cotejar el esquema real de un Item Flora/Fauna/Bioma existente y la carpeta del pack CI137. No se deben inventar plantillas, campos ni IDs de carpeta.
+
+Después:
+1. Crear sólo cuatro Items de prueba con identidad LEN-01 a LEN-04 y arte aprobado.
+2. Verificar en H7/copia experimental que aparecen en la galería Territorio.
+3. Probar mezcla de categorías hasta cuatro slots; el quinto debe rechazarse.
+4. Probar duplicado, retirada, persistencia tras recarga y drag-and-drop.
+5. Verificar que Códigos, Recetas, los campos históricos de Lenguas y los cuatro slots de Territorio anteriores no sufren regresión.
+
+**No instalar hasta completar el alta nativa de Items y confirmar que el mundo es una copia experimental autorizada.**
