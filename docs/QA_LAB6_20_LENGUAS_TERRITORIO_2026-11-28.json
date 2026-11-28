@@ -1,0 +1,22 @@
+{
+  "version": "0.24.206-lab.6.20",
+  "base": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.18_GALERIA256.zip",
+  "candidate_zip": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.20_LENGUAS_TERRITORIO.zip",
+  "candidate_bytes": 8361695,
+  "candidate_sha256": "fae963189a4a3f59773e03295a4226fab210b742341e473873017eb54a384ba5",
+  "zip_entries": 134,
+  "zip_crc": "PASS",
+  "node_check": "PASS",
+  "local_assertions": 17,
+  "language_item_kind": "PASS",
+  "shared_territory_capacity": "PASS",
+  "journal_reference_counting": "PASS",
+  "duplicate_seed_id": "PASS",
+  "gallery_picker_and_drag_drop": "PASS",
+  "legacy_language_data_preserved": "PASS",
+  "approved_webp_assets_byte_identical": 4,
+  "native_compendium_items": "PENDING_SCHEMA_AND_IMPORT",
+  "foundry_d3": "PENDING",
+  "master_changed": false,
+  "installed": false
+}
