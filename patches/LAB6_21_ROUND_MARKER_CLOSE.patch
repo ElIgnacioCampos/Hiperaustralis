@@ -1,40 +1,66 @@
 --- a/round-marker.js
 +++ b/round-marker.js
-@@
--let installed = false, collapsed = false, renderQueued = false, menu=null, nativeList=null, trackerObserved=null, trackerObserver=null;
-+let installed = false, collapsed = false, renderQueued = false, menu=null, nativeList=null, trackerObserved=null, trackerObserver=null, endAdviceDialog=null;
-@@
- async function finishNative(c){
-   if(!authority()||game.combat?.uuid!==c.uuid||!c.started)return;
--  if(!await confirm('Terminar combate','Concluir el encuentro y sus Manifestaciones activas.'))return;
--  if(!authority()||game.combat?.uuid!==c.uuid||!c.started)return;
--  await reconcile(c);await manual(c,'end');
-+  if(stateOf(c)?.pending?.length){ui.notifications.warn('Resuelve o libera las acciones pendientes antes de cerrar.');return;}
-+  if(!stateOf(c)?.ended)await manual(c,'end');
-   const s=stateOf(c);
-   if(!s?.ended||s.cleanupPending?.length){ui.notifications.warn('Revisa las acciones o Manifestaciones pendientes.');return;}
-   await c.delete();
- }
-+async function showEndAdviceDialog(c,reason){
-+  if(!authority()||game.combat?.uuid!==c.uuid||!c.started||!reason)return;
-+  if(endAdviceDialog?.combatUuid===c.uuid)return endAdviceDialog.promise;
-+  const pending={combatUuid:c.uuid,promise:null};endAdviceDialog=pending;
-+  const message=reason==='Cuarta ronda completada'
-+    ? 'Han pasado 4 rondas. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.'
-+    : `${reason}. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.`;
-+  pending.promise=(async()=>{
-+    try{
-+      const accepted=await foundry.applications.api.DialogV2.wait({
-+        window:{title:'Combate concluido'},content:`<p>${message}</p>`,
-+        buttons:[{action:'accept',label:'Aceptar',callback:()=>true}],
-+        rejectClose:false,modal:true
-+      });
-+      if(accepted===true)await finishNative(c);
-+    }finally{if(endAdviceDialog===pending)endAdviceDialog=null;}
-+  })();
-+  return pending.promise;
-+}
-@@
--  if(notify&&authority())ui.notifications.warn("Terminar combate · "+s.endAdvice);
-   // Preserve cleanup logic...
-+  if(s.endAdvice&&authority())void showEndAdviceDialog(c,s.endAdvice).catch(error=>console.error('MELIAZ: aviso de cierre',error));
+@@ -4,7 +4,7 @@
+   const RPC = 'roundMarkerRequestV1';
+   const MAX = 4;
+   const queues = new Map();
+-  let installed = false, collapsed = false, renderQueued = false, menu=null, nativeList=null, trackerObserved=null, trackerObserver=null;
++  let installed = false, collapsed = false, renderQueued = false, menu=null, nativeList=null, trackerObserved=null, trackerObserver=null, endAdviceDialog=null;
+   const clone = v => JSON.parse(JSON.stringify(v));
+   const number = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+   const fail = message => ({ok:false,message});
+@@ -135,23 +135,48 @@
+   }
+   async function finishNative(c){
+     if(!authority()||game.combat?.uuid!==c.uuid||!c.started)return;
+-    if(!await confirm('Terminar combate','Concluir el encuentro y sus Manifestaciones activas.'))return;
+-    if(!authority()||game.combat?.uuid!==c.uuid||!c.started)return;
+-    await reconcile(c);await manual(c,'end');
++    if(stateOf(c)?.pending?.length){ui.notifications.warn('Resuelve o libera las acciones pendientes antes de cerrar.');return;}
++    if(!stateOf(c)?.ended)await manual(c,'end');
+     const s=stateOf(c);
+     if(!s?.ended||s.cleanupPending?.length){ui.notifications.warn('Revisa las acciones o Manifestaciones pendientes.');return;}
+     await c.delete();
+   }
++  async function showEndAdviceDialog(c,reason){
++    if(!authority()||game.combat?.uuid!==c.uuid||!c.started||!reason)return;
++    if(endAdviceDialog?.combatUuid===c.uuid)return endAdviceDialog.promise;
++    const pending={combatUuid:c.uuid,promise:null};
++    endAdviceDialog=pending;
++    const message=reason==='Cuarta ronda completada'
++      ? 'Han pasado 4 rondas. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.'
++      : `${reason}. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.`;
++    pending.promise=(async()=>{
++      try{
++        const accepted=await foundry.applications.api.DialogV2.wait({
++          window:{title:'Combate concluido'},
++          content:`<p>${message}</p>`,
++          buttons:[{action:'accept',label:'Aceptar',callback:()=>true}],
++          rejectClose:false,modal:true
++        });
++        if(accepted===true)await finishNative(c);
++      }finally{
++        if(endAdviceDialog===pending)endAdviceDialog=null;
++      }
++    })();
++    return pending.promise;
++  }
+   async function persist(c,s,old){
+-    const notify=updateEndAdvice(c,s);
++    updateEndAdvice(c,s);
+     if(JSON.stringify(s)!==JSON.stringify(old))await c.setFlag(moduleId,FLAG,s);
+-    if(notify&&authority())ui.notifications.warn("Terminar combate · "+s.endAdvice);
+     if(s.ended&&s.cleanupPending.length){
+       const remain=[];
+       for(const uuid of s.cleanupPending){try{if(!await cleanOne(uuid,c))remain.push(uuid)}catch(e){console.error('MELIAZ: cierre Manifestación',uuid,e);remain.push(uuid)}}
+       if(remain.length!==s.cleanupPending.length){s={...s,cleanupPending:remain};await c.setFlag(moduleId,FLAG,s)}
+     }
+-    scheduleRender();return s;
++    scheduleRender();
++    // The GM-only notice is automatic. The marker's manual Terminar combate button
++    // remains a separate one-click action; neither path opens a second confirmation.
++    if(s.endAdvice&&authority())void showEndAdviceDialog(c,s.endAdvice).catch(error=>console.error('MELIAZ: aviso de cierre',error));
++    return s;
+   }
+   function permitted(row,userId){const u=game.users?.get?.(userId);return !!u&&!!row&&Boolean(u.isGM||row.actor.testUserPermission?.(u,'OWNER'));}
+   function validActionMessage(message,p,ctx){
