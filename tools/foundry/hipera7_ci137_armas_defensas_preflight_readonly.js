@@ -1,9 +1,11 @@
-/* HIPERA-7 — CI137 Armas/Defensas item preflight
+/* HIPERA-7 — CI137 Armas/Defensas item preflight v02
  * READ ONLY. Lists world Items, embedded Actor Items, and registered Item packs.
  * Captures img + flags.hiperaustralis-sheet.background by ID.
+ * Downloads a JSON report when Foundry's saveDataToFile helper is available.
  * Does not unlock packs, create/update/delete documents, or change settings.
  */
 (async () => {
+  if (!game.user?.isGM) throw new Error("Ejecutar como GM en Hipera 7.");
   const values = c => {
     try { return Array.from(c?.values?.() ?? c ?? []); }
     catch (_) { return []; }
@@ -26,7 +28,9 @@
     const paths = [img,background].filter(v => typeof v === 'string');
     const pathHint = paths.some(v => /(?:^|\/)(?:armas|defensas)(?:\/|$)/i.test(v));
     const nameHint = /arma|defensa|escudo|cuchillo|hacha|lanza|arco|casco|coraza|manta|peto|capa|celada|armadura/i.test(String(o.name ?? ''));
-    if (!family && !pathHint && !nameHint) return null;
+    const backgroundHasValue = typeof background === 'string' && background.length > 0;
+    // Include every Item with a sheet background even if its name/path is opaque.
+    if (!family && !pathHint && !nameHint && !backgroundHasValue) return null;
     return {
       source,
       owner,
@@ -39,7 +43,7 @@
       template:o.system?.template ?? null,
       img,
       background,
-      backgroundHasValue:Boolean(background),
+      backgroundHasValue,
       pathHint,
       nameHint
     };
@@ -86,21 +90,8 @@
   }
 
   const all=[...worldItems,...actorItems,...packItems];
-  const counts={
-    worldItems:worldItems.length,
-    actorEmbeddedItems:actorItems.length,
-    compendiumItems:packItems.length,
-    totalRows:all.length,
-    byFamily:{
-      arma:all.filter(x=>x.family==='arma').length,
-      defensa:all.filter(x=>x.family==='defensa').length,
-      unclassifiedHints:all.filter(x=>!x.family).length
-    },
-    withBackground:all.filter(x=>x.backgroundHasValue).length,
-    withoutBackground:all.filter(x=>!x.backgroundHasValue).length
-  };
   const report={
-    diagnostic:'HIPERA7_CI137_ARMAS_DEFENSAS_PREFLIGHT_READONLY_v01',
+    diagnostic:'HIPERA7_CI137_ARMAS_DEFENSAS_PREFLIGHT_READONLY_v02',
     timestamp:new Date().toISOString(),
     world:{
       id:game.world?.id??null,
@@ -110,12 +101,31 @@
       systemVersion:game.system?.version??null,
       isGM:game.user?.isGM===true
     },
-    counts,
+    counts:{
+      worldItems:worldItems.length,
+      actorEmbeddedItems:actorItems.length,
+      compendiumItems:packItems.length,
+      totalRows:all.length,
+      byFamily:{
+        arma:all.filter(x=>x.family==='arma').length,
+        defensa:all.filter(x=>x.family==='defensa').length,
+        unclassifiedHints:all.filter(x=>!x.family).length
+      },
+      withBackground:all.filter(x=>x.backgroundHasValue).length,
+      withoutBackground:all.filter(x=>!x.backgroundHasValue).length
+    },
     itemPacks:packs,
     worldArmaPackPresent:packs.some(p=>p.collection==='world.armas'),
     entries:all
   };
+  const json=JSON.stringify(report,null,2);
   console.log('===== HIPERA-7 CI137 ARMAS/DEFENSAS PREFLIGHT · READ ONLY =====');
-  console.log(JSON.stringify(report,null,2));
+  console.log(json);
+  if (typeof saveDataToFile === 'function') {
+    saveDataToFile(json,'application/json','HIPERA7_CI137_ARMAS_DEFENSAS_PREFLIGHT_READONLY.json');
+    console.info('Informe JSON descargado.');
+  } else {
+    console.info('saveDataToFile no disponible: copiar el JSON anterior desde la consola.');
+  }
   return report;
 })();
