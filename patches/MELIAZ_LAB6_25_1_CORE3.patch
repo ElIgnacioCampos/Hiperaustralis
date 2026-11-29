@@ -39,8 +39,8 @@
 -  "title": "Hiperaustralis · MELIAZ Bridge LAB 6.25 (CANDIDATE)",
 -  "description": "LAB aislado acumulativo 6.25: centro informativo Actuar, diagnóstico y refresco de LVDM, contexto territorial por escena y preparación de encuentros Trokero sin Actor ni stock. NUNCA activar junto a meliaz-bridge; sólo copia experimental.",
 -  "version": "0.24.206-lab.6.25",
-+  "title": "Hiperaustralis · MELIAZ Bridge LAB 6.25.1 CORE3 (CANDIDATE)",
-+  "description": "LAB aislado: centro informativo Newén/Aguante en Actuar y diagnóstico/refresco de la barra LVDM original de tres controles. No incorpora menú LVDM de Territorio ni generación de Trokeros. NUNCA activar junto a meliaz-bridge; sólo copia experimental.",
++  "title": "Hiperaustralis · MELIAZ Bridge LAB 6.25.1 CORE3 (CANDIDATO · NO PRODUCCIÓN)",
++  "description": "LAB aislado: centro informativo Newén/Aguante en Actuar y diagnóstico/refresco de la barra LVDM original de tres controles. No incorpora menú LVDM de Territorio ni generación de Trokeros. NUNCA activar junto a meliaz-bridge. En The Forge, importar este mismo ID reemplaza el paquete para toda la cuenta; requiere respaldo integral y revisión de todos los mundos.",
 +  "version": "0.24.206-lab.6.25.1-core3",
 @@ -42,5 +42,5 @@
    "manifestPlusVersion": null,
