@@ -17,4 +17,4 @@ Método: sólo alfa con valores 1–10 separado más de 1,5 px del núcleo con a
 COM-03b Manta surandina: fuera de Defensas, Banco misceláneo de recursos por usar; representación puesta sobre personaje, no objeto defensivo independiente.
 
 ## Respaldo
-CI137_DEFENSAS_SEIS_VIGENTES_v20_NO_INSTALAR.zip en Biblioteca: /Hiperaustralis/CI137/Defensas/. SHA256 ZIP:  
+CI137_DEFENSAS_SEIS_VIGENTES_v20_NO_INSTALAR.zip en Biblioteca: /Hiperaustralis/CI137/Defensas/. SHA256 ZIP: f4c7183403deff060c953e9e71b3b7162af8db163de69a7a3787855e33d1da5d
