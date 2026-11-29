@@ -1,0 +1,51 @@
+--- a/bridge.js
++++ b/bridge.js
+@@ -1,7 +1,6 @@
+ import {createRoundMarker} from "./round-marker.js";
+ import {createCompanionTokens} from "./companion-tokens.js";
+ import {createKawin} from "./kawin.js";
+-import {createLvdmTools} from "./lvdm-tools.js";
+ import {createManifestationFlash} from "./manifestation-flash.js";
+@@ -154,12 +153,10 @@
+ createCompanionTokens({moduleId:MODULE_ID,getLink:hiperaPetLink}).install();
+ const kawin = createKawin({moduleId:MODULE_ID,queueActor:queueKonaActorMutation,escapeHtml:escapeHiperaHtml,restPlan:hiperaDescansoPlan,roundMarker,
+   busy:actor=>pendingByActor.has(actor.uuid)||actorIsInActiveCombat(actor)||Array.from(game.combats??[]).some(c=>c.started&&Array.from(c.combatants??[]).some(b=>b.actor?.uuid===actor.uuid))});
+-const lvdmTools = createLvdmTools({moduleId:MODULE_ID});
+ Hooks.once("init",()=>kawin.register());
+ Hooks.on("getSceneControlButtons",controls=>{
+   kawin.controls(controls);
+-  lvdmTools.controls(controls);
+-  if(game.user?.isGM)console.info("MELIAZ LAB 6.25 · LVDM controls",{
++  if(game.user?.isGM)console.info("MELIAZ LAB 6.25.1 CORE3 · LVDM controls",{
+@@ -168,11 +165,10 @@
+ Hooks.once("ready",()=>{
+   const stableActive=Boolean(game.modules?.get("meliaz-bridge")?.active);
+   const labActive=Boolean(game.modules?.get(MODULE_ID)?.active);
+-  console.info("MELIAZ LAB 6.25 · boot",{foundry:game.version,moduleId:MODULE_ID,labActive,stableActive,userIsGM:game.user?.isGM===true,currentScene:globalThis.canvas?.scene?.uuid??null});
++  console.info("MELIAZ LAB 6.25.1 CORE3 · boot",{foundry:game.version,moduleId:MODULE_ID,labActive,stableActive,userIsGM:game.user?.isGM===true,currentScene:globalThis.canvas?.scene?.uuid??null});
+   if(game.user?.isGM&&ui.controls?.render)ui.controls.render({force:true});
+ });
+-Hooks.on("canvasReady",()=>{if(game.user?.isGM)lvdmTools.refresh();});
+-Hooks.on("updateScene",scene=>{if(scene?.uuid===globalThis.canvas?.scene?.uuid)lvdmTools.refresh();});
++Hooks.on("canvasReady",()=>{if(game.user?.isGM&&ui.controls?.render)ui.controls.render({force:true});});
+ Hooks.on("renderCombatTracker",(app,html)=>kawin.bindTracker(app,html));
+ Hooks.on("renderCombatTrackerV2",(app,html)=>kawin.bindTracker(app,html));
+ Hooks.on("preUpdateActor",(actor,changes)=>kawin.guard(actor,changes));
+--- a/module.json
++++ b/module.json
+@@ -1,8 +1,8 @@
+ {
+   "id": "meliaz-bridge-lab",
+-  "title": "Hiperaustralis · MELIAZ Bridge LAB 6.25 (CANDIDATE)",
+-  "description": "LAB aislado acumulativo 6.25: centro informativo Actuar, diagnóstico y refresco de LVDM, contexto territorial por escena y preparación de encuentros Trokero sin Actor ni stock. NUNCA activar junto a meliaz-bridge; sólo copia experimental.",
+-  "version": "0.24.206-lab.6.25",
++  "title": "Hiperaustralis · MELIAZ Bridge LAB 6.25.1 CORE3 (CANDIDATE)",
++  "description": "LAB aislado: centro informativo Newén/Aguante en Actuar y diagnóstico/refresco de la barra LVDM original de tres controles. No incorpora menú LVDM de Territorio ni generación de Trokeros. NUNCA activar junto a meliaz-bridge; sólo copia experimental.",
++  "version": "0.24.206-lab.6.25.1-core3",
+@@ -42,5 +42,5 @@
+   "manifestPlusVersion": null,
+   "type": "module",
+   "media": [],
+-  "changelog": "LAB.6.25: centro Actuar con CSS versionado; diagnóstico de arranque y refresco de controles LVDM; selector de Territorio/Temporada por escena; preparación persistente de encuentro Trokero v06 con cantidades nulas y sin crear Actor/Token/stock. D3 pendiente."
++  "changelog": "LAB.6.25.1 CORE3: conserva el centro Actuar con CSS versionado; conserva la barra GM-only Combate/Descanso/Kawín y añade diagnóstico de hook y refresco al arranque y canvasReady. Excluye la integración nueva de Territorio/Temporada/Trokeros de LAB 6.25."
+}
