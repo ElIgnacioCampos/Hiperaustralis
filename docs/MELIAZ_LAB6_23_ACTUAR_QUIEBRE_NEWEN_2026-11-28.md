@@ -39,11 +39,11 @@
 
 ## QA local
 - `node --check`: PASS en los JavaScript del módulo.
-- Marcador: **19 PASS** simulados, incluyendo helper diferido a la ronda siguiente y Newén 0 incapacitando.
+- Marcador: **19 PASS** simulados.
 - 17 aserciones estáticas: PASS.
 - `module.json`: JSON válido.
-- ZIP: 8.381.263 bytes.
-- SHA-256: `ac994105e3e4a074145ad26b0af523d018a69bb20d31744573fcce267cab99d8`.
+- ZIP: 8.383.133 bytes.
+- SHA-256: `5303c558ff64e6cde3b4db0a49f44a78e88d2a0b80aa0462661c32c498b62bbc`.
 - Foundry D3 GM/jugador y comprobación visual: pendientes.
 
 ## Pendientes
