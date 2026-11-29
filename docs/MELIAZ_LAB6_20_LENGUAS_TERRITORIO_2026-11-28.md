@@ -24,12 +24,12 @@ Esta prueba contradice temporalmente la regla vigente del Estado Maestro, que ma
 
 ## Protección de datos anteriores
 
-No se borran ni migran los campos históricos `system.props.lengua_1..4` ni `flags.meliaz-bridge-lab.lenguasExtraV1`. La prueba opera mediante Items embebidos en el Actor; no reescribe el registro antiguo de Lenguas.
+No se borran ni migran los campos históricos `system.props.lengua_1..4` ni `flags.meliaz-bridge-lab.lenguasExtraV1`. El antiguo diálogo de texto multilínea `MELIAZ · Lenguas` es un mecanismo de hoja independiente: conserva y edita esos campos históricos, pero no es el selector de Items de Territorio. Los nuevos Items LEN-xx se seleccionan desde CI137/Territorio y no se convierten en líneas del recuadro ni leen o sobrescriben sus valores.
 
 ## Pruebas locales
 
 - `node --check bridge.js`: PASS.
-- 17 aserciones locales: PASS.
+- 25 aserciones locales: PASS; incluye comprobaciones explícitas de separación entre el editor histórico y los nuevos Items.
 - Se verificó reconocimiento de Lengua por los tres mecanismos de tipo.
 - Se verificó el límite compartido de cuatro entradas, incluyendo referencias Journal.
 - Se verificó la identidad estable de LEN-01 para evitar duplicados.
@@ -47,7 +47,7 @@ No se borran ni migran los campos históricos `system.props.lengua_1..4` ni `fla
 
 ## Pendiente antes de probar en Foundry
 
-El ZIP de assets aporta cuatro WebP, no Items nativos. Las fichas editoriales v03 son candidatas, no plantillas Foundry. Antes de crear `Territorio/Lenguas` y los cuatro Items de prueba hay que cotejar el esquema real de un Item Flora/Fauna/Bioma existente y la carpeta del pack CI137. No se deben inventar plantillas, campos ni IDs de carpeta.
+El ZIP de assets aporta cuatro WebP, no Items nativos. Las fichas editoriales v03 son candidatas, no plantillas Foundry. El diagnóstico confirma `equippableItem`, `HipFloraTpl00001` para Flora y `HipFaunaTpl00001` para Fauna. No existe `HipLenguaTpl00001`; no reutilizar la plantilla de Flora ni el recuadro histórico. Crear una plantilla documental propia de Lenguas y los cuatro Items después de cerrar el procedimiento de importación y la carpeta CI137. No inventar IDs.
 
 Después:
 1. Crear sólo cuatro Items de prueba con identidad LEN-01 a LEN-04 y arte aprobado.
