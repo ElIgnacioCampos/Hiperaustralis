@@ -1,0 +1,40 @@
+--- a/round-marker.js
++++ b/round-marker.js
+@@
+-let installed = false, collapsed = false, renderQueued = false, menu=null, nativeList=null, trackerObserved=null, trackerObserver=null;
++let installed = false, collapsed = false, renderQueued = false, menu=null, nativeList=null, trackerObserved=null, trackerObserver=null, endAdviceDialog=null;
+@@
+ async function finishNative(c){
+   if(!authority()||game.combat?.uuid!==c.uuid||!c.started)return;
+-  if(!await confirm('Terminar combate','Concluir el encuentro y sus Manifestaciones activas.'))return;
+-  if(!authority()||game.combat?.uuid!==c.uuid||!c.started)return;
+-  await reconcile(c);await manual(c,'end');
++  if(stateOf(c)?.pending?.length){ui.notifications.warn('Resuelve o libera las acciones pendientes antes de cerrar.');return;}
++  if(!stateOf(c)?.ended)await manual(c,'end');
+   const s=stateOf(c);
+   if(!s?.ended||s.cleanupPending?.length){ui.notifications.warn('Revisa las acciones o Manifestaciones pendientes.');return;}
+   await c.delete();
+ }
++async function showEndAdviceDialog(c,reason){
++  if(!authority()||game.combat?.uuid!==c.uuid||!c.started||!reason)return;
++  if(endAdviceDialog?.combatUuid===c.uuid)return endAdviceDialog.promise;
++  const pending={combatUuid:c.uuid,promise:null};endAdviceDialog=pending;
++  const message=reason==='Cuarta ronda completada'
++    ? 'Han pasado 4 rondas. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.'
++    : `${reason}. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.`;
++  pending.promise=(async()=>{
++    try{
++      const accepted=await foundry.applications.api.DialogV2.wait({
++        window:{title:'Combate concluido'},content:`<p>${message}</p>`,
++        buttons:[{action:'accept',label:'Aceptar',callback:()=>true}],
++        rejectClose:false,modal:true
++      });
++      if(accepted===true)await finishNative(c);
++    }finally{if(endAdviceDialog===pending)endAdviceDialog=null;}
++  })();
++  return pending.promise;
++}
+@@
+-  if(notify&&authority())ui.notifications.warn("Terminar combate · "+s.endAdvice);
+   // Preserve cleanup logic...
++  if(s.endAdvice&&authority())void showEndAdviceDialog(c,s.endAdvice).catch(error=>console.error('MELIAZ: aviso de cierre',error));
