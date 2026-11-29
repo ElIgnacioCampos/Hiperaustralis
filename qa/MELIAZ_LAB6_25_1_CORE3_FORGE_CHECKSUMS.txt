@@ -1,0 +1,18 @@
+Forge ZIP: MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.1_CORE3_FORGE_CANDIDATE_NO_INSTALAR_v03.zip
+SHA-256: 0600783b4607554fac744915cd422014c466b68410edbc31d95b7998f45a96a9
+Entries: 80
+CRC: PASS
+module.json at ZIP root: PASS
+Module ID: meliaz-bridge-lab
+Module version: 0.24.206-lab.6.25.1-core3
+
+Full QA bundle: MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.1_CORE3_ACTUAR_LVDM3_NO_INSTALAR_20261129.zip
+SHA-256: 4c5d8b6133948dca8d9f5c1a4e04c5a38da8d688617ac46b41c7236a5c674699
+Entries: 89
+CRC: PASS
+
+Runtime JS files: 6/6 syntax PASS
+Focused Actuar/LVDM QA: 6/6 PASS
+Round marker regression: 19/19 PASS
+Foundry D3: PENDING
+Forge import scope: ACCOUNT-WIDE by package ID; DO NOT IMPORT until backups and world review are complete.
