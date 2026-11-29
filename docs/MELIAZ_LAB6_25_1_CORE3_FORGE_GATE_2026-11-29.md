@@ -34,7 +34,7 @@ No forma parte del parche CORE3 ni debe mezclarse con Actuar/LVDM. Sí queda reg
 - Subida a compendios: WebP optimizado con alfa; PNG original sólo respaldo. Verificar hash y visual antes/después. No generar ni redibujar activos aprobados.
 
 ## Siguiente diagnóstico de Armas/Defensas
-Ejecutar como GM en H7 `tools/foundry/hipera7_ci137_armas_defensas_preflight_readonly.js`. Lista por ID los Items del mundo, Items embebidos en Actors y packs Item registrados, con `img` y `flags.hiperaustralis-sheet.background`. Es sólo lectura; no desbloquea packs ni modifica documentos. Sirve para preparar el delta acumulativo posterior, no para instalarlo.
+Ejecutar como GM en H7 `tools/foundry/hipera7_ci137_armas_defensas_preflight_readonly.js (v02)`. Lista por ID los Items del mundo, Items embebidos en Actors y packs Item registrados, con `img` y `flags.hiperaustralis-sheet.background`. Es sólo lectura; incluye todo Item con fondo de ficha aunque no tenga nombre/ruta reconocible y descarga un JSON; no desbloquea packs ni modifica documentos. Sirve para preparar el delta acumulativo posterior, no para instalarlo.
 
 ## Puertas obligatorias
 1. Exportar el paquete actual `meliaz-bridge-lab` desde Games Configuration.
