@@ -51,6 +51,7 @@
 
   const menu = document.querySelector("#ha-meliaz-act-menu");
   const core = menu?.querySelector(".ha-act-core") ?? null;
+  const disk = menu?.querySelector(".ha-act-disk") ?? null;
   const actor = globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null;
   const props = actor?.system?.props ?? {};
   const styleNew = document.getElementById("ha-round-marker-style-lab625");
@@ -61,11 +62,28 @@
   const isGM = game.user?.isGM === true;
   const expectedTools = ["combate", "descanso", "kawin", "territorio", "trokero"];
   const hasExpectedTools = expectedTools.every(name => Boolean(group?.tools?.[name]));
+  const exactlyFiveTools = tools.length === 5 && hasExpectedTools;
+  const groupDomFound = domMatches.some(row =>
+    /hiperaLvdm|Voz del Mundo/i.test([row.control, row.title, row.aria, row.text].filter(Boolean).join(" "))
+  );
+  const coreRect = rectOf(core), diskRect = rectOf(disk);
+  const coreCentered = Boolean(coreRect && diskRect &&
+    Math.abs((coreRect.x + coreRect.width / 2) - (diskRect.x + diskRect.width / 2)) <= 8 &&
+    Math.abs((coreRect.y + coreRect.height / 2) - (diskRect.y + diskRect.height / 2)) <= 8);
   const coreStyle = styleOf(core);
   const coreVisible = Boolean(core && coreStyle &&
     coreStyle.display !== "none" && coreStyle.visibility !== "hidden" &&
-    Number(coreStyle.opacity) > 0 && (rectOf(core)?.width ?? 0) > 0 &&
-    (rectOf(core)?.height ?? 0) > 0);
+    Number(coreStyle.opacity) > 0 && (coreRect?.width ?? 0) > 0 &&
+    (coreRect?.height ?? 0) > 0);
+  const expectedNewen = props.newen !== null && props.newen !== undefined && props.newen !== ""
+    ? `${Number(props.newen)}/4` : "—";
+  const expectedAguante = props.aguante !== null && props.aguante !== undefined && props.aguante !== "" &&
+    props.neque !== null && props.neque !== undefined && props.neque !== ""
+    ? `${Number(props.aguante)}/${Number(props.neque)}` : "—";
+  const resourceValuesMatch = Boolean(core &&
+    core.innerText.includes(`Newén ${expectedNewen}`) &&
+    core.innerText.includes(`Aguante ${expectedAguante}`));
+
   const report = {
     runtime: {
       foundry: game.version ?? null, system: game.system?.id ?? null,
@@ -82,13 +100,14 @@
     lvdm: {
       expectedForGM: isGM, registered: Boolean(group),
       visible: group?.visible ?? null, order: group?.order ?? null,
-      toolCount: tools.length, hasExpectedFiveTools: hasExpectedTools,
+      toolCount: tools.length, exactlyFiveTools, groupDomFound,
       tools, domMatches
     },
     actuar: {
       menuOpen: Boolean(menu), corePresent: Boolean(core),
       coreText: core?.innerText?.trim() ?? null,
-      coreVisible, coreRect: rectOf(core), coreStyle,
+      coreVisible, coreCentered, resourceValuesMatch,
+      coreRect, diskRect, coreStyle,
       styleLab625Present: Boolean(styleNew), styleLab625RuleCount: cssRuleCount,
       legacyStylePresent: Boolean(styleOld),
       actor: actor?.name ?? null,
@@ -100,10 +119,14 @@
     labActive: report.modules.lab.active && String(report.modules.lab.version ?? "").includes("6.25"),
     stableInactive: !report.modules.stable.active,
     lvdm: isGM
-      ? (group && group.visible === true && hasExpectedTools ? "PASS_OBJECT" : "CHECK")
+      ? (group && group.visible === true && exactlyFiveTools
+          ? (groupDomFound ? "PASS_OBJECT_AND_DOM" : "REGISTERED_DOM_NEEDS_INSPECTION")
+          : "NOT_REGISTERED_OR_INCOMPLETE")
       : (!group ? "PASS_HIDDEN_FOR_PLAYER" : "CHECK_PLAYER_VISIBILITY"),
     actuar: !menu ? "NOT_OPEN_RUN_WHILE_ACTUAR_IS_OPEN"
-      : (coreVisible && /Newén/.test(core.innerText) && /Aguante/.test(core.innerText) ? "PASS_VISIBLE" : "FAIL_OR_STALE_CSS")
+      : (coreVisible && coreCentered && /Newén/.test(core.innerText) && /Aguante/.test(core.innerText)
+          ? (actor ? (resourceValuesMatch ? "PASS_VISIBLE_VALUES_MATCH" : "VISIBLE_VALUES_NEED_COMPARISON") : "PASS_VISIBLE_ACTOR_NOT_FOUND")
+          : "FAIL_OR_STALE_CSS")
   };
 
   window.__MELIAZ_D3_ACTUAR_LVDM__ = report;
