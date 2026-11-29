@@ -1,0 +1,6 @@
+# CI137 — Repertorio recuperado · v08
+20 WebP RGBA256 extraídos sin modificación del respaldo QA13.2. CRC y SHA256 comprobados por archivo. 18/20 coinciden byte a byte con la primera extracción del mundo hipera-7 del 29-11. ARM-01 y ARM-02 recuperados del QA13.2; no atribuirlos a la extracción runtime.
+Arte confirmado: ARM-01, ARM-16 y ARM-17. Generaciones anteriores según autor: ARM-06, ARM-08, ARM-09. Otras 14: vigencia y halos pendientes.
+ZIP: CI137_ARMAS20_REPERTORIO_RECUPERADO_v08_NO_INSTALAR.zip, 298105 bytes, SHA256 2f419c51e2e9ebb0ce86ec5ee0efffc512f6ade4bf9febefd4dbdffc2a5ecdca. Biblioteca libfile_f21ad62723c88191a4036bba55097fd4. Incluye manifiesto individual con fuente, hash, identidad runtime, alfa y estado.
+Fuente exacta de segunda extracción CI137_ARMAS_FORGE_DIRECTORIOS_v03_2026-11-29.zip localizada en Biblioteca, libfile_b5d440fae4f881919755c8f4667a29aa; no materializable en este entorno. No se acredita identidad completa con esa extracción. ARM-16/17 sí coinciden con hashes del informe v01 y confirmación v07.
+Pendientes: cotejar v03 cuando estén disponibles sus bytes y recuperar las generaciones manuales posteriores. No generar arte, no limpiar hasta acreditar identidad, no instalar ni modificar runtime, main o Maestro.
