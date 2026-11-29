@@ -1,15 +1,15 @@
 # MELIAZ LAB.6.20 — Lenguas como Items de Territorio
 
 **Fecha:** 2026-11-28  
-**Estado:** candidato Bridge construido; D3 y alta nativa de Items pendientes.  
+**Estado:** candidato Bridge construido; D3 y alta nativa de Items pendientes. Su distribución de Lenguas queda revisada por la variante LAB.6.22.  
 **Base binaria exacta:** `MELIAZ_BRIDGE_LAB_0.24.206-lab.6.18_GALERIA256.zip`.  
 **Variante:** cada Lengua ocupa uno de los cuatro slots compartidos de Territorio.
 
 ## Decisión de prueba
 
-Lenguas se incorpora como tipo de Item documental dentro de Territorio. Comparte los cuatro espacios existentes con Flora, Fauna, Funga y Bioma. No hay quinto slot ni sección paralela.
+Las lenguas adicionales se incorporan como Items documentales dentro de Territorio y comparten los cuatro espacios existentes con Flora, Fauna, Funga y Bioma en la variante LAB.6.22. La lengua propia de la Cultura se muestra en la hoja Kona, a la izquierda de Gracia, y no ocupa un slot. No hay quinto slot ni sección paralela.
 
-Esta prueba contradice temporalmente la regla vigente del Estado Maestro, que mantiene Lenguas fuera de los cuatro espacios. **No se modifica el Maestro**: la variante requiere prueba y aprobación autoral antes de canonizarse.
+Esta variante contradice parcialmente la regla vigente del Estado Maestro, que mantiene las Lenguas fuera de los cuatro espacios. **No se modifica el Maestro**: la distribución de lenguas adicionales en los slots compartidos requiere aprobación autoral antes de canonizarse.
 
 ## Cambios del Bridge
 
