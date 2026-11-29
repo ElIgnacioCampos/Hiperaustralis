@@ -1,0 +1,19 @@
+{
+  "version": "0.24.206-lab.6.23",
+  "node_check": "PASS",
+  "round_marker_simulation": "19 PASS",
+  "static_assertions": "17 PASS",
+  "module_json": "VALID",
+  "artifact": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.23_QUIEBRE_ACTUAR_NEWEN.zip",
+  "artifact_bytes": 8381263,
+  "artifact_sha256": "ac994105e3e4a074145ad26b0af523d018a69bb20d31744573fcce267cab99d8",
+  "foundry_d3_gm": "PENDING",
+  "foundry_d3_player": "PENDING",
+  "visual_sheet_verification": "PENDING",
+  "compendium_actor_migration": "NOT_PERFORMED",
+  "weapons_asset_request": "PENDING_CLARIFICATION",
+  "master_changed": false,
+  "stable_bridge_changed": false,
+  "world_or_compendia_changed": false,
+  "installed": false
+}
