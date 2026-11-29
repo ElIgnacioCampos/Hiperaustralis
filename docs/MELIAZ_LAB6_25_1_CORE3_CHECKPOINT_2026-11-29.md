@@ -8,7 +8,7 @@ Prioridad única: resolver el centro Newén/Aguante de Actuar y hacer visible/op
 ## Base y trazabilidad
 - Paquete base inspeccionado: LAB 6.25, SHA-256 `15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380`.
 - Paquete reducido: `MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.1_CORE3_ACTUAR_LVDM3_NO_INSTALAR_20261129.zip`.
-- SHA-256: `28800cec541ff7668f4aace4c1362bc11f91c8153efa6086b2d6c2c39463b98a`.
+- SHA-256: `80c0aea877fd7150ebbca7c6870bd3c03d777eefa48922e3e95c3634a3ff55c3`.
 - `kawin.js` conservado byte a byte; sus tres controles y callbacks no cambian.
 
 ## Cambios
