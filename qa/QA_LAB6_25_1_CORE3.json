@@ -1,7 +1,7 @@
 {
   "version": "0.24.206-lab.6.25.1-core3",
   "base_zip_sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
-  "candidate_zip_sha256": "28800cec541ff7668f4aace4c1362bc11f91c8153efa6086b2d6c2c39463b98a",
+  "candidate_zip_sha256": "80c0aea877fd7150ebbca7c6870bd3c03d777eefa48922e3e95c3634a3ff55c3",
   "scope": ["Actuar Newén/Aguante center", "GM-only LVDM Combate/Descanso/Kawín"],
   "excluded": ["new LVDM Territory/Season menu", "Trokero v07 integration", "Trokero v06 generator", "mini-games"],
   "tests": {
