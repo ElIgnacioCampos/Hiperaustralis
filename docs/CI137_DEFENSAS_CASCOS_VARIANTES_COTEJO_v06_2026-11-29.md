@@ -1,0 +1,7 @@
+# CI137 — Cotejo visual de cascos · v06 · 29-11-2026
+
+Fuente exacta CI137_DEFENSAS16_RESCATE_EXACTO_v01_NO_INSTALAR.zip, filas H01/H02/H03/H04 y COM-07, hashes comprobados. H01 mostrado con limpieza v01 aprobada, cotejada contra manifiesto DEF01 v02. Comparativas CI137_DEF_CASCOS_VARIANTES_v06.png y CI137_DEF_CAPUCHAS_COTEJO_v06.png.
+
+Hallazgo: H01 rígido y H02 emplumado comparten construcción de tablillas, amarres y protección lateral; la ficha histórica H02 declara igual protección que H01. COM-07, ID HADEF04Casco0001, muestra casco de bandas textiles de color e insignia frontal de madera, materialidad visual distinta, no es el mismo dibujo ni una mera adición de plumas. Conservar COM-07 y su código, no asignarle automáticamente H01/H02. No afirmar diferencia mecánica sin cotejar ficha. Propuesta de alias gráfico: H01 / H01b para el par rígido-emplumado mientras se resuelve numeración COM definitiva. No crear segundo Item por la ornamentación. H03 casco sobre capucha y H04 capucha protectora muestran diferencia de cobertura y composición; cotejar pertinencia y evitar doble contabilización. Conservar todos los IDs y binarios hasta resolver catálogo.
+
+Sin nuevas intervenciones, regeneración, cambios de Items, Maestro, main, Bridge ni runtime. Pendiente confirmar clasificación COM-07 y cerrar H03/H04.
