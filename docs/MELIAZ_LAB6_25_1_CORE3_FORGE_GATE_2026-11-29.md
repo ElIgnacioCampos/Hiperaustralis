@@ -21,6 +21,9 @@ The Forge documenta que Summon Import Wizard reemplaza cualquier versión ya ins
 - El export H7 disponible no contiene compendios externos ni Assets Library; no autoriza pruebas mutativas.
 - El módulo actual lleva el título `NO H6/H7`; preservar H6 y revisar qué otros mundos usan el ID antes de importar.
 
+## Preflight de sólo lectura
+Ejecutar en H7 como GM `tools/foundry/hipera7_backup_preflight_readonly.js`. Lista módulos activos/relevantes, packs de compendios registrados, conteos documentales y rutas de Assets Library referenciadas por documentos cargados. No exporta ni respalda archivos; no enumera assets no referenciados. El respaldo real sigue siendo obligatorio.
+
 ## Puertas obligatorias
 1. Exportar el paquete actual `meliaz-bridge-lab` desde Games Configuration.
 2. Completar el respaldo de H7, incluyendo compendios externos y Assets Library.
