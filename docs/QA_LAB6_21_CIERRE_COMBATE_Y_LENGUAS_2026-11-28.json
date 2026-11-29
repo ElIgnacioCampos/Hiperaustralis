@@ -1,0 +1,27 @@
+{
+  "version": "0.24.206-lab.6.21",
+  "base": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.20_LENGUAS_TERRITORIO.zip",
+  "candidate_zip": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.21_CIERRE_Y_LENGUAS.zip",
+  "candidate_bytes": 8363861,
+  "candidate_sha256": "0511a01a5a514a998221786b2a86cfeb9267a1b8420e5e687282eee8a50c989f",
+  "zip_entries": 136,
+  "zip_crc": "PASS",
+  "node_check_bridge": "PASS",
+  "node_check_round_marker": "PASS",
+  "territory_language_static_assertions": 25,
+  "round_marker_close_assertions": 18,
+  "manual_end_button": "PASS_SIMULATED_ONE_CLICK",
+  "pending_action_guard": "PASS_SIMULATED",
+  "automatic_four_round_dialog": "PASS_SIMULATED_GM_ONLY",
+  "dialog_buttons": [
+    "Aceptar"
+  ],
+  "duplicate_prompt_guard": "PASS_SIMULATED",
+  "legacy_language_textarea_separation": "PASS_STATIC",
+  "approved_language_webp_byte_identical": 4,
+  "native_language_template_and_items": "PENDING",
+  "foundry_d3": "PENDING",
+  "master_changed": false,
+  "stable_bridge_changed": false,
+  "installed": false
+}
