@@ -1,29 +1,10 @@
-# Hiperaustralis — implementación Foundry
+# Bridge LAB 6.25.1 CORE3 — rama de trabajo
 
-Repositorio de trabajo técnico del módulo Hiperaustralis para Foundry VTT.
+Esta rama registra el aislamiento técnico para el frente Actuar + LVDM.
 
-## Estado inicial
+- Paquete candidato reducido: SHA-256 `28800cec541ff7668f4aace4c1362bc11f91c8153efa6086b2d6c2c39463b98a`.
+- Parche reproducible: `patches/MELIAZ_LAB6_25_1_CORE3.patch`.
+- D3 probe: `tools/foundry/meliaz_lab625_d3_probe.js`.
+- QA y checkpoint: `qa/QA_LAB6_25_1_CORE3.json`, `docs/MELIAZ_LAB6_25_1_CORE3_CHECKPOINT_2026-11-29.md`.
 
-- Repositorio identificado: `ElIgnacioCampos/Hiperaustralis`.
-- Rama: `main`.
-- El repositorio estaba vacío al iniciar esta recuperación.
-- El prototipo nativo de compendios existe como fuente local de trabajo, pero **todavía no contiene packs LevelDB compilados ni ha sido probado dentro de Foundry V14**.
-
-## Líneas de trabajo
-
-1. `prototype/native-compendia/`: prototipo aislado de packs nativos.
-2. `module/`: módulo instalable sólo después de compilar y validar los packs.
-3. `source/`: fuentes JSON canónicas para la compilación.
-4. `.github/workflows/`: automatización de validación y compilación en GitHub Actions.
-
-## Salvaguardas
-
-- No reemplazar el módulo productivo `hiperaustralis-rituales`.
-- No modificar MELIAZ Bridge.
-- No borrar ni migrar los compendios `world.*` existentes.
-- No desplegar en el mundo productivo.
-- Todo paquete compilado debe superar validación de fuentes, compilación, desempaquetado de control y prueba en un mundo Foundry aislado antes de considerarse candidato.
-
-## Primer hito
-
-Revisar y subir el prototipo de tres documentos (Item, Actor y JournalEntry), corregir su pipeline si corresponde y producir un artefacto de prueba. La compilación en GitHub Actions y la carga en Forge son etapas separadas.
+**Importante:** esta rama no contiene el espejo completo del módulo 6.25.1. El parche se aplica al ZIP base identificado en el checkpoint. No instalar desde la rama ni abrir PR a main. Foundry D3 pendiente.
