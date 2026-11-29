@@ -47,7 +47,7 @@ Este frente debe conservarse en la cola de integración H7, pero no mezclarse de
 - Cuchillo de hueso, Item `Iol01RpIqlQxSTMr`: candidato de fondo v01 aprobado visualmente; no integrado.
 - Cuchillo metálico, Item `Ri1XmMCXqdIJbK3s`: candidato v01 pendiente de aprobación.
 - Continuar una imagen por vez; después preparar delta acumulativo por ID/ruta, reconciliar `world.armas` si el pack se recupera y ejecutar QA Foundry aislado.
-- Antes del delta, ejecutar como GM en H7 `tools/foundry/hipera7_ci137_armas_defensas_preflight_readonly.js` para listar Items del mundo, Items embebidos en Actors y packs Item registrados con sus `img` y `flags.hiperaustralis-sheet.background`. Es sólo lectura; no desbloquea packs ni escribe documentos.
+- Antes del delta, ejecutar como GM en H7 `tools/foundry/hipera7_ci137_armas_defensas_preflight_readonly.js (v02)` para listar Items del mundo, Items embebidos en Actors y packs Item registrados con sus `img` y `flags.hiperaustralis-sheet.background`. Es sólo lectura; incluye todo Item con fondo de ficha aunque no tenga nombre/ruta reconocible y descarga un JSON; no desbloquea packs ni escribe documentos.
 - No inferir que las imágenes del catálogo están listas sólo porque sus iconos actuales ya tienen alfa.
 
 ### Defensas
