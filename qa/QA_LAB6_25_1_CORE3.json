@@ -1,20 +1,42 @@
 {
   "version": "0.24.206-lab.6.25.1-core3",
-  "base_zip_sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
-  "candidate_zip_sha256": "80c0aea877fd7150ebbca7c6870bd3c03d777eefa48922e3e95c3634a3ff55c3",
-  "scope": ["Actuar Newén/Aguante center", "GM-only LVDM Combate/Descanso/Kawín"],
-  "excluded": ["new LVDM Territory/Season menu", "Trokero v07 integration", "Trokero v06 generator", "mini-games"],
+  "source_zip_sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
+  "full_candidate_sha256": "4c5d8b6133948dca8d9f5c1a4e04c5a38da8d688617ac46b41c7236a5c674699",
+  "forge_zip_sha256": "0600783b4607554fac744915cd422014c466b68410edbc31d95b7998f45a96a9",
+  "scope": [
+    "Actuar Newén/Aguante center",
+    "GM-only LVDM Combate/Descanso/Kawín"
+  ],
+  "excluded": [
+    "new LVDM Territory/Season menu",
+    "Trokero v07 integration",
+    "Trokero v06 generator",
+    "mini-games"
+  ],
   "tests": {
     "node_syntax": "PASS 7/7",
-    "actuar_lvdm_core3": "PASS 5/5",
-    "round_marker_regression": "PASS 19/19",
-    "module_json": "VALID",
-    "zip_crc": "PASS 89 entries",
+    "actuar_lvdm_core3": "PASS 6/6",
+    "round_marker_regression": "PASS 19/19 (simulated, not Foundry runtime)",
+    "manifest": "VALID; Foundry >=14.370; CSB >=6.1.2; SocketLib required; conflicts with stable Bridge",
+    "asset_path": "PASS UTF-8 SEÑALIZAR path; WebP bytes unchanged",
+    "sha_manifest": "PASS 88/88",
+    "full_zip": "PASS CRC; 89 entries",
+    "forge_zip": "PASS CRC; 80 entries; module.json at ZIP root",
     "foundry_d3_gm": "PENDING",
     "foundry_d3_player": "PENDING",
     "actuar_visual": "PENDING",
     "lvdm_dom_visibility": "PENDING",
     "multiclient_persistence": "PENDING"
+  },
+  "operational_gate": {
+    "forge_import_scope": "ACCOUNT_WIDE_BY_PACKAGE_ID",
+    "module_id": "meliaz-bridge-lab",
+    "user_authorized_h7_candidate_test": true,
+    "h7_export_complete": false,
+    "external_compendia_backup": "PENDING",
+    "assets_library_backup": "PENDING",
+    "other_worlds_review": "PENDING",
+    "installation_ready": false
   },
   "master_changed": false,
   "stable_bridge_changed": false,
