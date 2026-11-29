@@ -27,7 +27,7 @@
 4. Probar Newén y Aguante en valores actuales 0 y máximos, sin alterar datos de personajes reales: usar sólo los Actors de prueba ya disponibles.
 5. No ejecutar Territorio ni Agregar Trokero en esta pasada. No probar persistencia tras recarga: el contexto 6.25 es deliberadamente memoria de sesión.
 
-El probe no escribe Actors, escenas, Combats, Items, flags, settings ni estados de módulo. Deja el informe en `window.__MELIAZ_D3_ACTUAR_LVDM__`.
+El probe comprueba cinco herramientas exactas, presencia del grupo en DOM, centro geométrico de Actuar, CSS versionado y coincidencia de los valores mostrados con los props del Actor seleccionado/asignado. No escribe Actors, escenas, Combats, Items, flags, settings ni estados de módulo. Deja el informe en `window.__MELIAZ_D3_ACTUAR_LVDM__`.
 
 ## Criterio
 - LVDM GM: grupo y cinco controles registrados, visibles y presentes en DOM.
