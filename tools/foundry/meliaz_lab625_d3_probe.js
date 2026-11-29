@@ -24,7 +24,7 @@
   const menu=document.querySelector('#ha-meliaz-act-menu');
   const disk=menu?.querySelector('.ha-act-disk')??null;
   const core=menu?.querySelector('.ha-act-core')??null;
-  const actor=globalThis.canvas?.tokens?.controlled?.[0]?.actor??game.user?.character??null;
+  const actor=game.user?.character??globalThis.canvas?.tokens?.controlled?.[0]?.actor??null;
   const p=actor?.system?.props??{};
   const style=document.getElementById('ha-round-marker-style-lab625');
   const coreRect=rect(core),diskRect=rect(disk);
