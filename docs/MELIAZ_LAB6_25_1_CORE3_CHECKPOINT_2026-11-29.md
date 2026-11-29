@@ -26,6 +26,43 @@ Los minijuegos quedan posteriores. No mezclar Territorio/Temporada ni Trokeros n
 5. Se conserva la función preexistente Territorio de la hoja Kona.
 6. Se corrige un defecto heredado de ruta: el ZIP fuente traía `assets/codigos/SE├æALIZAR`, pero `bridge.js` solicita `assets/codigos/SEÑALIZAR`. Se normaliza el nombre del directorio; el WebP conserva sus bytes exactos.
 
+## Preflight H7 — resultado 2026-11-29 22:51:56Z
+- Mundo: `hipera-7`; Hipera 7; GM.
+- Foundry 14.370; sistema `custom-system-builder` 6.1.2.
+- Documentos: 97 Actors, 320 Items, 3 Scenes, 4 Journals, 0 Tables, 6 Macros, 1 Playlist, 0 Combats, 0 Cards.
+- Activos: `hiperaustralis-compendios-prototype` 0.1.7-ci137qa.12.1; `meliaz-bridge-lab` 0.24.206-lab.6.23; SocketLib 1.1.4; Forge 1.14.10.
+- Inactivos relevantes: `hiperaustralis-rituales` 0.4.103; Bridge estable 0.24.203; Cetáceos 1.2.0; Sheet Background 1.0.3.
+- Packs registrados: `world.territorio`; `hiperaustralis-compendios-prototype.ha-proto-items`; `...ha-proto-actors`; `...ha-proto-journals`.
+- `world.armas` NO aparece en los packs registrados por este preflight. No asumir que fue borrado: verificar su presencia en exports o backups históricos antes de cerrar la reconciliación de armas.
+- Assets Library referenciados por documentos cargados: 56 referencias / 45 archivos únicos. Carpetas: modules 9; tokenizer 25; Kona_Tokens_LAB 8; base64data 3; Hiperaustralis 3; Música 8. Es sólo un inventario de referencias encontradas, no un export completo de Assets Library.
+- Dos referencias de armas detectadas aún bajo el módulo inactivo `hiperaustralis-rituales`: `assets/armas/01_cuchillo_piedra.webp` (4 referencias) y `assets/armas/12_hacha_barbada.webp` (1). No desactivar, retirar ni renombrar esos binarios/rutas hasta resolver sus referencias.
+- El preflight no exporta ni modifica documentos; no reemplaza el respaldo integral.
+
+## Trabajo paralelo pendiente — transparencia Armas y Defensas (FUERA DE CORE3)
+Este frente debe conservarse en la cola de integración H7, pero no mezclarse dentro del parche de Actuar/LVDM.
+
+### Armas
+- Auditoría: 20 fondos `flags.hiperaustralis-sheet.background` RGB 512×512 sin alfa; los 20 iconos `img` ya tienen alfa.
+- El trabajo de transparencia corrige sólo los fondos de ficha; no reemplaza iconos `img`.
+- Cuchillo de hueso, Item `Iol01RpIqlQxSTMr`: candidato de fondo v01 aprobado visualmente; no integrado.
+- Cuchillo metálico, Item `Ri1XmMCXqdIJbK3s`: candidato v01 pendiente de aprobación.
+- Continuar una imagen por vez; después preparar delta acumulativo por ID/ruta, reconciliar `world.armas` si el pack se recupera y ejecutar QA Foundry aislado.
+- No inferir que las imágenes del catálogo están listas sólo porque sus iconos actuales ya tienen alfa.
+
+### Defensas
+- QA13.2 contiene 15 registros físicos; objetivo autoral: 11 Items activos. La reclasificación todavía no está aplicada.
+- Limpiezas aprobadas y nueva imagen aprobada se conservan en el checkpoint `CI137_DEFENSAS_INTEGRACION_COTEJO_v23_2026-11-29.md`; no se vuelven a generar ni se alteran.
+- Tañaña / COM-09: falta recuperar el binario exacto aprobado; no placeholder ni regeneración.
+- COM-11: resolver discrepancia entre nombre de archivo `COM-11_CORAZA_CHIU_CHIU_256.webp` e identidad Coraza de Lasana antes de promover la ruta; no renombrar silenciosamente.
+- Preservar H01b como variante, COM-03b y COM-07 en banco, y H03 sin clasificación forzada. No borrar ni duplicar IDs.
+- Preparar delta acumulativo por ID/ruta sólo tras cotejar el pack vigente; sin cambios mecánicos, de nombres no autorizados o de propiedades.
+
+### Norma de integración visual
+- Usar únicamente los binarios aprobados o los que reciban aprobación explícita.
+- No regenerar, redibujar ni alterar anatomía, silueta o composición.
+- Para subida a compendios: WebP optimizado, conservar alfa y dimensiones/legibilidad; PNG original sólo como respaldo, nunca como asset pesado de subida.
+- Verificar visualmente y por hash antes/después; aprobación gráfica no equivale a integración.
+
 ## QA local
 - Sintaxis JS: 7/7 PASS.
 - Actuar/LVDM estructural + asset UTF-8: 6/6 PASS.
@@ -52,9 +89,9 @@ Los minijuegos quedan posteriores. No mezclar Territorio/Temporada ni Trokeros n
 - Bridge estable 0.24.203 permanece inactivo; no activar ambos Bridges.
 
 ## Decisiones / Pendientes / Fuentes / Cambios
-**Decisiones:** mantener centro informativo y barra LVDM original de tres controles; no cambiar reglas ni callbacks; no actualizar Foundry durante D3.
-**Pendientes:** completar respaldos y revisión de mundos; importar sólo después; D3 GM/jugador; visibilidad DOM; Actuar; callbacks; multicliente y persistencia.
-**Fuentes:** paquete LAB 6.25; checkpoint LAB 6.24; diagnóstico H7 2026-11-29; API Foundry V14; ficha de compatibilidad CSB 6.1.2 y SocketLib 1.1.4.
+**Decisiones:** mantener centro informativo y barra LVDM original de tres controles; no cambiar reglas ni callbacks; no actualizar Foundry durante D3; transparencia Armas/Defensas se mantiene como frente paralelo y no entra en CORE3.
+**Pendientes:** completar respaldo integral; revisar mundos que usan el ID; importar sólo después; D3 GM/jugador; visibilidad DOM; Actuar; callbacks; multicliente y persistencia; preparar e integrar posteriormente los deltas aprobados de Armas/Defensas.
+**Fuentes:** paquete LAB 6.25; checkpoint LAB 6.24; preflight H7 2026-11-29 22:51:56Z; `CI137_ARMAS_TRANSPARENCIA_CHECKPOINT_2026-11-29_v01.md`; `CI137_DEFENSAS_INTEGRACION_COTEJO_v23_2026-11-29.md`; `AUDITORIA_ENTREGA_MELIAZ_CI137_20261128_v05.json`; API Foundry V14; ficha de compatibilidad CSB 6.1.2 y SocketLib 1.1.4.
 **Cambios al Maestro / Bridge estable / CI137 / mundo / compendios:** NINGUNO.
 **Instalación:** NINGUNA.
-**Estado:** candidato reducido preparado; D3 pendiente.
+**Estado:** candidato reducido preparado; D3 pendiente; dependencias de respaldo y actualización visual registradas.
