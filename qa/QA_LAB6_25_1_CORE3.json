@@ -11,7 +11,8 @@
     "new LVDM Territory/Season menu",
     "Trokero v07 integration",
     "Trokero v06 generator",
-    "mini-games"
+    "mini-games",
+    "CI137 Armas/Defensas transparency integration"
   ],
   "tests": {
     "node_syntax": "PASS 7/7",
@@ -27,6 +28,96 @@
     "actuar_visual": "PENDING",
     "lvdm_dom_visibility": "PENDING",
     "multiclient_persistence": "PENDING"
+  },
+  "h7_preflight": {
+    "timestamp": "2026-11-29T22:51:56.706Z",
+    "world": "hipera-7",
+    "foundry": "14.370",
+    "system": "custom-system-builder 6.1.2",
+    "user_is_gm": true,
+    "documents": {
+      "actors": 97,
+      "items": 320,
+      "scenes": 3,
+      "journals": 4,
+      "tables": 0,
+      "macros": 6,
+      "playlists": 1,
+      "combats": 0,
+      "cards": 0
+    },
+    "active_modules": {
+      "hiperaustralis-compendios-prototype": "0.1.7-ci137qa.12.1",
+      "meliaz-bridge-lab": "0.24.206-lab.6.23",
+      "socketlib": "v1.1.4",
+      "forge-vtt": "1.14.10"
+    },
+    "inactive_relevant_modules": {
+      "hiperaustralis-rituales": "0.4.103",
+      "meliaz-bridge": "0.24.203",
+      "hiperaustralis-cetaceos-033-036": "1.2.0",
+      "hiperaustralis-sheet-background": "1.0.3"
+    },
+    "packs": [
+      "world.territorio",
+      "hiperaustralis-compendios-prototype.ha-proto-items",
+      "hiperaustralis-compendios-prototype.ha-proto-actors",
+      "hiperaustralis-compendios-prototype.ha-proto-journals"
+    ],
+    "world_armas_pack": "NOT_LISTED_IN_CURRENT_PREFLIGHT; verify historical exports/backups",
+    "asset_references": {
+      "total": 56,
+      "unique": 45,
+      "folders": {
+        "modules": 9,
+        "tokenizer": 25,
+        "Kona_Tokens_LAB": 8,
+        "base64data": 3,
+        "Hiperaustralis": 3,
+        "M%C3%BAsica": 8
+      },
+      "scope": "referenced by loaded world documents only; not complete Assets Library inventory"
+    },
+    "inactive_module_asset_refs": [
+      {
+        "path": "modules/hiperaustralis-rituales/assets/armas/01_cuchillo_piedra.webp",
+        "references": 4
+      },
+      {
+        "path": "modules/hiperaustralis-rituales/assets/armas/12_hacha_barbada.webp",
+        "references": 1
+      }
+    ]
+  },
+  "parallel_pending_work": {
+    "weapons": {
+      "scope": "20 flags.hiperaustralis-sheet.background images RGB 512x512 without alpha; img icons already have alpha",
+      "approved_not_integrated": [
+        "Iol01RpIqlQxSTMr Cuchillo de hueso background v01"
+      ],
+      "pending_approval": [
+        "Ri1XmMCXqdIJbK3s Cuchillo metálico background v01"
+      ],
+      "next": "one background at a time; cumulative ID/path delta; reconcile world.armas only if recovered; isolated Foundry QA",
+      "checkpoint": "CI137_ARMAS_TRANSPARENCIA_CHECKPOINT_2026-11-29_v01.md"
+    },
+    "defenses": {
+      "qa13_physical_records": 15,
+      "target_active_items": 11,
+      "visual_approval": "see CI137_DEFENSAS_INTEGRACION_COTEJO_v23_2026-11-29.md; not integrated",
+      "blockers": [
+        "DEF-06/COM-09 Tañaña exact approved binary missing",
+        "COM-11 filename says CHIU_CHIU but item identity is Coraza de Lasana; resolve before route promotion"
+      ],
+      "preserve": [
+        "H01b as variant",
+        "COM-03b and COM-07 in bank",
+        "H03 family/destination unresolved"
+      ],
+      "checkpoint": "CI137_DEFENSAS_INTEGRACION_COTEJO_v23_2026-11-29.md"
+    },
+    "upload_rule": "optimized WebP preserving alpha and dimensions/readability; original PNG backup only; never upload heavy PNG",
+    "visual_policy": "no regeneration/redrawing; hash and visual before/after verification"
   },
   "operational_gate": {
     "forge_import_scope": "ACCOUNT_WIDE_BY_PACKAGE_ID",
