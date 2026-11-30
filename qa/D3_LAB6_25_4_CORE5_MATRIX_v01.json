@@ -3,7 +3,7 @@
   "module_id": "meliaz-bridge-lab-d3",
   "module_version": "0.24.206-lab.6.25.4-core5-d3.3",
   "source_branch": "work/meliaz-lab6254-d3-clone-20261130",
-  "status": "BUILD_PENDING_D3_3__FOUNDRY_NOT_ACCEPTED",
+  "status": "READY_FOR_H7_D3_3_RETEST__FOUNDRY_NOT_ACCEPTED",
   "promotion_allowed": false,
   "cases": [
     {
@@ -380,5 +380,21 @@
     "code_defect": "D3.1/D3.2 did not declare Compendios as a required package; D3 Territory silently fell back to world.territorio when the canonical Item pack was unavailable.",
     "d3_3_change": "Compendios declared as required; runtime check added; legacy world Journal fallback removed from D3 Territory routing",
     "compendios_contents_modified": false
+  },
+  "source_commit": "191ddbcdf08be06cc1f51c15852d3d928e0e437d",
+  "workflow_run_id": "46369871068",
+  "runtime_zip_sha256": "cf1b5435dbfb4898766765e9113f84c41d79d155bec039c376f6477fd7ddf32d",
+  "build_artifact": {
+    "runtime_zip": "MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.3_NO_INSTALL.zip",
+    "runtime_zip_bytes": 8350724,
+    "runtime_zip_sha256": "cf1b5435dbfb4898766765e9113f84c41d79d155bec039c376f6477fd7ddf32d",
+    "github_actions_run_id": 46369871068,
+    "github_actions_artifact_id": 15353528655,
+    "crc": "PASS",
+    "module_files": 84,
+    "javascript_files": 10,
+    "asset_files": 73,
+    "compendia_included": false,
+    "deployed": false
   }
 }
