@@ -1,0 +1,66 @@
+{
+  "schema": "CI137_V45_SOURCE_REPRODUCIBILITY_v01",
+  "date": "2026-11-30",
+  "status": "EXACT_REPRODUCTION_PASS__D3_PENDING__NOT_IMPORTED",
+  "sourceBranch": "work/ci137-v45-forge-wizard-20261130",
+  "builder": {
+    "path": "tools/foundry/ci137_build_v45_reproducible.py",
+    "sha256": "46908e351c96a83e4a6c09bf8552fa9ff1189997be0592723eaa440793c0e206",
+    "testedWith": "@foundryvtt/foundryvtt-cli 3.0.5",
+    "features": [
+      "V44 and V24 SHA gates",
+      "preserve transient _key for pack operation",
+      "semantic comparison ignores _key",
+      "prune empty flags namespace after V24 removal",
+      "QA13.2 module.json metadata update",
+      "Foundry CLI pack/unpack readback",
+      "exact output SHA gate"
+    ]
+  },
+  "inputs": {
+    "v44": {
+      "file": "HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V44_NO_INSTALL.zip",
+      "sha256": "278f746bd2d6b5add2ce4600ab9bc7a3a5384e44f22a2802b270ddd4dc071e48"
+    },
+    "v44ItemLeveldb": {
+      "member": "packs/ha-proto-items/000005.ldb",
+      "sha256": "5a6463d45d0f7d7d8aff7ff0b0db4ac4ea54b1738ec539cd2e9a61b698a217b3"
+    },
+    "v24": {
+      "file": "CI137_DEFENSAS_V24_ITEM_METADATA_DELTA_NO_INSTALL.zip",
+      "sha256": "8dcb03676d9007a1362375753593727471e9143d0dd7ad3179a71a2abb518fda",
+      "patches": 4
+    }
+  },
+  "output": {
+    "file": "HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V45_FORGE_WIZARD_CANDIDATE.zip",
+    "sha256": "92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a",
+    "bytes": 19550467,
+    "moduleId": "hiperaustralis-compendios-prototype",
+    "moduleVersion": "0.1.7-ci137qa.13.2",
+    "items": 227,
+    "folders": 66,
+    "archiveMembers": 392
+  },
+  "cliArtifact": {
+    "workflowRun": 45669534471,
+    "artifactId": 15047504965,
+    "artifactSha256": "54c9f8bc1a24cd6c940eceb9b8d5370fff0dd436ba9a069e52e4ac4f11ceffde",
+    "packageVersion": "3.0.5"
+  },
+  "buildKit": {
+    "old": "CI137_V45_BUILD_KIT_2026-11-30_v01_INVALIDADO_SCRIPT_INCONSISTENTE.zip",
+    "current": "CI137_V45_BUILD_KIT_2026-11-30_v02_REPRODUCIBLE.zip",
+    "sha256": "0df09cb2dc32d349c9b2367b91c04329880ff49de88794c599ab4725a081d170"
+  },
+  "controls": {
+    "crc": "PASS",
+    "leveldbReadback": "PASS",
+    "d3": "PENDING",
+    "forgeImport": "NOT_PERFORMED",
+    "main": "UNCHANGED",
+    "bridge": "UNCHANGED",
+    "foundryWorlds": "UNCHANGED",
+    "estadoMaestro": "UNCHANGED"
+  }
+}
