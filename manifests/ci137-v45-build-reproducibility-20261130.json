@@ -5,7 +5,7 @@
   "sourceBranch": "work/ci137-v45-forge-wizard-20261130",
   "builder": {
     "path": "tools/foundry/ci137_build_v45_reproducible.py",
-    "sha256": "46908e351c96a83e4a6c09bf8552fa9ff1189997be0592723eaa440793c0e206",
+    "sha256": "a0ed9567512047fbabfbd53858a921d1a720b263ca64f9179cb5dde5198d657e",
     "testedWith": "@foundryvtt/foundryvtt-cli 3.0.5",
     "features": [
       "V44 and V24 SHA gates",
@@ -51,7 +51,7 @@
   "buildKit": {
     "old": "CI137_V45_BUILD_KIT_2026-11-30_v01_INVALIDADO_SCRIPT_INCONSISTENTE.zip",
     "current": "CI137_V45_BUILD_KIT_2026-11-30_v02_REPRODUCIBLE.zip",
-    "sha256": "0df09cb2dc32d349c9b2367b91c04329880ff49de88794c599ab4725a081d170"
+    "sha256": "1920a811ddc98aa050c13536d2b3cd4c0c2eb0a232ffe04afb116686439c8d9e"
   },
   "controls": {
     "crc": "PASS",
