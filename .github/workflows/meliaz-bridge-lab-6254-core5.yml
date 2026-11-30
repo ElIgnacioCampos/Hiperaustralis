@@ -109,8 +109,22 @@ jobs:
           python tools/foundry/meliaz_bridge_lab_build.py \
             --source-dir module/meliaz-bridge-lab \
             --source-manifest source-manifests/SOURCE_MANIFEST.json \
-            --out dist/MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.4-core5_RUNTIME_RECONCILED.zip \
+            --out dist/MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.4-core5_RUNTIME_RECONCILED_NO_INSTALL.zip \
             --report dist/MELIAZ_LAB6_25_4_CORE5_BUILD_REPORT.json
+          echo "75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7  dist/MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.4-core5_RUNTIME_RECONCILED_NO_INSTALL.zip" | sha256sum -c -
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("dist/MELIAZ_LAB6_25_4_CORE5_BUILD_REPORT.json").read_text(encoding="utf-8"))
+          assert report["status"] == "LAB_SOURCE_DIR_BUILD_PASS__NO_DEPLOY"
+          assert report["deployed"] is False
+          assert report["forgeImport"] is False
+          assert report["foundryRuntimeQA"] is False
+          assert report["moduleMembers"] == 84
+          assert report["javascriptFilesSyntaxPass"] == 10
+          assert report["assetFiles"] == 73
+          print("PASS: exact local build hash; 84 runtime files; no install/import/deploy.")
+          PY
 
       - name: Check JavaScript syntax
         if: steps.bootstrap.outputs.ready == 'true'
@@ -136,7 +150,7 @@ jobs:
         if: steps.bootstrap.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: MELIAZ-LAB-6.25.4-CORE5-reproducible-build
+          name: MELIAZ-LAB-6.25.4-CORE5-NO-INSTALL-reproducible-build
           path: dist/*
           if-no-files-found: error
           retention-days: 30
