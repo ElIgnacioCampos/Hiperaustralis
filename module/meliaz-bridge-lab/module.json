@@ -42,5 +42,5 @@
   "manifestPlusVersion": null,
   "type": "module",
   "media": [],
-  "changelog": "D3 clone 1: separación de identidad de paquete, flags heredados, settings, SocketLib y rutas de assets. Sin cambios mecánicos deliberados."
+  "changelog": "D3.2: resolución de rutas heredadas de iconos Kona en la vista previa, sin escrituras de Actor durante el render. Identidad, settings, SocketLib y assets independientes."
 }
