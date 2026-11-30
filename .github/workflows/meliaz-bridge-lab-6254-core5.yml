@@ -11,6 +11,7 @@ on:
       - tools/foundry/meliaz_lab6254_d3_probe.js
       - qa/**
       - docs/MELIAZ_LAB6_25_4_*.md
+      - docs/GUIA_D3_LAB6_25_4_*.md
       - source-manifests/**
       - .github/workflows/meliaz-bridge-lab-6254-core5.yml
   workflow_dispatch:
@@ -143,6 +144,7 @@ jobs:
           node qa/test_lab622_static.mjs
           node qa/test_lvdm_territory_trokero_lab625.mjs
           node qa/test_round_marker_lab6254.mjs
+          node qa/test_d3_acceptance_protocol_lab6254.mjs
           echo "Legacy test excluded by design: qa/legacy/test_round_marker_lab622.mjs (superseded pre-6.23 expectation)."
           node --check tools/foundry/meliaz_lab6254_d3_probe.js
 
