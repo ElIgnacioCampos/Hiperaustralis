@@ -16,7 +16,7 @@ assert.match(matrix.runtime_zip_sha256,/^[a-f0-9]{64}$/);
 assert.match(String(matrix.workflow_run_id),/^\d+$/);
 assert.equal(matrix.build_artifact.module_version,'0.24.206-lab.6.25.4-core5-d3.3');
 assert.equal(matrix.build_artifact.runtime_zip_bytes,8350724);
-assert.equal(matrix.build_artifact.github_actions_artifact_id,15353528655);
+assert.equal(matrix.build_artifact.github_actions_artifact_id,15353638590);
 assert.equal(matrix.build_artifact.runtime_zip_sha256,matrix.runtime_zip_sha256);
 assert.equal(matrix.routing_finding.canonical_compendios_module,'hiperaustralis-compendios-prototype');
 assert.equal(matrix.routing_finding.compendios_contents_modified,false);
