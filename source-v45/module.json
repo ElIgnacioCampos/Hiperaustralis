@@ -1,0 +1,15 @@
+{
+  "id": "hiperaustralis-compendios-prototype",
+  "title": "Hiperaustralis · CI137 QA13.2 Armas y Defensas (LAB)",
+  "description": "CI137 QA13.2: catálogo de Objetos con Armas y Defensas actualizadas; cuatro registros técnicos excluidos del selector de Defensas. Candidato Forge Wizard; probar primero en copia aislada.",
+  "version": "0.1.7-ci137qa.13.2",
+  "authors": [{"name": "Hiperaustralis RPG"}],
+  "compatibility": {"minimum": "14.370", "verified": "14.370"},
+  "relationships": {"systems": [{"id": "custom-system-builder", "type": "system", "compatibility": {"minimum": "6.1.2", "verified": "6.1.2"}}]},
+  "packs": [
+    {"name": "ha-proto-items", "label": "HA · Prototipo · Objetos", "path": "packs/ha-proto-items", "type": "Item", "private": false, "system": "custom-system-builder"},
+    {"name": "ha-proto-actors", "label": "HA · Prototipo · Adversarios", "path": "packs/ha-proto-actors", "type": "Actor", "private": false, "system": "custom-system-builder"},
+    {"name": "ha-proto-journals", "label": "HA · Prototipo · Journals", "path": "packs/ha-proto-journals", "type": "JournalEntry", "private": false}
+  ],
+  "type": "module"
+}
