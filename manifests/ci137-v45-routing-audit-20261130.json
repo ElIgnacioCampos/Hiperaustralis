@@ -1,0 +1,163 @@
+{
+  "schema": "CI137_V45_ROUTING_AUDIT_v01",
+  "date": "2026-11-30",
+  "status": "V45_EXACT_ARTIFACT_READBACK_PASS__D3_PENDING__NOT_INSTALLED",
+  "artifact": {
+    "filename": "HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V45_FORGE_WIZARD_CANDIDATE.zip",
+    "sha256": "92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a",
+    "moduleId": "hiperaustralis-compendios-prototype",
+    "moduleVersion": "0.1.7-ci137qa.13.2",
+    "zipEntries": 392,
+    "assets": 362
+  },
+  "packs": {
+    "ha-proto-items": {
+      "type": "Item",
+      "items": 227,
+      "folders": 66,
+      "dbEntries": 293,
+      "imageReferences": 216,
+      "missingImageReferences": 0
+    },
+    "ha-proto-actors": {
+      "type": "Actor",
+      "documents": 69,
+      "folders": 19
+    },
+    "ha-proto-journals": {
+      "type": "JournalEntry",
+      "documents": 3,
+      "pages": 67
+    }
+  },
+  "itemRouting": [
+    {
+      "family": "Armas",
+      "count": 20,
+      "destination": "ha-proto-items"
+    },
+    {
+      "family": "Defensas",
+      "count": 15,
+      "destination": "ha-proto-items",
+      "bridgeKindDefensa": 11,
+      "retainedWithoutSelectorMarkers": 4,
+      "retainedIds": [
+        "HADEF04Casco0001",
+        "uM1FCC5l7Lbx8sRa",
+        "ThGITBgBJNBwJ6o2",
+        "bMbwzRsasVa6zxAM"
+      ]
+    },
+    {
+      "family": "Equipo común",
+      "count": 0,
+      "destination": "ha-proto-items",
+      "folderExists": true
+    },
+    {
+      "family": "Equipo cultural",
+      "count": 40,
+      "destination": "ha-proto-items",
+      "distribution": {
+        "Mapuche": 8,
+        "Aymara": 8,
+        "Nórdicos": 8,
+        "Lickanantay": 8,
+        "Chinchorro": 8,
+        "Selknam": 0
+      }
+    },
+    {
+      "family": "Instrumentos musicales",
+      "count": 21,
+      "destination": "ha-proto-items"
+    },
+    {
+      "family": "Parafernalia",
+      "count": 22,
+      "destination": "ha-proto-items"
+    },
+    {
+      "family": "Reliquias",
+      "count": 17,
+      "destination": "ha-proto-items",
+      "distribution": {
+        "Cotidianas": 8,
+        "Legendarias": 9
+      },
+      "tokicuraInLegendarias": true
+    },
+    {
+      "family": "Rituales",
+      "count": 8,
+      "destination": "ha-proto-items"
+    },
+    {
+      "family": "Territorio",
+      "count": 84,
+      "destination": "ha-proto-items",
+      "distribution": {
+        "Flora": 40,
+        "Fauna": 44,
+        "Funga": 0,
+        "Recetas": 0
+      },
+      "historicalBank": {
+        "Flora": 15,
+        "Fauna": 18,
+        "total": 33
+      },
+      "assignedToNineCoreTerritories": {
+        "Flora": 25,
+        "Fauna": 26,
+        "total": 51
+      }
+    }
+  ],
+  "progression": {
+    "QA5": 136,
+    "QA11": 180,
+    "QA12": 220,
+    "QA13_V45": 227
+  },
+  "oldAssetRouteMap": {
+    "file": "CI137_MAPA_RUTAS_COMPILACION_v02.json",
+    "sourceRun": 45531779657,
+    "sourceArchiveSha256": "7c642be75cfd32fb9c9dd05a3ce64d13e5e010ae21d788a27aafad2c7056ae22",
+    "sourceCounts": {
+      "items": 180,
+      "itemFolders": 11,
+      "actors": 69,
+      "actorFolders": 19,
+      "journals": 2,
+      "journalPages": 58
+    },
+    "assetPathRemaps": 227,
+    "pendingAssetPaths": 46,
+    "note": "This is an older asset-path remapping map, not the V45 item-family routing."
+  },
+  "repositoryCaveat": {
+    "branch": "work/ci137-v45-forge-wizard-20261130",
+    "moduleFolderVersion": "0.1.7-ci137qa.5",
+    "initialSelectionManifestItems": 136,
+    "note": "The branch module/ scaffold and ci137_pipeline.py are QA5-era. V45 artifact was built from exact V44 ZIP plus V24 delta using Foundry CLI 3.0.5; do not rebuild from the stale module/ folder."
+  },
+  "v46": {
+    "status": "INVALIDATED_DO_NOT_IMPORT",
+    "itemsIncluded": 35,
+    "itemsOmittedWithoutAuthorization": 192,
+    "assetsRemoved": 215,
+    "ritualsMisroutedInPriorManifest": true
+  },
+  "forge": {
+    "installed": false,
+    "d3Visual": "PENDING"
+  },
+  "protected": {
+    "main": "UNCHANGED",
+    "bridge": "UNCHANGED",
+    "foundryWorld": "UNCHANGED",
+    "estadoMaestro": "UNCHANGED"
+  }
+}
