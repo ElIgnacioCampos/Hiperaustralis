@@ -1,7 +1,7 @@
 {
   "schema": "MELIAZ_LAB_D3_6_25_4_CORE5_QA_v01",
   "module_id": "meliaz-bridge-lab-d3",
-  "module_version": "0.24.206-lab.6.25.4-core5-d3.2",
+  "module_version": "0.24.206-lab.6.25.4-core5-d3.3",
   "source_base": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25_ACTUAR_LVDM_TROKEROS_TDF_NO_INSTALAR.zip",
   "source_base_sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
   "intermediate_source_manifest": "MANIFEST_LAB6_25_3.json",
@@ -95,18 +95,9 @@
     "command": "node --check"
   },
   "reproducible_runtime_build": {
-    "status": "PASS_GITHUB_ACTIONS_SOURCE_DIR_BUILD__NO_DEPLOY",
+    "status": "PENDING_D3_3_BUILD__NO_DEPLOY",
     "module_id": "meliaz-bridge-lab-d3",
-    "version": "0.24.206-lab.6.25.4-core5-d3.2",
-    "module_files": 84,
-    "javascript_files": 10,
-    "asset_files": 73,
-    "zip_bytes": 8350486,
-    "zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
-    "crc": "PASS",
-    "workflow_run_id": 46367562888,
-    "workflow_artifact_id": 15353370539,
-    "source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
+    "version": "0.24.206-lab.6.25.4-core5-d3.3",
     "deploy": false
   },
   "public_repository_scope": "Runtime module code/assets, technical docs and QA only; internal Maestro/continuity source corpus excluded because the GitHub repository is public.",
@@ -117,7 +108,7 @@
     "recorder": "tools/foundry/meliaz_lab6254_d3_probe.js",
     "recorder_schema": "MELIAZ_D3_ACCEPTANCE_RECORD_v02",
     "registered_cases": 41,
-    "status": "READY_FOR_H7_D3_2_RETEST__D3_1_RUNTIME_ISSUES_OBSERVED__NOT_ACCEPTED",
+    "status": "BUILD_PENDING_D3_3__FOUNDRY_NOT_ACCEPTED",
     "critical_cases_required": "PASS",
     "pass_requires_evidence": true,
     "private_evidence_destination": "Biblioteca privada",
@@ -130,9 +121,6 @@
       "Actuar menu is a transient action dialog inside a started combat; the marker panel is rebuilt on reload from Combat flags under the legacy data namespace.",
       "Actuar rows require a character Kona with a non-GM OWNER; a GM-only actor is not eligible."
     ],
-    "source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
-    "workflow_run_id": 46367562888,
-    "runtime_zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
     "previous_runtime_observation": {
       "candidate_version": "0.24.206-lab.6.25.4-core5-d3.1",
       "date": "2026-11-30",
@@ -143,7 +131,23 @@
         "El usuario reportó que no se mantenían/actualizaban las interfaces Actuar y Combate"
       ],
       "interpretation": "La importación/activación quedó acreditada; la aceptación funcional no. D3.2 corrige sólo la resolución visual de rutas heredadas del icono Kona. Actuar/Combate siguen pendientes de diagnóstico en combate activo con Kona PJ asignado a jugador."
-    }
+    },
+    "previous_source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
+    "previous_workflow_run_id": 46367562888,
+    "previous_runtime_zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
+    "routing_finding": {
+      "canonical_compendios_module": "hiperaustralis-compendios-prototype",
+      "canonical_item_pack": "hiperaustralis-compendios-prototype.ha-proto-items",
+      "observed_configuration": "Compendios appeared inactive in the first H7 Module Management screenshot",
+      "code_defect": "D3 did not declare the Compendios package as a required dependency; Territory silently fell back to world.territorio when the canonical Item pack was unavailable",
+      "d3_3_change": "Compendios declared as required; runtime check added; legacy world Journal fallback removed from D3 Territory routing",
+      "compendios_contents_modified": false
+    },
+    "changes_d3_3": [
+      "module.json now requires hiperaustralis-compendios-prototype",
+      "canonical Item pack hiperaustralis-compendios-prototype.ha-proto-items is checked at startup",
+      "D3 Territory no longer silently substitutes world.territorio legacy Journal"
+    ]
   },
   "parent_module_id": "meliaz-bridge-lab",
   "parent_module_version": "0.24.206-lab.6.25.4-core5",
@@ -159,5 +163,20 @@
     ],
     "compendia_included": false,
     "original_candidate_preserved": true
+  },
+  "previous_reproducible_runtime_build": {
+    "status": "PASS_GITHUB_ACTIONS_SOURCE_DIR_BUILD__NO_DEPLOY",
+    "module_id": "meliaz-bridge-lab-d3",
+    "version": "0.24.206-lab.6.25.4-core5-d3.2",
+    "module_files": 84,
+    "javascript_files": 10,
+    "asset_files": 73,
+    "zip_bytes": 8350486,
+    "zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
+    "crc": "PASS",
+    "workflow_run_id": 46367562888,
+    "workflow_artifact_id": 15353370539,
+    "source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
+    "deploy": false
   }
 }
