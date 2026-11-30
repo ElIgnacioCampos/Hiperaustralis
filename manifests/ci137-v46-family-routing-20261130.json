@@ -1,0 +1,325 @@
+{
+  "schema": "CI137_V46_ROUTE_MANIFEST_v01",
+  "status": "VERIFIED_LOCAL_CANDIDATE__NOT_FORGE_INSTALLED",
+  "date": "2026-11-30",
+  "githubBranch": "work/ci137-v46-route-clean-20261130",
+  "source": {
+    "artifact": "HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V45_FORGE_WIZARD_CANDIDATE.zip",
+    "sha256": "92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a",
+    "sizeBytes": 19550467,
+    "items": 227,
+    "moduleId": "hiperaustralis-compendios-prototype",
+    "moduleVersion": "0.1.7-ci137qa.13.2"
+  },
+  "release": {
+    "artifact": "HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V46_RUTEO_LIMPIO_CANDIDATE.zip",
+    "sha256": "33de6a65f0a014070bc1881324fd763266eeb563c63f33d299f4c094d367c87b",
+    "sizeBytes": 9356099,
+    "moduleId": "hiperaustralis-compendios-prototype",
+    "moduleVersion": "0.1.7-ci137qa.13.3",
+    "targetPack": "ha-proto-items",
+    "items": {
+      "Armas": 20,
+      "Defensas": 15,
+      "total": 35
+    },
+    "folders": 2
+  },
+  "routing": [
+    {
+      "family": "Armas",
+      "count": 20,
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED"
+    },
+    {
+      "family": "Defensas",
+      "count": 15,
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED"
+    },
+    {
+      "family": "Rituales",
+      "count": 8,
+      "destinationModule": "hiperaustralis-rituales",
+      "status": "EXCLUDED_FROM_V46__KEEP_SEPARATE",
+      "separateVersionUpdate": "PENDING_EXACT_CURRENT_MODULE_PACKAGE_RECOVERY",
+      "historicalAssetTransport": "NOT_APPROVED"
+    },
+    {
+      "family": "Equipo cultural",
+      "count": 40,
+      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+    },
+    {
+      "family": "Instrumentos musicales",
+      "count": 21,
+      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+    },
+    {
+      "family": "Parafernalia",
+      "count": 22,
+      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+    },
+    {
+      "family": "Reliquias",
+      "count": 17,
+      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+    },
+    {
+      "family": "Territorio",
+      "count": 84,
+      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+    }
+  ],
+  "excludedFromV46": {
+    "items": 192,
+    "note": "No destination is inferred for the 184 non-ritual Items; their source/routing remains untouched. The 8 Rituales retain their separate historical module route."
+  },
+  "preservation": {
+    "ha-proto-actors": {
+      "documents": 69,
+      "packDirectoryByteIdenticalToV45": true,
+      "packTreeSha256": "6e3710c15af76267998f8667a577f2291dfae0033ad1ff6cceccf2987c73d9d1",
+      "leveldbMemberSha256": "3ed9e8249d6d301915c57d949f79ad2e7c25ee9084535e68c5f65f41a1c857f4"
+    },
+    "ha-proto-journals": {
+      "documents": 3,
+      "packDirectoryByteIdenticalToV45": true,
+      "packTreeSha256": "95c2b450b36975da923153e5b23a3324c27e8af66acdb6f9bc1b68a64bcb4c7e",
+      "leveldbMemberSha256": "d41774491798fce7b5cfa0d060608aa6dd746b4230cbcc6c0926ef473b22ca9e"
+    }
+  },
+  "assets": {
+    "retained": 147,
+    "retainedBytes": 9260750,
+    "removed": 215,
+    "removedBytes": 10125702,
+    "retainedAssetSetEqualsReferencesFromRetainedPacks": true,
+    "imageReferences": {
+      "ha-proto-items": 55,
+      "ha-proto-actors": 65,
+      "ha-proto-journals": 31
+    },
+    "missingReferences": 0,
+    "unusedRetainedAssets": 0,
+    "ritualAssetPathsInV46": 0
+  },
+  "qa": {
+    "foundryCli": "3.0.5",
+    "itemPackRoundTrip": "PASS",
+    "itemDocumentsExactJsonMatch": true,
+    "itemIdsPreserved": true,
+    "itemCount": 35,
+    "folderCount": 2,
+    "onlyFamilies": [
+      "Armas",
+      "Defensas"
+    ],
+    "actorAndJournalPacksByteIdenticalToV45": true,
+    "moduleIdPreserved": true,
+    "exactlyThreeExistingPacks": true,
+    "zipCrc": "PASS",
+    "ritualItemsInV46": 0,
+    "ritualAssetsInV46": 0
+  },
+  "forge": {
+    "wizardImport": "NOT_PERFORMED",
+    "d3Visual": "PENDING",
+    "backupRequiredBeforeImport": [
+      "H7",
+      "external compendia",
+      "Assets Library",
+      "other worlds"
+    ],
+    "preserve": [
+      "H6"
+    ]
+  },
+  "protectedSurfaces": {
+    "main": "UNCHANGED",
+    "meliazBridge": "UNCHANGED",
+    "foundryWorld": "UNCHANGED",
+    "hiperaustralisRituales": "UNCHANGED",
+    "estadoMaestro": "UNCHANGED"
+  },
+  "itemsIncluded": [
+    {
+      "family": "Armas",
+      "id": "8D8YGQR5iuPKMqo0",
+      "name": "Arco simple"
+    },
+    {
+      "family": "Armas",
+      "id": "1uesBUeTeGjo9JQT",
+      "name": "Arpón"
+    },
+    {
+      "family": "Armas",
+      "id": "DYLtTWt2LeXGYvG7",
+      "name": "Bastón de combate"
+    },
+    {
+      "family": "Armas",
+      "id": "Iol01RpIqlQxSTMr",
+      "name": "Cuchillo de hueso"
+    },
+    {
+      "family": "Armas",
+      "id": "c2L6T5w4S9OcgkDt",
+      "name": "Cuchillo de piedra"
+    },
+    {
+      "family": "Armas",
+      "id": "Ri1XmMCXqdIJbK3s",
+      "name": "Cuchillo metálico"
+    },
+    {
+      "family": "Armas",
+      "id": "tGW0xjpxQ9JnguU5",
+      "name": "Espada sencilla"
+    },
+    {
+      "family": "Armas",
+      "id": "mHTbGNwut0kzDCVg",
+      "name": "Flecha"
+    },
+    {
+      "family": "Armas",
+      "id": "gf8C98EdlQSYUQh4",
+      "name": "Garrote"
+    },
+    {
+      "family": "Armas",
+      "id": "9gpIv2fgoOYUFOpf",
+      "name": "Hacha barbada"
+    },
+    {
+      "family": "Armas",
+      "id": "utacTITGbR2IGTqs",
+      "name": "Hacha de dos manos"
+    },
+    {
+      "family": "Armas",
+      "id": "IIeIpAv4T4dD6hY1",
+      "name": "Hacha lítica"
+    },
+    {
+      "family": "Armas",
+      "id": "yJ6TtE7h71JqcxlU",
+      "name": "Hacha metálica"
+    },
+    {
+      "family": "Armas",
+      "id": "18MnPw0iJrmMtvgV",
+      "name": "Honda"
+    },
+    {
+      "family": "Armas",
+      "id": "Rq6tY7rc6ktFEigy",
+      "name": "Jabalina"
+    },
+    {
+      "family": "Armas",
+      "id": "QxUldCoEJEOCXFnJ",
+      "name": "Lanza corta"
+    },
+    {
+      "family": "Armas",
+      "id": "UEjClr8xQiDH77h1",
+      "name": "Lanza larga"
+    },
+    {
+      "family": "Armas",
+      "id": "3ssFdtyl81bRpdKc",
+      "name": "Mata’a"
+    },
+    {
+      "family": "Armas",
+      "id": "VM0QO1ULwgCp72UM",
+      "name": "Maza pétrea"
+    },
+    {
+      "family": "Armas",
+      "id": "n5lkb91fMyBzjvzX",
+      "name": "Seax / cuchillo largo"
+    },
+    {
+      "family": "Defensas",
+      "id": "HADEF09Chimu0001",
+      "name": "Armadura acolchada Chimú"
+    },
+    {
+      "family": "Defensas",
+      "id": "HADEF02Selkn0001",
+      "name": "Capa Selk'nam"
+    },
+    {
+      "family": "Defensas",
+      "id": "pe9Bb6kzCsr5IUx1",
+      "name": "Capucha protectora de fibra de camélido — Pica–Tarapacá"
+    },
+    {
+      "family": "Defensas",
+      "id": "HADEF04Casco0001",
+      "name": "Casco con insignia — Casco Pica-Tarapacá"
+    },
+    {
+      "family": "Defensas",
+      "id": "uM1FCC5l7Lbx8sRa",
+      "name": "Casco emplumado — Pica–Tarapacá"
+    },
+    {
+      "family": "Defensas",
+      "id": "Id2dCZ4s4TPTMr8R",
+      "name": "Casco rígido de madera y fibras — Pica–Tarapacá"
+    },
+    {
+      "family": "Defensas",
+      "id": "ThGITBgBJNBwJ6o2",
+      "name": "Casco sobre capucha tejida — Pica–Tarapacá"
+    },
+    {
+      "family": "Defensas",
+      "id": "HADEF07Celad0001",
+      "name": "Celada — Casquete de cuero mapuche"
+    },
+    {
+      "family": "Defensas",
+      "id": "aa9YXJm5fD4UF6oK",
+      "name": "Coraza de Lasana — Alto Loa"
+    },
+    {
+      "family": "Defensas",
+      "id": "HADEF03Nordic001",
+      "name": "Escudo nórdico"
+    },
+    {
+      "family": "Defensas",
+      "id": "6z2oWVl5FstIDJKB",
+      "name": "Espaldar grueso de cuero surandino"
+    },
+    {
+      "family": "Defensas",
+      "id": "HADEF01Makun0001",
+      "name": "Makün — Manta Mapuche"
+    },
+    {
+      "family": "Defensas",
+      "id": "bMbwzRsasVa6zxAM",
+      "name": "Manta densa defensiva surandina"
+    },
+    {
+      "family": "Defensas",
+      "id": "HADEF05ChiuCh001",
+      "name": "Peto de Chiu-Chiu"
+    },
+    {
+      "family": "Defensas",
+      "id": "gftm3lDJ8r4YbOjh",
+      "name": "Peto grueso de cuero surandino"
+    }
+  ]
+}
