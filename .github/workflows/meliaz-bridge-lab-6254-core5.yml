@@ -59,6 +59,8 @@ jobs:
             exit 0
           fi
 
+          echo "445bb8d914d091bd866c5821f983e92ffa1704aa116bf1a2bde8859bbaa0fbb2  $archive" | sha256sum -c -
+
           python - <<'PY'
           from pathlib import Path, PurePosixPath
           import zipfile
