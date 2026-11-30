@@ -109,8 +109,8 @@
     "zip_bytes": 8350724,
     "zip_sha256": "cf1b5435dbfb4898766765e9113f84c41d79d155bec039c376f6477fd7ddf32d",
     "crc": "PASS",
-    "workflow_run_id": 46369871068,
-    "workflow_artifact_id": 15353528655,
+    "workflow_run_id": 46370165366,
+    "workflow_artifact_id": 15353638590,
     "source_commit": "191ddbcdf08be06cc1f51c15852d3d928e0e437d",
     "deploy": false
   },
@@ -163,9 +163,9 @@
       "D3 Territory no longer silently substitutes world.territorio legacy Journal"
     ],
     "source_commit": "191ddbcdf08be06cc1f51c15852d3d928e0e437d",
-    "workflow_run_id": 46369871068,
+    "workflow_run_id": 46370165366,
     "runtime_zip_sha256": "cf1b5435dbfb4898766765e9113f84c41d79d155bec039c376f6477fd7ddf32d",
-    "build_artifact_id": 15353528655,
+    "build_artifact_id": 15353638590,
     "build_runtime_bytes": 8350724
   },
   "parent_module_id": "meliaz-bridge-lab",
