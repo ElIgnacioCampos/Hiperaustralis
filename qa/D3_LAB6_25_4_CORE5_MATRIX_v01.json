@@ -1,19 +1,19 @@
 {
   "schema": "MELIAZ_D3_ACCEPTANCE_MATRIX_v01",
-  "module_id": "meliaz-bridge-lab",
-  "module_version": "0.24.206-lab.6.25.4-core5",
-  "source_branch": "work/meliaz-lab6254-actuar-lvdm-round-20261130",
-  "source_commit": "fd28e96651732eed206281d767793549be8321dc",
-  "workflow_run_id": "46359142832",
-  "runtime_zip_sha256": "75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7",
-  "status": "READY_FOR_ISOLATED_STAGING__FOUNDRY_D3_NOT_RUN",
+  "module_id": "meliaz-bridge-lab-d3",
+  "module_version": "0.24.206-lab.6.25.4-core5-d3.1",
+  "source_branch": "work/meliaz-lab6254-d3-clone-20261130",
+  "source_commit": "PENDING_D3_SOURCE_COMMIT",
+  "workflow_run_id": "PENDING_D3_BUILD_RUN",
+  "runtime_zip_sha256": null,
+  "status": "READY_FOR_H7_D3_TEST_WORLD__CLONE_NOT_INSTALLED__FOUNDRY_D3_NOT_RUN",
   "promotion_allowed": false,
   "cases": [
     {
       "id": "ENV-01",
       "name": "Aislamiento staging",
       "priority": "CRITICA",
-      "acceptance": "Instancia separada de H6/H7 producción; no importar en la cuenta Forge productiva.",
+      "acceptance": "H7 es el mundo de pruebas; H6 permanece intacto y respaldado; el paquete D3 tiene ID distinto y sólo se activará en H7.",
       "evidence_required": "Identificación privada del entorno.",
       "status": "NOT_RUN"
     },
@@ -29,7 +29,7 @@
       "id": "ENV-03",
       "name": "Identidad módulo",
       "priority": "CRITICA",
-      "acceptance": "LAB 6.25.4 CORE5 activo; Bridge estable inactivo.",
+      "acceptance": "Paquete meliaz-bridge-lab-d3 activo; meliaz-bridge y meliaz-bridge-lab originales inactivos; SocketLib activo.",
       "evidence_required": "Probe JSON y captura de módulos.",
       "status": "NOT_RUN"
     },
@@ -333,7 +333,7 @@
       "id": "OPS-02",
       "name": "Puerta promoción",
       "priority": "CRITICA",
-      "acceptance": "D3 y respaldos completos antes de Wizard; sin importar durante esta prueba.",
+      "acceptance": "Snapshot H7 y Assets Library; verificar ID D3 único; Import Wizard añade el paquete nuevo sin reemplazar LAB original; no promover Bridge estable.",
       "evidence_required": "Checklist y autorización.",
       "status": "NOT_RUN"
     }
