@@ -63,12 +63,12 @@ El protocolo de 41 casos está en `qa/D3_LAB6_25_4_CORE5_MATRIX_v01.json`; el re
 4. Registrar cada caso con `record(id,status,nota,evidencia)`. PASS exige al menos una evidencia.
 5. Exportar el reporte GM.
 6. Repetir como jugador y exportar PLAYER.
-7. Si hay segundo GM, repetir para comprobar autoridad/failover.
+7. Si hay segundo GM, repetir para comprobar autoridad/failover. Con dos GM activos, exportar ambos reportes y verificar cuál queda como autoridad y cómo opera el relevo.
 8. Ejecutar las pruebas funcionales de Combate, Kawín, Descanso, Territorio, Trokero, Rival y multicliente usando actores de prueba de H7.
 
 El probe no escribe documentos Foundry. Las funciones de Bridge sí pueden modificar los actores de prueba durante Combate/Kawín/Descanso; por eso la ejecución queda limitada a H7.
 
-Guardar JSON y capturas en Biblioteca privada. No subir datos de personajes, UUID ni reportes de mundo al repositorio público.
+Para TRK-08 activar el **world-write watch** del registrador antes de usar Territorio/Trokero y detenerlo al terminar; comparar snapshots antes/después. El registrador es de sólo lectura.\n\nGuardar JSON y capturas en Biblioteca privada. No subir datos de personajes, UUID ni reportes de mundo al repositorio público.
 
 ## 6. Puerta de aceptación
 
