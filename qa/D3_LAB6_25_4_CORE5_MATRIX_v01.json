@@ -1,0 +1,341 @@
+{
+  "schema": "MELIAZ_D3_ACCEPTANCE_MATRIX_v01",
+  "module_id": "meliaz-bridge-lab",
+  "module_version": "0.24.206-lab.6.25.4-core5",
+  "source_branch": "work/meliaz-lab6254-actuar-lvdm-round-20261130",
+  "source_commit": "fd28e96651732eed206281d767793549be8321dc",
+  "workflow_run_id": "46359142832",
+  "runtime_zip_sha256": "75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7",
+  "status": "READY_FOR_ISOLATED_STAGING__FOUNDRY_D3_NOT_RUN",
+  "promotion_allowed": false,
+  "cases": [
+    {
+      "id": "ENV-01",
+      "name": "Aislamiento staging",
+      "priority": "CRITICA",
+      "acceptance": "Instancia separada de H6/H7 producción; no importar en la cuenta Forge productiva.",
+      "evidence_required": "Identificación privada del entorno.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ENV-02",
+      "name": "Dependencias",
+      "priority": "CRITICA",
+      "acceptance": "Foundry >=14.370; CSB >=6.1.2; SocketLib activo.",
+      "evidence_required": "Probe JSON.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ENV-03",
+      "name": "Identidad módulo",
+      "priority": "CRITICA",
+      "acceptance": "LAB 6.25.4 CORE5 activo; Bridge estable inactivo.",
+      "evidence_required": "Probe JSON y captura de módulos.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ENV-04",
+      "name": "Arranque limpio",
+      "priority": "ALTA",
+      "acceptance": "Sin errores nuevos de consola en carga/ready/canvasReady.",
+      "evidence_required": "Captura de consola.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CTRL-01",
+      "name": "Grupo LVDM",
+      "priority": "CRITICA",
+      "acceptance": "Un grupo con cinco controles en orden: Combate, Descanso, Kawín, Territorio, Agregar Trokero.",
+      "evidence_required": "Probe y captura.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CTRL-02",
+      "name": "Callbacks",
+      "priority": "CRITICA",
+      "acceptance": "Cinco controles visibles, cada uno con handler funcional.",
+      "evidence_required": "Probe y activación real.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CTRL-03",
+      "name": "Jugador",
+      "priority": "CRITICA",
+      "acceptance": "El jugador no recibe el grupo LVDM.",
+      "evidence_required": "Probe PLAYER y captura.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CTRL-04",
+      "name": "Autoridad GM",
+      "priority": "CRITICA",
+      "acceptance": "Con dos GM, sólo el primero activo por ID es autoridad; el segundo es rechazado; failover probado y política aceptada.",
+      "evidence_required": "Reportes GM_A/GM_B y capturas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CTRL-05",
+      "name": "Cambio de escena",
+      "priority": "ALTA",
+      "acceptance": "Los títulos refrescan sin duplicar controles.",
+      "evidence_required": "Capturas de dos escenas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ACT-01",
+      "name": "Celdas Actuar",
+      "priority": "CRITICA",
+      "acceptance": "Dos celdas independientes Newén/Aguante con valor actual.",
+      "evidence_required": "Captura y probe.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ACT-02",
+      "name": "Diseño Actuar",
+      "priority": "ALTA",
+      "acceptance": "Borde propio en cada celda; sin marco exterior ni hitbox central.",
+      "evidence_required": "Captura y probe.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ACT-03",
+      "name": "Steppers",
+      "priority": "CRITICA",
+      "acceptance": "Newén y Aguante tienen +1/-1 visibles.",
+      "evidence_required": "Captura y probe.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ACT-04",
+      "name": "Límites",
+      "priority": "CRITICA",
+      "acceptance": "Newén 0–4; Aguante 0–Ñeque; un clic equivale a una unidad tras rerender.",
+      "evidence_required": "Valores antes/después.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ACT-05",
+      "name": "Descanso hoja",
+      "priority": "ALTA",
+      "acceptance": "No existe botón Descanso en hoja Kona; sí en barra LVDM.",
+      "evidence_required": "Captura.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "COM-01",
+      "name": "Roster",
+      "priority": "CRITICA",
+      "acceptance": "Combate incluye sólo Kona PJ elegibles, sin NPC ni duplicados.",
+      "evidence_required": "Combat Tracker antes/después.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "COM-02",
+      "name": "Inicio",
+      "priority": "CRITICA",
+      "acceptance": "Marcador y Combat Tracker parten en ronda 1 y coinciden GM/jugador.",
+      "evidence_required": "Capturas GM/PLAYER.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "COM-03",
+      "name": "Pendientes",
+      "priority": "CRITICA",
+      "acceptance": "Acción pendiente bloquea rollover y cierre prematuro.",
+      "evidence_required": "Captura del marcador.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "COM-04",
+      "name": "Rondas",
+      "priority": "CRITICA",
+      "acceptance": "Ronda avanza cuando todos los Kona activos completan participación; cierre de ronda 4 correcto.",
+      "evidence_required": "Secuencia de capturas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "COM-05",
+      "name": "Cierre",
+      "priority": "CRITICA",
+      "acceptance": "No cierra con pendientes; limpieza final correcta.",
+      "evidence_required": "Capturas y conteos.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "KAW-01",
+      "name": "Selección Kawín",
+      "priority": "ALTA",
+      "acceptance": "Permite roster parcial; cancelar/vacío no modifica actores.",
+      "evidence_required": "Captura y snapshots.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "KAW-02",
+      "name": "Ciclo Kawín",
+      "priority": "CRITICA",
+      "acceptance": "Apertura, guardas y recuperación exacta de Newén/Aguante una sola vez.",
+      "evidence_required": "Valores y chat.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "KAW-03",
+      "name": "Reintento Kawín",
+      "priority": "CRITICA",
+      "acceptance": "Interrupción/reintento no duplica recuperación ni mensaje.",
+      "evidence_required": "Flags/valores y chat.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RES-01",
+      "name": "Selección Descanso",
+      "priority": "ALTA",
+      "acceptance": "Roster parcial; cancelar o no confirmar noche no modifica actores.",
+      "evidence_required": "Captura y snapshots.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RES-02",
+      "name": "Recuperación Descanso",
+      "priority": "CRITICA",
+      "acceptance": "Resultado coincide con restPlan, Arraigo y topes.",
+      "evidence_required": "Cálculo y valores antes/después.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RES-03",
+      "name": "Reintento Descanso",
+      "priority": "CRITICA",
+      "acceptance": "Interrupción/reintento no duplica recuperación ni mensaje.",
+      "evidence_required": "Flags/valores y chat.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-01",
+      "name": "Diálogo Territorio",
+      "priority": "ALTA",
+      "acceptance": "07 es sugerencia inicial documentada; cambiar funciona; cancelar no guarda contexto.",
+      "evidence_required": "Capturas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-02",
+      "name": "Contexto por escena",
+      "priority": "CRITICA",
+      "acceptance": "Contextos distintos por escena; temporada opcional; títulos se refrescan.",
+      "evidence_required": "Capturas de dos escenas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-03",
+      "name": "Persistencia",
+      "priority": "ALTA",
+      "acceptance": "Recarga pierde contexto/encuentros; límite de prototipo explícito.",
+      "evidence_required": "Antes/después de recarga.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-04",
+      "name": "Nuevo Trokero",
+      "priority": "CRITICA",
+      "acceptance": "Snapshot correcto; candidato sin Actor/Token/stock.",
+      "evidence_required": "Captura y reporte.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-05",
+      "name": "Reapertura",
+      "priority": "CRITICA",
+      "acceptance": "Reabrir no vuelve a tirar; encuentro nuevo tiene ID y contenido propio.",
+      "evidence_required": "Comparación de dos registros.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-06",
+      "name": "PNJ existente",
+      "priority": "CRITICA",
+      "acceptance": "Conserva Actor/Token original; no clona ni altera inventario.",
+      "evidence_required": "Captura del PNJ.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-07",
+      "name": "Selección inválida",
+      "priority": "CRITICA",
+      "acceptance": "PJ o selección múltiple se rechazan sin sustitución.",
+      "evidence_required": "Capturas de avisos.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-08",
+      "name": "Cero escrituras",
+      "priority": "CRITICA",
+      "acceptance": "Flujo Territorio/Trokero no crea/actualiza/elimina Actor, Token, Item, Scene, Combat ni ChatMessage.",
+      "evidence_required": "Watch hooks y snapshots idénticos.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TRK-09",
+      "name": "Memoria local/failover",
+      "priority": "ALTA",
+      "acceptance": "Contexto/encuentros son locales al GM creador; GM sustituto debe reconfigurar; aceptar límite.",
+      "evidence_required": "Reportes GM_A/GM_B.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAR-01",
+      "name": "Rival nativo",
+      "priority": "CRITICA",
+      "acceptance": "Select Targets/T actualiza game.user.targets y emite targetToken; objetivo único reconocido.",
+      "evidence_required": "Captura y target capture.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "MULTI-01",
+      "name": "Visibilidad",
+      "priority": "CRITICA",
+      "acceptance": "GM ve LVDM; jugador no; Actuar corresponde a cada rol.",
+      "evidence_required": "Reportes y capturas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "MULTI-02",
+      "name": "Recursos",
+      "priority": "CRITICA",
+      "acceptance": "Cambio autorizado se refleja en ambos clientes una sola vez.",
+      "evidence_required": "Valores GM/PLAYER.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "MULTI-03",
+      "name": "Marcador",
+      "priority": "CRITICA",
+      "acceptance": "Rondas, pendientes y cierre sincronizan sin divergencia.",
+      "evidence_required": "Capturas GM/PLAYER.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "MULTI-04",
+      "name": "Autoridad/failover",
+      "priority": "CRITICA",
+      "acceptance": "GM no autorizado no opera; failover sigue la política registrada.",
+      "evidence_required": "Reportes y capturas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-01",
+      "name": "Estabilidad sesión",
+      "priority": "ALTA",
+      "acceptance": "Cambios de escena y rerender no duplican controles/listeners ni errores.",
+      "evidence_required": "Consola y capturas.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-02",
+      "name": "Puerta promoción",
+      "priority": "CRITICA",
+      "acceptance": "D3 y respaldos completos antes de Wizard; sin importar durante esta prueba.",
+      "evidence_required": "Checklist y autorización.",
+      "status": "NOT_RUN"
+    }
+  ]
+}
