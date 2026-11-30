@@ -3,9 +3,9 @@
   "module_id": "meliaz-bridge-lab-d3",
   "module_version": "0.24.206-lab.6.25.4-core5-d3.1",
   "source_branch": "work/meliaz-lab6254-d3-clone-20261130",
-  "source_commit": "PENDING_D3_SOURCE_COMMIT",
-  "workflow_run_id": "PENDING_D3_BUILD_RUN",
-  "runtime_zip_sha256": null,
+  "source_commit": "01e52770cbd5ace815b679e7a84866cbe3c07225",
+  "workflow_run_id": "46363264405",
+  "runtime_zip_sha256": "c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b",
   "status": "READY_FOR_H7_D3_TEST_WORLD__CLONE_NOT_INSTALLED__FOUNDRY_D3_NOT_RUN",
   "promotion_allowed": false,
   "cases": [
@@ -337,5 +337,18 @@
       "evidence_required": "Checklist y autorización.",
       "status": "NOT_RUN"
     }
-  ]
+  ],
+  "build_artifact": {
+    "runtime_zip": "MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.1_NO_INSTALL.zip",
+    "runtime_zip_bytes": 8350252,
+    "runtime_zip_sha256": "c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b",
+    "github_actions_run_id": 46363264405,
+    "github_actions_artifact_id": 15351422229,
+    "crc": "PASS",
+    "module_files": 84,
+    "javascript_files": 10,
+    "asset_files": 73,
+    "compendia_included": false,
+    "deployed": false
+  }
 }
