@@ -1,30 +1,108 @@
 {
-  "schema": "MELIAZ_LAB_6_25_4_CORE5_QA_v01",
+  "schema": "MELIAZ_LAB_6_25_4_CORE5_QA_v02",
   "module_id": "meliaz-bridge-lab",
   "module_version": "0.24.206-lab.6.25.4-core5",
-  "zip_sha256": "32b793a422c1bf0fdcfbe31d739242f34fd732f29d414d80f22fee92734f4bd7",
+  "source_base": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25_ACTUAR_LVDM_TROKEROS_TDF_NO_INSTALAR.zip",
+  "source_base_sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
+  "intermediate_source_manifest": "MANIFEST_LAB6_25_3.json",
+  "intermediate_source_manifest_sha256": "4bb17ef280dd65cef5bb069e5ffd61c980867c7412b5fed231e9d99dfbba82df",
+  "original_candidate_archive": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.4_CORE5_ACTUAR_LVDM_FORGE_WIZARD.zip",
+  "original_candidate_archive_sha256": "32b793a422c1bf0fdcfbe31d739242f34fd732f29d414d80f22fee92734f4bd7",
+  "original_candidate_archive_bytes": 8708731,
+  "original_candidate_entries": 214,
+  "lineage_from_base_6_25": {
+    "base_entries": 192,
+    "candidate_entries": 214,
+    "added": 23,
+    "removed": 1,
+    "modified": 8,
+    "crc": "PASS"
+  },
+  "lineage_from_intermediate_manifest_6_25_3": {
+    "manifest_entries": 209,
+    "identical": 205,
+    "modified": [
+      "module.json",
+      "bridge.js",
+      "round-marker.js"
+    ],
+    "missing_old_path": 1,
+    "new_entries": 6
+  },
+  "path_normalization": {
+    "old": "assets/codigos/SEΓö£├ªALIZAR/SENALIZAR_SZ04_NORDICO_VARDA_FOUNDRY_256_lossless.webp",
+    "new": "assets/codigos/SEÑALIZAR/SENALIZAR_SZ04_NORDICO_VARDA_FOUNDRY_256_lossless.webp",
+    "webp_sha256": "550a9c21666838caccfde691c1e7f0dcf1277d3df70caaf2d22395ffd8eb9f7d",
+    "bytes_changed": false
+  },
+  "runtime_source": {
+    "files": 84,
+    "javascript_files": 10,
+    "asset_files": 73,
+    "module_manifest_files": 1,
+    "module_json_unchanged_from_original_candidate": true
+  },
   "syntax": {
     "status": "PASS",
-    "javascript_files": 11
+    "javascript_and_mjs_files_checked": 19,
+    "command": "node --check"
   },
-  "unit_tests": {
-    "status": "PASS",
-    "lvdm_controls": 5,
-    "resource_planner_cases": 9
-  },
-  "static_assertions": {
-    "status": "PASS",
-    "checks": 13
-  },
-  "foundry_runtime_d3": "PENDING",
-  "changed_files": [
-    "module.json",
-    "bridge.js",
-    "round-marker.js"
+  "active_tests": [
+    {
+      "file": "qa/test_act_menu_resources_lvdm_controls_lab624.mjs",
+      "status": "PASS",
+      "assertions": 5
+    },
+    {
+      "file": "qa/test_kona_resource_stepper_lvdm_lab6253.mjs",
+      "status": "PASS",
+      "groups": 5,
+      "boundary_cases": 14
+    },
+    {
+      "file": "qa/test_lab622_static.mjs",
+      "status": "PASS",
+      "assertions": 18
+    },
+    {
+      "file": "qa/test_lvdm_territory_trokero_lab625.mjs",
+      "status": "PASS",
+      "assertions": 16
+    },
+    {
+      "file": "qa/test_round_marker_lab6254.mjs",
+      "status": "PASS",
+      "assertions": 19
+    }
   ],
-  "iconography_changed": false,
-  "assets_changed": false,
-  "installed": false,
-  "state_master_changed": false,
-  "stable_bridge_changed": false
+  "legacy_tests_excluded": [
+    {
+      "file": "qa/legacy/test_round_marker_lab622.mjs",
+      "status": "KNOWN_LEGACY_FAILURE",
+      "reason": "Expects a pre-6.23 same-round helper restriction; superseded by current Prestar ropa/round-close behavior. Retained for historical traceability; excluded from active CI."
+    }
+  ],
+  "foundry_runtime_d3": "PENDING — not claimed as tested",
+  "forge_import": "PENDING — account-wide replacement; no install or deployment",
+  "stable_bridge_modified": false,
+  "compendia_modified": false,
+  "ci137_modified": false,
+  "foundry_worlds_modified": false,
+  "forge_modified": false,
+  "bootstrap_syntax": {
+    "status": "PASS",
+    "javascript_and_mjs_files_checked": 17,
+    "command": "node --check"
+  },
+  "reproducible_runtime_build": {
+    "status": "PASS_LOCAL_SOURCE_DIR_BUILD",
+    "module_files": 84,
+    "javascript_files": 10,
+    "asset_files": 73,
+    "zip_bytes": 8349987,
+    "zip_sha256": "75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7",
+    "crc": "PASS",
+    "deploy": false
+  },
+  "public_repository_scope": "Runtime module code/assets, technical docs and QA only; internal Maestro/continuity source corpus excluded because the GitHub repository is public."
 }

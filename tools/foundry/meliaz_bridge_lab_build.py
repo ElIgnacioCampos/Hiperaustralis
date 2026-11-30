@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build a safe *separately identified* MELIAZ LAB module from pinned 0.24.203.
+"""Build MELIAZ Bridge LAB packages without deploying them.
 
-Never edits the stable source module, persistent world files, or Forge.
-The LAB runtime aborts its own initialization if meliaz-bridge is active.
-Runtime D3 is NOT certified by this script.
+Default mode preserves the historical LAB derivation from stable 0.24.203.
+Source-dir mode builds a versioned LAB source tree and validates its SHA manifest.
+Neither mode edits Foundry, Forge, the stable module, or Compendia.
 """
 import argparse
 import hashlib
@@ -49,6 +49,7 @@ if (game.modules?.get("{CANON}")?.active) {{
 
 
 def build(output, report):
+    """Legacy path: derive the minimal LAB from the pinned stable source."""
     gate(SOURCE.is_dir() and not output.exists(), "source missing or output already exists")
     baseline = json.loads((SOURCE / "module.json").read_text(encoding="utf-8"))
     gate(baseline["id"] == CANON and baseline["version"] == "0.24.203",
@@ -79,9 +80,9 @@ def build(output, report):
                  "source still contains a live original ID literal " + rel)
             patched = wrap_lab(rewritten, rel)
             files[rel] = patched
-            changes.append({"path":rel,"originalIdReplacements":count,
-                            "originalSHA256":sha256(raw),"labSHA256":sha256(patched),
-                            "change":"LAB namespace + original-active runtime guard"})
+            changes.append({"path": rel, "originalIdReplacements": count,
+                            "originalSHA256": sha256(raw), "labSHA256": sha256(patched),
+                            "change": "LAB namespace + original-active runtime guard"})
         elif rel == "module.json":
             upgraded = json.loads(raw)
             upgraded["id"] = LAB
@@ -92,18 +93,16 @@ def build(output, report):
                 "Sólo copia experimental del mundo; la primera carga puede escribir datos "
                 "en Actors duplicados, igual que el Bridge original. D3 pendiente."
             )
-            upgraded["compatibility"] = {"minimum":"14.370"}
-            upgraded["relationships"]["systems"][0]["compatibility"] = {"minimum":"6.1.2"}
-            # Foundry V14 relationship conflicts are advisory; runtime guard is
-            # the fail-safe if both modules are accidentally enabled.
-            upgraded["relationships"]["conflicts"] = [{"id": CANON, "type":"module"}]
+            upgraded["compatibility"] = {"minimum": "14.370"}
+            upgraded["relationships"]["systems"][0]["compatibility"] = {"minimum": "6.1.2"}
+            upgraded["relationships"]["conflicts"] = [{"id": CANON, "type": "module"}]
             upgraded.pop("download", None)
             upgraded.pop("manifest", None)
             upgraded["manifestPlusVersion"] = None
             files[rel] = json_bytes(upgraded)
-            changes.append({"path":rel,"originalSHA256":sha256(raw),
-                            "labSHA256":sha256(files[rel]),
-                            "change":"distinct LAB package ID; no updater; original conflict"})
+            changes.append({"path": rel, "originalSHA256": sha256(raw),
+                            "labSHA256": sha256(files[rel]),
+                            "change": "distinct LAB package ID; no updater; original conflict"})
         else:
             files[rel] = raw
 
@@ -117,159 +116,140 @@ def build(output, report):
     gate(not any(name.startswith("packs/") for name in files), "LAB must not ship any live compendia")
     manifest = json.loads(files["module.json"])
     gate(manifest["id"] == LAB and manifest["version"] == VERSION and
-         manifest["relationships"]["conflicts"] == [{"id":CANON, "type":"module"}],
+         manifest["relationships"]["conflicts"] == [{"id": CANON, "type": "module"}],
          "LAB manifest isolation failed")
     for js in SOURCE_JS:
         text = files[js].decode("utf-8")
         gate(f'game.modules?.get("{CANON}")?.active' in text and
-             f"const MODULE_ID = \"{LAB}\";" in text if js == "bridge.js"
-             else f'game.modules?.get("{CANON}")?.active' in text and
-                  f'KONA_TOKEN_ICON_MODULE_ID = "{LAB}"' in text,
+             (f'const MODULE_ID = "{LAB}";' in text if js == "bridge.js"
+              else f'KONA_TOKEN_ICON_MODULE_ID = "{LAB}"' in text),
              "missing canonical-original conflict guard or lab namespace " + js)
+    write_zip(files, output, expected_version=VERSION, expected_count=63)
+    result = {
+        "status": "LAB_MODULE_DISTINCT_ID_D2_PASS__RUNTIME_NOT_TESTED",
+        "moduleId": LAB, "baseModuleId": CANON, "version": VERSION,
+        "sourceVersion": "0.24.203", "modulesMustNotCoactivate": True,
+        "conflictGuardInBothScripts": True, "manifestConflictsOriginal": True,
+        "moduleMembers": len(files), "tokenImagesPreserved": 40,
+        "allNonJSAssetsPreservedByteIdentical": True, "textChanges": changes,
+        "safeToActivateOnH6OrH7": False, "runtimeWritesPossibleInClonedWorld": True,
+        "scriptSyntaxTested": False, "foundryRuntimeQA": False, "deployed": False,
+        "zip": output.name, "bytes": output.stat().st_size,
+        "sha256": sha256(output.read_bytes())
+    }
+    write_report(report, result)
+
+
+def write_zip(files, output, expected_version, expected_count):
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for name, content in sorted(files.items()):
             p = PurePosixPath(name)
-            gate(not p.is_absolute() and ".." not in p.parts and
-                 name == p.as_posix(), "unsafe member path " + name)
-            info = zipfile.ZipInfo(name, date_time=(2026,11,24,0,0,0))
+            gate(not p.is_absolute() and ".." not in p.parts and name == p.as_posix(),
+                 "unsafe member path " + name)
+            info = zipfile.ZipInfo(name, date_time=(2026, 11, 30, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, content)
     with zipfile.ZipFile(output) as z:
-        gate(z.testzip() is None and len(z.namelist()) == 63,
+        gate(z.testzip() is None and len(z.namelist()) == expected_count,
              "generated module CRC / inventory changed")
         m = json.loads(z.read("module.json"))
-        gate(m["id"] == LAB and m["version"] == VERSION and
-             not any(x.endswith(".zip") for x in z.namelist()),
-             "lab package validation failed")
-    result={
-        "status":"LAB_MODULE_DISTINCT_ID_D2_PASS__RUNTIME_NOT_TESTED",
-        "moduleId":LAB,"baseModuleId":CANON,"version":VERSION,
-        "sourceVersion":"0.24.203","modulesMustNotCoactivate":True,
-        "conflictGuardInBothScripts":True,
-        "manifestConflictsOriginal":True,
-        "moduleMembers":len(files),
-        "tokenImagesPreserved":40,
-        "allNonJSAssetsPreservedByteIdentical":True,
-        "textChanges":changes,
-        "canInstallAlongsideOriginalWithoutReplacingOriginalId":True,
-        "safeToActivateOnH6OrH7":False,
-        "runtimeWritesPossibleInClonedWorld":True,
-        "scriptSyntaxTested":False, # GitHub CI runs node --check separately
-        "foundryRuntimeQA":False,
-        "deployed":False,
-        "zip":output.name,
-        "bytes":output.stat().st_size,"sha256":sha256(output.read_bytes())
-    }
+        gate(m["id"] == LAB and m["version"] == expected_version,
+             "module identity/version validation failed")
+        gate(not any(name.startswith("packs/") for name in z.namelist()),
+             "LAB must not ship any live compendia")
+    digest = sha256(output.read_bytes())
+    output.with_suffix(output.suffix + ".sha256").write_text(
+        f"{digest}  {output.name}\n", encoding="utf-8")
+
+
+def write_report(report, result):
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_bytes(json_bytes(result))
     print(json.dumps(result, ensure_ascii=False))
 
 
-
 def build_from_source_dir(source_dir, output, report, source_manifest):
-    """Build the versioned LAB runtime tree; never deploy or modify Foundry."""
-    source_dir=source_dir.resolve()
-    gate(source_dir.is_dir(),"LAB source directory missing")
-    gate(not output.exists(),"output already exists; use a fresh path")
+    """Build the versioned 6.25.4 source tree without changing runtime bytes."""
+    source_dir = source_dir.resolve()
+    gate(source_dir.is_dir(), "LAB source directory missing")
+    gate(not output.exists(), "output already exists; use a fresh path")
     gate(source_manifest is not None and source_manifest.is_file(),
          "--source-manifest is required and must exist")
-    module_path=source_dir/"module.json"
-    gate(module_path.is_file(),"module.json missing from source directory")
-    module=json.loads(module_path.read_text(encoding="utf-8"))
-    gate(module.get("id")==LAB and module.get("version")==LAB_SOURCE_VERSION,
+    module_path = source_dir / "module.json"
+    gate(module_path.is_file(), "module.json missing from source directory")
+    module = json.loads(module_path.read_text(encoding="utf-8"))
+    gate(module.get("id") == LAB and module.get("version") == LAB_SOURCE_VERSION,
          "unexpected LAB module identity or version")
-    gate(module.get("socket") is True and
-         module.get("esmodules")==["kona-token-icons.js","bridge.js"],
+    gate(module.get("socket") is True and module.get("esmodules") == ["kona-token-icons.js", "bridge.js"],
          "LAB runtime entrypoints/socket contract changed")
-    relationships=module.get("relationships",{})
-    gate(any(x.get("id")==CANON for x in relationships.get("conflicts",[])),
+    gate(any(x.get("id") == CANON for x in module.get("relationships", {}).get("conflicts", [])),
          "LAB module must conflict with stable Bridge")
-    gate(any(x.get("id")=="socketlib" for x in relationships.get("requires",[])),
-         "SocketLib relationship missing")
-    gate(any(x.get("id")=="custom-system-builder" for x in relationships.get("systems",[])),
+    requires = module.get("relationships", {}).get("requires", [])
+    systems = module.get("relationships", {}).get("systems", [])
+    gate(any(x.get("id") == "socketlib" for x in requires), "SocketLib relationship missing")
+    gate(any(x.get("id") == "custom-system-builder" for x in systems),
          "Custom System Builder relationship missing")
-    gate(not (source_dir/"packs").exists(),"LAB runtime source must not ship Compendia")
-    manifest=json.loads(source_manifest.read_text(encoding="utf-8"))
-    gate(manifest.get("module_id")==LAB and
-         manifest.get("module_version")==LAB_SOURCE_VERSION,
+    gate(not (source_dir / "packs").exists(), "LAB runtime source must not ship Compendia")
+    manifest = json.loads(source_manifest.read_text(encoding="utf-8"))
+    gate(manifest.get("module_id") == LAB and manifest.get("module_version") == LAB_SOURCE_VERSION,
          "source manifest does not match LAB module identity/version")
-    files=sorted(p for p in source_dir.rglob("*") if p.is_file())
-    declared={x["path"]:x for x in manifest.get("runtime_files",[])}
-    actual={p.relative_to(source_dir).as_posix():p for p in files}
-    gate(len(files)==manifest.get("runtime_file_count")==len(declared),
+    files = sorted(p for p in source_dir.rglob("*") if p.is_file())
+    declared = {x["path"]: x for x in manifest.get("runtime_files", [])}
+    actual = {p.relative_to(source_dir).as_posix(): p for p in files}
+    gate(len(files) == manifest.get("runtime_file_count") == len(declared),
          "runtime file count does not match source manifest")
-    gate(set(actual)==set(declared),"runtime source inventory differs from source manifest")
-    for rel,p in actual.items():
-        posix=PurePosixPath(rel)
-        gate(not p.is_symlink() and not posix.is_absolute() and
-             ".." not in posix.parts and rel==posix.as_posix(),
-             "unsafe source path "+rel)
-        raw=p.read_bytes()
-        entry=declared[rel]
-        gate(len(raw)==entry["bytes"] and sha256(raw)==entry["sha256"],
-             "runtime source SHA/size mismatch: "+rel)
-    asset="assets/codigos/SEÑALIZAR/SENALIZAR_SZ04_NORDICO_VARDA_FOUNDRY_256_lossless.webp"
-    gate(asset in actual,"canonical UTF-8 SEÑALIZAR asset path missing")
+    gate(set(actual) == set(declared), "runtime source inventory differs from source manifest")
+    for rel, p in actual.items():
+        posix = PurePosixPath(rel)
+        gate(not p.is_symlink() and not posix.is_absolute() and ".." not in posix.parts and rel == posix.as_posix(),
+             "unsafe source path " + rel)
+        raw = p.read_bytes()
+        entry = declared[rel]
+        gate(len(raw) == entry["bytes"] and sha256(raw) == entry["sha256"],
+             "runtime source SHA/size mismatch: " + rel)
+    asset = "assets/codigos/SEÑALIZAR/SENALIZAR_SZ04_NORDICO_VARDA_FOUNDRY_256_lossless.webp"
+    gate(asset in actual, "canonical UTF-8 SEÑALIZAR asset path missing")
     gate(not any("SEΓ" in rel or "SE├" in rel for rel in actual),
          "mojibake asset path remains in runtime source")
-    js_files=[p for p in files if p.suffix in (".js",".mjs")]
-    syntax=[]
+    js_files = [p for p in files if p.suffix in (".js", ".mjs")]
+    syntax = []
     for p in js_files:
-        proc=subprocess.run(["node","--check",str(p)],capture_output=True,text=True)
-        gate(proc.returncode==0,
-             "Node syntax failure in "+p.relative_to(source_dir).as_posix()+": "+proc.stderr)
+        proc = subprocess.run(["node", "--check", str(p)], capture_output=True, text=True)
+        gate(proc.returncode == 0, "Node syntax failure in " + p.relative_to(source_dir).as_posix() + ": " + proc.stderr)
         syntax.append(p.relative_to(source_dir).as_posix())
-    payload={rel:p.read_bytes() for rel,p in actual.items()}
-    output.parent.mkdir(parents=True,exist_ok=True)
-    with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        for name,data in sorted(payload.items()):
-            posix=PurePosixPath(name)
-            gate(not posix.is_absolute() and ".." not in posix.parts and
-                 name==posix.as_posix(),"unsafe ZIP member path "+name)
-            info=zipfile.ZipInfo(name,date_time=(2026,11,30,0,0,0))
-            info.compress_type=zipfile.ZIP_DEFLATED
-            z.writestr(info,data)
-    with zipfile.ZipFile(output) as z:
-        gate(z.testzip() is None and len(z.namelist())==len(payload),
-             "generated LAB ZIP CRC/inventory failed")
-        built=json.loads(z.read("module.json"))
-        gate(built.get("id")==LAB and built.get("version")==LAB_SOURCE_VERSION,
-             "built module identity/version mismatch")
-        gate(not any(name.startswith("packs/") for name in z.namelist()),
-             "LAB must not ship Compendia")
-    digest=sha256(output.read_bytes())
-    output.with_suffix(output.suffix+".sha256").write_text(
-        f"{digest}  {output.name}\n",encoding="utf-8")
-    result={
-        "status":"LAB_SOURCE_DIR_BUILD_PASS__NO_DEPLOY",
-        "moduleId":LAB,"version":LAB_SOURCE_VERSION,
-        "sourceDirectory":str(source_dir),"sourceManifest":str(source_manifest),
-        "sourceArchiveSHA256":manifest.get("original_candidate_archive",{}).get("sha256"),
-        "baseArchiveSHA256":manifest.get("source_base_archive",{}).get("sha256"),
-        "moduleMembers":len(payload),"javascriptFilesSyntaxPass":len(syntax),
-        "assetFiles":sum(1 for x in payload if x.startswith("assets/")),
-        "allRuntimeFilesMatchManifest":True,"canonicalSenalizarPath":True,
-        "compendiaIncluded":False,"foundryRuntimeQA":False,
-        "forgeImport":False,"deployed":False,"zip":output.name,
-        "bytes":output.stat().st_size,"sha256":digest
+    payload = {rel: p.read_bytes() for rel, p in actual.items()}
+    write_zip(payload, output, expected_version=LAB_SOURCE_VERSION, expected_count=len(payload))
+    result = {
+        "status": "LAB_SOURCE_DIR_BUILD_PASS__NO_DEPLOY",
+        "moduleId": LAB, "version": LAB_SOURCE_VERSION,
+        "sourceDirectory": str(source_dir),
+        "sourceManifest": str(source_manifest),
+        "sourceArchiveSHA256": manifest.get("original_candidate_archive", {}).get("sha256"),
+        "baseArchiveSHA256": manifest.get("source_base_archive", {}).get("sha256"),
+        "moduleMembers": len(payload), "javascriptFilesSyntaxPass": len(syntax),
+        "assetFiles": sum(1 for x in payload if x.startswith("assets/")),
+        "allRuntimeFilesMatchManifest": True,
+        "canonicalSenalizarPath": True,
+        "compendiaIncluded": False,
+        "foundryRuntimeQA": False, "forgeImport": False, "deployed": False,
+        "zip": output.name, "bytes": output.stat().st_size,
+        "sha256": sha256(output.read_bytes())
     }
-    report.parent.mkdir(parents=True,exist_ok=True)
-    report.write_bytes(json_bytes(result))
-    print(json.dumps(result,ensure_ascii=False))
+    write_report(report, result)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out",type=Path,required=True)
-    parser.add_argument("--report",type=Path,required=True)
-    parser.add_argument("--source-dir",type=Path,default=None,
-                        help="Build a versioned LAB source tree instead of deriving from stable.")
-    parser.add_argument("--source-manifest",type=Path,default=None,
-                        help="SHA-256 manifest required with --source-dir.")
-    args=parser.parse_args()
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--source-dir", type=Path, default=None,
+                        help="Build an already versioned LAB source tree instead of deriving from stable.")
+    parser.add_argument("--source-manifest", type=Path, default=None,
+                        help="SHA-256 source manifest required with --source-dir.")
+    args = parser.parse_args()
     if args.source_dir is not None:
-        build_from_source_dir(args.source_dir,args.out,args.report,args.source_manifest)
+        build_from_source_dir(args.source_dir, args.out, args.report, args.source_manifest)
     else:
-        gate(args.source_manifest is None,"--source-manifest requires --source-dir")
-        build(args.out,args.report)
+        gate(args.source_manifest is None, "--source-manifest requires --source-dir")
+        build(args.out, args.report)
