@@ -17,6 +17,10 @@
 
 Los flags heredados se conservan deliberadamente para que el clon pueda leer los datos de juego ya existentes. No se ejecuta una migración masiva ni se reescriben los flags.
 
+### D3.2 — corrección puntual de la vista previa del token Kona
+
+Los actores existentes pueden conservar una ruta de imagen guardada bajo el paquete padre. D3.1 mostraba esa ruta antigua sin resolverla y podía dejar rota la vista previa de la ficha. D3.2 resuelve, sólo para visualización, el icono mediante el ID de ficha guardado o el nombre PJ-###. **No escribe Actor durante el render** ni altera automáticamente el retrato, el Prototype Token o los tokens colocados. La sincronización real sigue siendo una acción explícita del control de token.
+
 La configuración de mundo es nueva: los estados de sesión antiguos de Kawín/Descanso no se importan. El clon comienza con sus estados cerrados por defecto.
 
 El clon tiene guardas de ejecución y no debe coexistir activo con:
@@ -43,7 +47,7 @@ La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no 
 
 ## 4. Importación del clon
 
-1. Subir/importar el ZIP D3 mediante el Import Wizard habitual.
+1. Si D3.1 ya está instalado, actualizar ese mismo paquete `meliaz-bridge-lab-d3` a D3.2 mediante el Import Wizard; no seleccionar el LAB original.
 2. Verificar el ID `meliaz-bridge-lab-d3` y la versión `0.24.206-lab.6.25.4-core5-d3.2`.
 3. Si el Wizard propone reemplazar `meliaz-bridge-lab`, cancelar: sería un destino incorrecto.
 4. Abrir exclusivamente H7.
@@ -59,7 +63,7 @@ El protocolo de 41 casos está en `qa/D3_LAB6_25_4_CORE5_MATRIX_v01.json`; el re
 
 1. Entrar como GM en H7 y abrir F12 → Console.
 2. Pegar el contenido del probe y ejecutar `__MELIAZ_D3_LAB6254__.run()`.
-3. Abrir Actuar y hoja Kona; repetir el probe.
+3. Abrir Actuar y hoja Kona; repetir el probe. El reporte incluye `konaSheet.tokenPreview` (ruta, carga y ancho natural) para distinguir ruta incorrecta de fallo de render.
 4. Registrar cada caso con `record(id,status,nota,evidencia)`. PASS exige al menos una evidencia.
 5. Exportar el reporte GM.
 6. Repetir como jugador y exportar PLAYER.
