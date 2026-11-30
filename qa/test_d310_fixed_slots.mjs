@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const s=fs.readFileSync('module/meliaz-bridge-lab/bridge.js','utf8');
+const body=(name)=>{const a=s.indexOf('function '+name+'(');assert.ok(a>=0,name);const b=s.indexOf('\nfunction ',a+1);return s.slice(a,b<0?s.length:b);};
+const equipo=body('installHiperaEquipoSlotIcons'),territorio=body('installHiperaBiomas'),codigos=body('installHiperaCodes');
+for(const f of [equipo,territorio,codigos])assert.doesNotMatch(f,/konaSingletonGeometry|dataset\.haSingleton\s*=|classList\.add\("ha-code-singleton"\)/);
+assert.match(equipo,/const point = centers\[slot - 1\];\s*const size = 70;/);
+assert.match(territorio,/const point=territory\[index\];\s*const size=72;/);
+assert.match(codigos,/ensureKonaCodeAnchors\(canvas\)/);
+assert.match(s,/singletonFactor: 2\.5/);
+console.log('PASS fixed slots: Equipo, Territorio, Códigos; Reliquias singleton retained');

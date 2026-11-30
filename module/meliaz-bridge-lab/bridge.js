@@ -3214,10 +3214,9 @@ function installHiperaEquipoSlotIcons(canvas, actor) {
         { x: 569.0, y: 772.0 },
         { x: 548.0, y: 881.0 }
       ];
-      const large = item && bySlot.size===1 ? konaSingletonGeometry(centers,70,2.5) : null;
-      const point = large ?? centers[slot - 1];
-      const size = large?.size ?? 70;
-      if(large)cell.dataset.haSingleton="1";else delete cell.dataset.haSingleton;
+      const point = centers[slot - 1];
+      const size = 70;
+      delete cell.dataset.haSingleton;
       if (point) {
         cell.style.setProperty("position", "absolute", "important");
         cell.style.setProperty("left", `${(point.x - size/2) / 1448 * 100}%`, "important");
@@ -6069,10 +6068,9 @@ function installHiperaBiomas(canvas, actor) {
       // Caja ceñida a los cuatro centros y sus hitboxes de 72u (radio 36u).
       const minX = 808, minY = 621, boxW = 323, boxH = 335;
       Array.from(list.querySelectorAll('.ha-biomas-row')).forEach((slot, index) => {
-        const large=gridEntries.length===1&&!slot.classList.contains('ha-kona-add-item')?konaSingletonGeometry(territory,72):null;
-        const point=large??territory[index];
-        const size=large?.size??72;
-        if(large)slot.dataset.haSingleton="1";else delete slot.dataset.haSingleton;
+        const point=territory[index];
+        const size=72;
+        delete slot.dataset.haSingleton;
         if (!point) return;
         slot.style.setProperty('position', 'absolute', 'important');
         // Hitbox 72u; el icono interno conserva 54u y no crece visualmente.
@@ -6084,7 +6082,7 @@ function installHiperaBiomas(canvas, actor) {
         slot.style.setProperty('border-radius', '50%', 'important');
         slot.style.setProperty('padding', '0', 'important');
         slot.style.setProperty('background', 'transparent', 'important');
-        if(large){const icon=slot.querySelector('img');if(icon){for(const prop of ['width','height','max-width','max-height'])icon.style.setProperty(prop,'100%','important');icon.style.setProperty('flex','0 0 100%','important');icon.style.setProperty('transform','none','important');}}
+
       });
     }
     for (const slot of list.querySelectorAll('.ha-biomas-row')) {
@@ -9479,19 +9477,7 @@ function installHiperaCodes(canvas,actor){
     button.setAttribute("aria-label",button.title);
     button.classList.remove("ha-code-singleton");
     for(const prop of ["--ha-single-left","--ha-single-top","--ha-single-width","--ha-single-height"])button.style.removeProperty(prop);
-    if(used===1&&entry&&icon){
-      const rects=anchors.map(anchor=>anchor.getBoundingClientRect()).filter(r=>r?.width>0&&r?.height>0);
-      const own=wrapper.getBoundingClientRect();
-      if(rects.length===4&&own.width>0&&own.height>0){
-        const left=Math.min(...rects.map(r=>r.left)),right=Math.max(...rects.map(r=>r.right)),top=Math.min(...rects.map(r=>r.top)),bottom=Math.max(...rects.map(r=>r.bottom));
-        const diameter=Math.min(right-left,bottom-top,own.height*4);
-        button.style.setProperty("--ha-single-left",`${((left+right-diameter)/2-own.left)/own.width*100}%`);
-        button.style.setProperty("--ha-single-top",`${((top+bottom-diameter)/2-own.top)/own.height*100}%`);
-        button.style.setProperty("--ha-single-width",`${diameter/own.width*100}%`);
-        button.style.setProperty("--ha-single-height",`${diameter/own.height*100}%`);
-        button.classList.add("ha-code-singleton");
-      }
-    }
+
   }
 }
 
@@ -11715,7 +11701,6 @@ Hooks.once("ready", () => {
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-code-slot.ha-code-next {z-index:124!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-code-next .ha-code-button {border:0!important;background:transparent!important;box-shadow:none!important;font:400 clamp(22px,2.25vw,31px)/1 Georgia,serif!important;color:rgba(88,65,48,.52)!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-code-next .ha-code-button:hover {color:#bd6b32!important;}
-    .ha-kona-sheet.ha-kona-experimental-sheet .ha-code-button.ha-code-singleton {inset:auto!important;left:var(--ha-single-left)!important;top:var(--ha-single-top)!important;width:var(--ha-single-width)!important;height:var(--ha-single-height)!important;overflow:visible!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-exaltar-button {z-index:124!important;box-sizing:border-box!important;transition:none!important;animation:none!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-exaltar-button:not(:hover):not(:focus-visible) {border:0!important;outline:0!important;box-shadow:none!important;color:transparent!important;background:transparent!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-exaltar-button.is-active:not(:hover):not(:focus-visible) {background:rgba(232,177,88,.26)!important;}
@@ -11724,7 +11709,7 @@ Hooks.once("ready", () => {
     .ha-kona-sheet.ha-kona-experimental-sheet > .ha-manifest-button.has-erh-icon {display:flex!important;align-items:center!important;justify-content:center!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet > .ha-manifest-button.has-erh-icon > img {display:block!important;visibility:visible!important;opacity:1!important;object-fit:contain!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-reliquia-items-area[data-count="0"]:has([data-ha-kona-add="reliquias"]) {display:block!important;visibility:visible!important;}
-    .ha-kona-sheet.ha-kona-experimental-sheet :is(.ha-reliquia-icon-slot,.ha-equipo-grid-cell)[data-ha-singleton="1"] > img {display:block!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;}
+    .ha-kona-sheet.ha-kona-experimental-sheet .ha-reliquia-icon-slot[data-ha-singleton="1"] > img {display:block!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet > .ha-gracia-icon-slot {z-index:123!important;}
   `;
   style.textContent += `

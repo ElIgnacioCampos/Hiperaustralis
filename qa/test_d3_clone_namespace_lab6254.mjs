@@ -8,7 +8,7 @@ const [manifestText,bridge,icons,kawin,flash,companion,marker,trokero]=await Pro
 ]);
 const manifest=JSON.parse(manifestText);
 assert.equal(manifest.id,'meliaz-bridge-lab-d3');
-assert.equal(manifest.version,'0.24.206-lab.6.25.4-core5-d3.9');
+assert.equal(manifest.version,'0.24.206-lab.6.25.4-core5-d3.10');
 assert.ok(manifest.relationships.conflicts.some(x=>x.id==='meliaz-bridge'));
 assert.ok(manifest.relationships.requires.some(x=>x.id==='socketlib'));
 console.log('PASS independent Foundry package ID/version and stable Bridge conflict');
