@@ -31,16 +31,39 @@ El kit v01 se conserva en Biblioteca con nombre INVALIDADO. El kit v02 contiene 
 ## Fuente GitHub
 
 - Constructor: tools/foundry/ci137_build_v45_reproducible.py.
+- SHA-256 constructor: a0ed9567512047fbabfbd53858a921d1a720b263ca64f9179cb5dde5198d657e.
 - Metadata exacta: source-v45/module.json.
+- SHA-256 module.json: c2dcb48a2d5a0863e31175e35e4d038800b1da675b0a1e10b44cbaab813498af.
 - Guía: source-v45/README.md.
 - Manifiesto: manifests/ci137-v45-build-reproducibility-20261130.json.
+- Workflow de sintaxis: CI137 V45 builder syntax, run 46351472645, SUCCESS.
+- Kit activo en Biblioteca: CI137_V45_BUILD_KIT_2026-11-30_v02_REPRODUCIBLE.zip.
+- SHA-256 del kit v02: 1920a811ddc98aa050c13536d2b3cd4c0c2eb0a232ffe04afb116686439c8d9e.
 
 **Advertencia:** module/ sigue siendo un andamiaje QA5 incompleto (44 assets, sin los tres packs). No se presenta como fuente completa del módulo V45 ni se debe usar para reconstruirlo. La fuente binaria exacta sigue siendo el ZIP V45 aprobado; el nuevo constructor demuestra su reproducción desde V44 + V24.
 
-## Decisiones / pendientes
+## Decisiones
 
 - V45 queda como baseline binaria y reproducible.
+- El kit v01 queda invalidado; el kit v02 es el constructor activo.
+- source-v45/module.json es una copia byte-idéntica de la metadata V45.
+- El directorio module/ QA5 no se usa como base de V45 ni se presenta como módulo completo.
 - V46 permanece INVALIDADO · NO IMPORTAR.
-- D3 visual en copia aislada sigue pendiente.
-- No importar en Forge sin respaldo integral de cuenta.
-- main, Bridge, mundos Foundry y Estado Maestro: sin cambios.
+
+## Pendientes
+
+- D3 visual en copia aislada de Foundry.
+- No importar en Forge hasta completar el respaldo integral de cuenta.
+- La rehidratación completa del directorio module/ desde el ZIP V45 no se ha realizado; el ZIP binario aprobado sigue siendo la fuente completa.
+
+## Fuentes
+
+- ZIP V44 exacto y delta V24 exacto, conservados en Biblioteca bajo /Hiperaustralis/CI137/Candidato_unificado_v02/.
+- ZIP V45 exacto, readback y manifest, conservados en /Hiperaustralis/CI137/Cotejos/Entregas_Forge/.
+- Foundry CLI portable 3.0.5, recuperado desde GitHub Actions run 45669534471, artifact 15047504965.
+- Kit reproducible v02 y constructor independiente, conservados en /Hiperaustralis/CI137/Cotejos/.
+- Ramas GitHub V45 reconciliada y V46 invalidada.
+
+## Cambios al Estado Maestro
+
+Ninguno. No se modificó el Estado Maestro, main, MELIAZ Bridge, Forge ni ningún mundo Foundry.
