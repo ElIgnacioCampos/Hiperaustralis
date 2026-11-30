@@ -62,7 +62,7 @@ def main():
         }
     })
     a.output.parent.mkdir(parents=True, exist_ok=True)
-    a.output.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    a.output.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"status":"PASS_SOURCE_MANIFEST_GENERATED","module_id":PACKAGE_ID,
         "module_version":VERSION,"files":len(rows),"javascript":len(js),"assets":len(assets),
         "output":str(a.output)}, ensure_ascii=False))
