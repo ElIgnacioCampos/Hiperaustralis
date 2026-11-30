@@ -137,7 +137,7 @@ globalThis.canvas.tokens.controlled=[{actor:{uuid:"Actor.A",name:"A",hasPlayerOw
 const warnsBeforeMulti=warnCall;await lvdm.addTrokero();assert.equal(lvdm.getEncountersForScene(sceneA).length,countBeforeInvalid);assert.ok(warnCall>warnsBeforeMulti);
 console.log("PASS multiple selected tokens are rejected rather than choosing an arbitrary objective");
 
-assert.equal(manifest.version,"0.24.206-lab.6.25.4-core5-d3.10");assert.equal(manifest.compatibility.minimum,"14.370");
+assert.equal(manifest.version,"0.24.206-lab.6.25.4-core5-d3.11");assert.equal(manifest.compatibility.minimum,"14.370");
 assert.ok(manifest.relationships.conflicts.some(x=>x.id==="meliaz-bridge"));
 console.log("PASS module identity, Foundry minimum and stable Bridge conflict retained");
 console.log("TOTAL 16 PASS · local Node checks; Foundry D3 pending");

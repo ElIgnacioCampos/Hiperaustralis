@@ -9344,27 +9344,54 @@ function installHiperaLanguages(canvas,actor) {
 }
 
 const HIPERA_CODE_FAMILIES=Object.freeze({
-  Sabio:["Inscribir","Significar"],Cantor:["Significar","Convocar"],
-  Viajero:["Señalizar","Convocar"],Explorador:["Señalizar","Convocar"],Guerrero:["Significar","Convocar"]
+  Sabio:["Inscribir","Significar","Recetas"],Cantor:["Significar","Convocar","Recetas"],
+  Viajero:["Señalizar","Convocar","Recetas"],Explorador:["Señalizar","Convocar","Recetas"],Guerrero:["Significar","Convocar","Recetas"]
 });
 const HIPERA_CODE_ART=Object.freeze({"IN-01":{"family":"Inscribir","label":"Piedra rúnica","path":"assets/codigos/INSCRIBIR/INSCRIBIR_NORDICO_RUN_FOUNDRY_256_lossless.webp"},"IN-02":{"family":"Inscribir","label":"Khipu Wari","path":"assets/codigos/INSCRIBIR/INSCRIBIR_WARI_KHIPU_FOUNDRY_256_lossless.webp"},"IN-03":{"family":"Inscribir","label":"Püron mapuche","path":"assets/codigos/INSCRIBIR/INSCRIBIR_MAPUCHE_PURON_FOUNDRY_256_lossless.webp"},"CV-01":{"family":"Convocar","label":"Matriz de llamada","path":"assets/codigos/CONVOCAR/CONVOCAR_CV01_MATRIZ_FOUNDRY_256_lossless.webp"},"CV-02":{"family":"Convocar","label":"Flecha mapuche","path":"assets/codigos/CONVOCAR/CONVOCAR_CV02_MAPUCHE_PRON_FOUNDRY_256_lossless.webp"},"CV-03":{"family":"Convocar","label":"Pututu","path":"assets/codigos/CONVOCAR/CONVOCAR_CV03_ANDINO_PUTUTU_FOUNDRY_256_lossless.webp"},"CV-04":{"family":"Convocar","label":"Herǫr","path":"assets/codigos/CONVOCAR/CONVOCAR_CV04_NORDICO_HEROR_FOUNDRY_256_lossless.webp"},"SZ-04":{"family":"Señalizar","label":"Varða","path":"assets/codigos/SEÑALIZAR/SENALIZAR_SZ04_NORDICO_VARDA_FOUNDRY_256_lossless.webp"},"FT-02":{"family":"Significar","label":"Cesto Arica","path":"assets/codigos/SIGNIFICAR/SIGNIFICAR_FT02_CESTO_ARICA_ERH_FOUNDRY_256_lossless.webp"},"SIG-T02-MANTA-v08":{"family":"Significar","label":"Manta compacta","path":"assets/codigos/SIGNIFICAR/SIGNIFICAR_T02_MANTA_COMPACTA_ERH_APROBADA_v08_FOUNDRY_256_lossless.webp"},"SIG-FT01-GORRO-v01":{"family":"Significar","label":"Gorro Tiwanaku","path":"assets/codigos/SIGNIFICAR/SIGNIFICAR_FT01_GORRO_TIWANAKU_ERH_APROBADO_v01_FOUNDRY_256_lossless.webp"}});
 function hiperaCodeArt(family,id){const entry=Object.hasOwn(HIPERA_CODE_ART,id??"")?HIPERA_CODE_ART[id]:null;return entry?.family===family?entry:null;}
 function hiperaCodeIcon(entry){const art=hiperaCodeArt(entry?.family,entry?.iconId);return art?`modules/${ASSET_MODULE_ID}/${art.path}`:null;}
+// Maestro ACTUAL v72 + catálogo v08. No promover referentes ni reservas a prácticas.
+const HIPERA_CODE_CATALOG=Object.freeze([
+  {key:"inscripciones",family:"Inscribir",name:"Inscripciones",forms:[["Nórdicos","Runas nórdicas","IN-01"],["Wari","Khipu Wari","IN-02"],["Mapuche","Püron mapuche","IN-03"]],note:"Formas con reservas histórico-culturales; acreditar el aprendizaje."},
+  {key:"almanaques",family:"Inscribir",name:"Almanaques"},
+  {key:"comunion",family:"Significar",name:"Comunión",forms:[["Ameyinos","Mate"]],note:"Las demás formas culturales siguen en cotejo."},
+  {key:"medirse",family:"Significar",name:"Medirse",forms:[["Mapuche","Palin"],["Ameyinos","Balompié"]]},
+  {key:"remiendos",family:"Significar",name:"Remiendos",ameyino:true,forms:[["Ameyinos","Remiendos"]]},
+  {key:"mapas-cosmicos",family:"Significar",name:"Mapas Cósmicos"},
+  {key:"cartas-celestes",family:"Significar",name:"Cartas Celestes"},
+  {key:"senales-ruta",family:"Señalizar",name:"Señales de Ruta",forms:[["Ameyinos","Traza"]],note:"Otros referentes en cotejo; no son altas automáticas."},
+  {key:"sendas-firmamento",family:"Señalizar",name:"Sendas del Firmamento"},
+  {key:"pajaristico",family:"Convocar",name:"Pajarístico",forms:[["Ameyinos","Pajarístico"]]},
+  {key:"pututu",family:"Convocar",name:"Pututu",reserved:true,note:"Ficha original pendiente de recuperación."},
+  {key:"flecha-puron",family:"Convocar",name:"Flecha mapuche con Püron",reserved:true,note:"Ficha original pendiente de recuperación."},
+  {key:"heror",family:"Convocar",name:"Herǫr",reserved:true,note:"Ficha final pendiente de recuperación."},
+  {key:"recetas",family:"Recetas",name:"Recetas",note:"Un cupo; Recetario ilimitado. Catálogo de recetas pendiente de integración."}
+]);
 function hiperaCodeFamilies(props) {return HIPERA_CODE_FAMILIES[canonicalKonaOficio(props?.oficio)]??[];}
-function hiperaCodeCap(props) {
-  const raw=props?.picardia;const n=raw==null||raw===""||typeof raw==="boolean"?NaN:Number(raw);return Number.isInteger(n)&&n>=1&&n<=4?n:0;
-}
+function hiperaCodeCap(_props) {return 4;}
 function hiperaCodeKey(s){return String(s??"").normalize("NFC").trim().replace(/\s+/g," ").toLocaleLowerCase("es");}
+function hiperaCodeIsAmeyino(props){return ["ameyino","ameyinos","ameyina","ameyinas"].includes(hiperaCultureKey(props?.cultura));}
+function hiperaCodeAccess(def,props){
+  if(!def)return false;
+  if(def.ameyino)return hiperaCodeIsAmeyino(props)&&hiperaCodeFamilies(props).length>0;
+  return hiperaCodeFamilies(props).includes(def.family);
+}
+function hiperaCodeDefinition(entry){
+  if(!entry)return null;
+  const alias={"contiendas":"medirse","balompié":"medirse","palin":"medirse","registros":"inscripciones","runas":"inscripciones","runas nórdicas":"inscripciones","khipu wari":"inscripciones","püron mapuche":"inscripciones","traza":"senales-ruta","mate":"comunion","reclamos":"pajaristico","recetario":"recetas"};
+  const name=hiperaCodeKey(entry.name);
+  return HIPERA_CODE_CATALOG.find(d=>d.family===entry.family&&(d.key===entry.catalogKey||hiperaCodeKey(d.name)===name||d.key===alias[name]))??null;
+}
 function hiperaCodeRead(raw){
   if(raw===undefined||raw===null)return [null,null,null,null];
   if(!Array.isArray(raw)||raw.length!==4)return null;
-  if(!raw.every(x=>x===null||(typeof x.id==="string"&&typeof x.name==="string"&&["Inscribir","Significar","Señalizar","Convocar"].includes(x.family)&&Array.isArray(x.forms)&&x.forms.every(f=>typeof f.culture==="string"&&typeof f.name==="string"))))return null;
+  if(!raw.every(x=>x===null||(typeof x.id==="string"&&typeof x.name==="string"&&["Inscribir","Significar","Señalizar","Convocar","Recetas"].includes(x.family)&&Array.isArray(x.forms)&&x.forms.every(f=>typeof f.culture==="string"&&typeof f.name==="string"))))return null;
   return raw.map(x=>x?{...x,forms:x.forms.map(f=>({...f}))}:null);
 }
 function hiperaCodePlan(raw,props,index,request){
   const slots=hiperaCodeRead(raw),cap=hiperaCodeCap(props),families=hiperaCodeFamilies(props);
   const fail=error=>({ok:false,error});
-  if(!slots||!Number.isInteger(index)||index<0||index>=4||!cap||!families.length)return fail("Datos de Códigos, Oficio o Picardía no válidos.");
+  if(!slots||!Number.isInteger(index)||index<0||index>=cap||!families.length)return fail("Datos de Códigos u Oficio no válidos.");
   const current=slots[index],used=slots.filter(Boolean).length,mode=request?.mode;
   if(mode==="icon"){
     if(!current)return fail("No hay práctica registrada.");
@@ -9374,52 +9401,91 @@ function hiperaCodePlan(raw,props,index,request){
     return {ok:true,slots};
   }
   if(!["add","form","replace"].includes(mode)||!request.confirmed)return fail("Falta confirmar aprendizaje efectivo y validación de la Voz del Mundo.");
-  const culture=String(request.culture??"").trim(),form=String(request.form??"").trim();
-  if(!culture||!form||culture.length>80||form.length>120)return fail("Indica Cultura y forma concreta aprendida.");
+  const def=mode==="form"?hiperaCodeDefinition(current):HIPERA_CODE_CATALOG.find(d=>d.key===request.catalogKey);
   if(mode==="form"){
-    if(!current)return fail("No hay práctica registrada.");
-    if(!families.includes(current.family))return fail("La familia de esta práctica no está permitida por el Oficio actual; se conserva su registro.");
-    if(current.forms.some(f=>hiperaCodeKey(f.culture)===hiperaCodeKey(culture)&&hiperaCodeKey(f.name)===hiperaCodeKey(form)))return fail("Esa forma cultural ya está registrada.");
-    current.forms.push({culture,name:form});
+    if(!current||current.family==="Recetas")return fail("No hay una práctica a la que añadir forma cultural.");
+    if(def?!hiperaCodeAccess(def,props):!families.includes(current.family))return fail("Práctica no accesible por el Oficio o Cultura actual; se conserva su registro.");
+  }else{
+    if(!def||def.reserved||!hiperaCodeAccess(def,props))return fail("Práctica reservada o no accesible por Oficio y Cultura.");
+    if(mode==="add"&&(current||used>=cap))return fail("No hay cupo disponible.");
+    if(mode==="replace"&&(!current||!request.betweenAdventures||used!==cap))return fail("Sustitución de cupos completos sólo entre aventuras.");
+    if(slots.some(x=>x&&(hiperaCodeDefinition(x)?.key===def.key||hiperaCodeKey(x.name)===hiperaCodeKey(def.name))))return fail("Práctica ya registrada; añade su forma cultural en el mismo cupo.");
+    if(typeof request.id!=="string"||!request.id||slots.some(x=>x?.id===request.id))return fail("Identidad de práctica no válida.");
+  }
+  let formEntry=null,iconId="";
+  if(def?.family!=="Recetas"){
+    const culture=String(request.culture??"").trim(),form=String(request.form??"").trim();
+    if(!culture||!form||culture.length>80||form.length>120)return fail("Indica Cultura y forma concreta aprendida.");
+    const known=def?.forms?.find(f=>hiperaCodeKey(f[0])===hiperaCodeKey(culture)&&hiperaCodeKey(f[1])===hiperaCodeKey(form));
+    if(def?.forms?.length&&!known)return fail("Forma cultural aún no incorporada al catálogo.");
+    formEntry={culture,name:form};iconId=known?.[2]??"";
+  }
+  if(mode==="form"){
+    if(current.forms.some(f=>hiperaCodeKey(f.culture)===hiperaCodeKey(formEntry.culture)&&hiperaCodeKey(f.name)===hiperaCodeKey(formEntry.name)))return fail("Esa forma cultural ya está registrada.");
+    current.forms.push(formEntry);
     return {ok:true,slots};
   }
-  if(mode==="add"&&(current||used>=cap||index>=cap))return fail("No hay cupo disponible.");
-  if(mode==="replace"&&(!current||!request.betweenAdventures||used>cap))return fail("Sustitución sólo entre aventuras, sin exceder Picardía.");
-  const family=String(request.family??""),name=String(request.name??"").trim();
-  if(!families.includes(family)||!name||name.length>80)return fail("Práctica o familia no permitida por Oficio.");
-  if(slots.some(x=>x&&hiperaCodeKey(x.name)===hiperaCodeKey(name)))return fail("Práctica ya registrada; añade su forma cultural en el mismo cupo.");
-  if(typeof request.id!=="string"||!request.id||slots.some(x=>x?.id===request.id))return fail("Identidad de práctica no válida.");
-  const iconId=String(request.iconId??"");
-  if(iconId&&!hiperaCodeArt(family,iconId))return fail("Icono no correspondiente a la familia de este Código.");
-  slots[index]={id:request.id,family,name,forms:[{culture,name:form}],...(iconId?{iconId}:{})};
+  slots[index]={id:request.id,catalogKey:def.key,family:def.family,name:def.name,forms:formEntry?[formEntry]:[],...(iconId&&hiperaCodeArt(def.family,iconId)?{iconId}:{})};
   return {ok:true,slots};
+}
+function hiperaCodeTree(props,slots){
+  const groups=[];
+  for(const family of ["Inscribir","Significar","Señalizar","Convocar","Recetas"]){
+    const entries=HIPERA_CODE_CATALOG.filter(d=>d.family===family&&hiperaCodeAccess(d,props)).map(d=>({...d,known:slots.some(x=>hiperaCodeDefinition(x)?.key===d.key)}));
+    if(entries.length)groups.push({family,entries});
+  }
+  return groups;
+}
+async function hiperaCodeChoose(actor,slots){
+  const groups=hiperaCodeTree(actor.system?.props,slots),esc=escapeHiperaHtml;
+  const html=groups.map((g,i)=>'<details '+(i===0?'open':'')+' style="margin:.45rem 0"><summary style="cursor:pointer;font-weight:bold">'+esc(g.family)+'</summary><div style="padding:.25rem .65rem">'+g.entries.map(d=>'<label style="display:block;margin:.4rem 0"><input type="radio" name="codeKey" value="'+esc(d.key)+'" '+(d.known||d.reserved?'disabled':'')+'> '+esc(d.name)+(d.known?' · Conocido':d.reserved?' · Pendiente':'')+(d.note?'<small style="display:block;margin-left:1.5rem;opacity:.8">'+esc(d.note)+'</small>':'')+'</label>').join("")+'</div></details>').join("");
+  const key=await foundry.applications.api.DialogV2.prompt({window:{title:"Códigos · "+slots.filter(Boolean).length+"/4"},content:html,
+    ok:{label:"Elegir Código",callback:(_e,b)=>b.form.elements.codeKey?.value||null},rejectClose:false,modal:true});
+  return HIPERA_CODE_CATALOG.find(d=>d.key===key&&!d.reserved&&hiperaCodeAccess(d,actor.system?.props))??null;
+}
+async function hiperaCodeLearn(actor,def,current,mode){
+  const esc=escapeHiperaHtml,name=def?.name??current?.name,forms=def?.forms??[],recipe=def?.family==="Recetas";
+  const available=forms.filter(f=>mode!=="form"||!current.forms.some(x=>hiperaCodeKey(x.culture)===hiperaCodeKey(f[0])&&hiperaCodeKey(x.name)===hiperaCodeKey(f[1])));
+  if(forms.length&&!available.length){ui.notifications.info("Todas las formas incorporadas de este Código ya están registradas.");return null;}
+  const fields=recipe?'<p>Recetas ocupa un cupo. Las recetas individuales se incorporarán al Recetario, no a otros espacios.</p>':forms.length?'<label>Forma cultural <select name="knownForm">'+available.map((f,i)=>'<option value="'+i+'">'+esc(f[1])+' · '+esc(f[0])+'</option>').join("")+'</select></label>':'<label>Cultura de aprendizaje <input name="culture" maxlength="80" value="'+esc(String(actor.system?.props?.cultura??""))+'"></label><label>Forma concreta <input name="formName" maxlength="120"></label>';
+  return foundry.applications.api.DialogV2.prompt({window:{title:name},content:fields+(def?.note?'<p>'+esc(def.note)+'</p>':'')+'<label><input type="checkbox" name="confirmed"> Aprendizaje efectivo validado por la Voz del Mundo</label>'+(mode==="replace"?'<label><input type="checkbox" name="between"> Estamos entre aventuras</label>':''),
+    ok:{label:mode==="replace"?"Sustituir":"Registrar",callback:(_e,b)=>{const e=b.form.elements,f=available[Number(e.knownForm?.value)];return {mode,catalogKey:def?.key,culture:f?.[0]??e.culture?.value,form:f?.[1]??e.formName?.value,confirmed:e.confirmed.checked,betweenAdventures:e.between?.checked===true};}},rejectClose:false,modal:true});
 }
 async function hiperaCodeDialog(actor,index,canvas){
   if(!actor?.isOwner)return;
-  const raw=readFlag(actor, MODULE_ID, "codigosV1"),slots=hiperaCodeRead(raw),props=actor.system?.props,cap=hiperaCodeCap(props);
-  if(!slots||!cap){ui.notifications.warn("MELIAZ: revisar datos de Códigos.");return;}
-  const current=slots[index],families=hiperaCodeFamilies(props);
-  const options=families.map(f=>'<option value="'+escapeHiperaHtml(f)+'">'+escapeHiperaHtml(f)+'</option>').join("");
-  const existing=current?'<p><strong>'+escapeHiperaHtml(current.name)+'</strong> · '+escapeHiperaHtml(current.family)+'</p><p>'+current.forms.map(f=>escapeHiperaHtml(f.culture)+": "+escapeHiperaHtml(f.name)).join(" · ")+'</p>':"";
-  const modeOptions=current?'<option value="form">Añadir forma cultural</option><option value="icon">Asignar o quitar icono (sólo visual)</option>'+(kawin.active(actor)?'<option value="replace">Sustituir práctica entre aventuras</option>':""):'<option value="add">Registrar práctica aprendida</option>';
-  const iconOptions='<option value="">Sin icono</option>'+Object.entries(HIPERA_CODE_ART).filter(([,a])=>families.includes(a.family)||a.family===current?.family).map(([id,a])=>'<option value="'+escapeHiperaHtml(id)+'"'+(current?.iconId===id?' selected':'')+'>'+escapeHiperaHtml(a.family+' · '+a.label)+'</option>').join("");
-  let request;
+  const slots=hiperaCodeRead(readFlag(actor,MODULE_ID,"codigosV1")),props=actor.system?.props;
+  if(!slots||!hiperaCodeFamilies(props).length){ui.notifications.warn("MELIAZ: revisar datos de Códigos u Oficio.");return;}
+  const current=slots[index];let request;
   try{
-    request=await foundry.applications.api.DialogV2.prompt({
-      window:{title:"MELIAZ · Códigos"},
-      content:existing+'<p>Registro de aprendizaje validado en la Historia; no es un catálogo de prácticas preaprobadas.</p><label>Operación <select name="mode">'+modeOptions+'</select></label><label>Familia (nueva práctica) <select name="family">'+options+'</select></label><label>Práctica (nueva práctica) <input name="practice" maxlength="80"></label><label>Cultura <input name="culture" maxlength="80"></label><label>Forma concreta <input name="formName" maxlength="120"></label><label>Icono (opcional; registrar, sustituir o asignar) <select name="iconId">'+iconOptions+'</select></label><label><input type="checkbox" name="confirmed"> Aprendizaje efectivo validado por la Voz del Mundo</label><label><input type="checkbox" name="between"> Estamos entre aventuras (para sustituir)</label>',
-      ok:{label:"Registrar",callback:(event,button)=>{const e=button.form.elements;return {mode:e.mode.value,family:e.family.value,name:e.practice.value,culture:e.culture.value,form:e.formName.value,iconId:e.iconId.value,confirmed:e.confirmed.checked,betweenAdventures:e.between.checked};}},
-      rejectClose:false,modal:true});
+    let mode="add";
+    if(current){
+      const esc=escapeHiperaHtml,def=hiperaCodeDefinition(current),name=def?.name??current.name;
+      const buttons=[];
+      if(current.family!=="Recetas"){
+        buttons.push({action:"form",label:"Añadir forma",callback:()=>"form"},{action:"icon",label:"Cambiar icono",callback:()=>"icon"});
+      }
+      if(slots.every(Boolean))buttons.push({action:"replace",label:"Sustituir entre aventuras",callback:()=>"replace"});
+      buttons.push({action:"close",label:"Cerrar",callback:()=>null});
+      mode=await foundry.applications.api.DialogV2.wait({window:{title:name+" · "+current.family},content:current.family==="Recetas"?'<p>Recetario: catálogo de recetas pendiente de integración.</p>':'<p>'+current.forms.map(f=>esc(f.name)+" · "+esc(f.culture)).join("<br>")+'</p>',buttons,rejectClose:false,modal:true});
+      if(!mode)return;
+    }
+    if(mode==="icon"){
+      const options='<option value="">Sin icono</option>'+Object.entries(HIPERA_CODE_ART).filter(([,a])=>a.family===current.family).map(([id,a])=>'<option value="'+escapeHiperaHtml(id)+'"'+(current.iconId===id?' selected':'')+'>'+escapeHiperaHtml(a.label)+'</option>').join("");
+      request=await foundry.applications.api.DialogV2.prompt({window:{title:"Icono · "+current.name},content:'<label>Icono <select name="iconId">'+options+'</select></label>',ok:{label:"Guardar",callback:(_e,b)=>({mode,iconId:b.form.elements.iconId.value})},rejectClose:false,modal:true});
+    }else{
+      const def=mode==="form"?hiperaCodeDefinition(current):await hiperaCodeChoose(actor,slots);
+      if(mode!=="form"&&!def)return;
+      request=await hiperaCodeLearn(actor,def,current,mode);
+    }
   }catch(err){console.warn("MELIAZ: Códigos cancelado",err);return;}
   if(!request)return;
   await queueKonaActorMutation(actor,async()=>{
     if(!actor.isOwner)return;
-    if(request.mode==="replace"&&!kawin.active(actor)){ui.notifications.warn("Cierra el registro: la sustitución de Códigos requiere Kawín activo.");return;}
-    const latest=readFlag(actor, MODULE_ID, "codigosV1");
+    const latest=readFlag(actor,MODULE_ID,"codigosV1");
     if(JSON.stringify(hiperaCodeRead(latest))!==JSON.stringify(slots)){ui.notifications.warn("MELIAZ: Códigos cambiaron; reabre el registro.");return;}
     const result=hiperaCodePlan(latest,actor.system?.props,index,{...request,id:foundry.utils.randomID()});
     if(!result.ok){ui.notifications.warn(result.error);return;}
-    await writeFlag(actor, MODULE_ID, "codigosV1",result.slots);
+    await writeFlag(actor,MODULE_ID,"codigosV1",result.slots);
     installHiperaCodes(canvas,actor);
   });
 }

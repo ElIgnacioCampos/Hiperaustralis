@@ -1,0 +1,3 @@
+# D3.11 — Árbol de Códigos
+
+Autor confirma D3.10 H7 geometría PASS; solicita simplificar menú por familias antes de los Items faltantes. Maestro ACTUAL v72 prevalece sobre catálogo v08: Medirse, cuatro cupos fijos, Recetas universal, excepción Remiendos exclusivamente ameyina, sin Kawín obligatorio. Árbol de familias accesibles y prácticas, formas documentadas, reserva de Pututu/Flecha/Herǫr (sin alta nueva hasta recuperar fichas); registros existentes preservados. No alta automática, ni creación de Item, ni modificación de CI137, V4, recursos o Maestro. Recetario pendiente del siguiente bloque. Sustitución con cuatro cupos completos entre aventuras; aprendizaje validado. QA visual H7 pendiente.

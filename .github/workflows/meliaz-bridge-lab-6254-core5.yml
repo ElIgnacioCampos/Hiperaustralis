@@ -127,7 +127,7 @@ jobs:
           python tools/foundry/meliaz_bridge_lab_build.py \
             --source-dir module/meliaz-bridge-lab \
             --source-manifest source-manifests/SOURCE_MANIFEST.json \
-            --out dist/MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.10_NO_INSTALL.zip \
+            --out dist/MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.11_NO_INSTALL.zip \
             --report dist/MELIAZ_LAB6_25_4_CORE5_D3_BUILD_REPORT.json
           python - <<'PY'
           import json
@@ -135,7 +135,7 @@ jobs:
           report = json.loads(Path("dist/MELIAZ_LAB6_25_4_CORE5_D3_BUILD_REPORT.json").read_text(encoding="utf-8"))
           assert report["status"] == "LAB_SOURCE_DIR_BUILD_PASS__NO_DEPLOY"
           assert report["moduleId"] == "meliaz-bridge-lab-d3"
-          assert report["version"] == "0.24.206-lab.6.25.4-core5-d3.10"
+          assert report["version"] == "0.24.206-lab.6.25.4-core5-d3.11"
           assert report["deployed"] is False
           assert report["forgeImport"] is False
           assert report["foundryRuntimeQA"] is False
@@ -171,6 +171,7 @@ jobs:
           node qa/test_d37_contienda.mjs
           node qa/test_d38_consequences.mjs
           node qa/test_d310_fixed_slots.mjs
+          node qa/test_d311_code_tree.mjs
           echo "Legacy test excluded by design: qa/legacy/test_round_marker_lab622.mjs (superseded pre-6.23 expectation)."
           node --check tools/foundry/meliaz_lab6254_d3_probe.js
 
@@ -178,7 +179,7 @@ jobs:
         if: steps.bootstrap.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: MELIAZ-BRIDGE-LAB-D3.10-6.25.4-NO-INSTALL-reproducible-build
+          name: MELIAZ-BRIDGE-LAB-D3.11-6.25.4-NO-INSTALL-reproducible-build
           path: dist/*
           if-no-files-found: error
           retention-days: 30

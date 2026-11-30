@@ -2,7 +2,7 @@
   "id": "meliaz-bridge-lab-d3",
   "title": "Hiperaustralis · MELIAZ Bridge LAB D3 · 6.25.4 CORE5",
   "description": "Clon D3 de LAB CORE5. Lee flags LAB heredados sin scope inactivo; las escrituras nuevas usan D3. Conserva dependencia CI137.",
-  "version": "0.24.206-lab.6.25.4-core5-d3.10",
+  "version": "0.24.206-lab.6.25.4-core5-d3.11",
   "authors": [
     {
       "name": "Hiperaustralis RPG"
@@ -50,5 +50,5 @@
   "manifestPlusVersion": null,
   "type": "module",
   "media": [],
-  "changelog": "D3.10: fixed-size engraved slots for Equipo, Territorio and Códigos; Reliquias and Rituales unchanged."
+  "changelog": "D3.11: Códigos family tree, fixed four slots, Recetas and Remiendos exception. D3.10 geometry preserved."
 }
