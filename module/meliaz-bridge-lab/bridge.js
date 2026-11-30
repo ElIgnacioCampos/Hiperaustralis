@@ -2817,17 +2817,26 @@ async function rerenderRivalSheet(actor) {
 }
 
 
-function syncKonaResourceDisplay(actor,key,value){
-  if(typeof document==="undefined"||!actor?.uuid)return;
-  for(const canvas of Array.from(document.querySelectorAll(".ha-kona-sheet"))){
-    if(canvas.dataset.haActorUuid!==actor.uuid)continue;
-    const field=canvas.querySelector(`.ha-val-${key}`);
-    if(!field)continue;
-    const input=field.matches?.("input,textarea")?field:field.querySelector?.("input,textarea");
-    if(input)input.value=String(value);
-    else field.textContent=String(value);
-  }
+// D3.5: use the official CSB sheet render after a confirmed resource update.
+// Debounce by sheet instance, never open a closed sheet, never write documents here.
+const konaResourceRenderTimers = new WeakMap();
+function scheduleKonaResourceSheetRefresh(actor, changes) {
+  if (actor?.type !== "character" || !changes) return;
+  const p = foundry.utils.flattenObject(changes);
+  if (!Object.hasOwn(p, "system.props.newen") &&
+      !Object.hasOwn(p, "system.props.aguante")) return;
+  const sheet = actor.sheet;
+  if (!sheet?.rendered) return;
+  clearTimeout(konaResourceRenderTimers.get(sheet));
+  const timer = setTimeout(() => {
+    konaResourceRenderTimers.delete(sheet);
+    if (!sheet.rendered || actor.sheet !== sheet) return;
+    Promise.resolve().then(() => sheet.render(false))
+      .catch(err => console.warn("MELIAZ: refresco de recursos", err));
+  }, 150);
+  konaResourceRenderTimers.set(sheet, timer);
 }
+Hooks.on("updateActor", scheduleKonaResourceSheetRefresh);
 async function adjustKonaResource(actor, key, delta) {
   if(!actor||!['newen','aguante'].includes(key)||![-1,1].includes(delta))return null;
   return queueKonaActorMutation(actor,async()=>{
@@ -2835,7 +2844,6 @@ async function adjustKonaResource(actor, key, delta) {
     if (!plan) return null;
     if (plan.next === plan.current) return plan.current;
     await actor.update({ [`system.props.${key}`]: plan.next }, {render:false});
-    syncKonaResourceDisplay(actor,key,plan.next);
     roundMarker.refresh();
     return plan.next;
   });
@@ -2843,12 +2851,23 @@ async function adjustKonaResource(actor, key, delta) {
 
 
 const KONA_OFICIOS = ["Sabio", "Cantor", "Viajero", "Guerrero"];
+// D3.5 read compatibility only. Never change a saved build on render.
+function canonicalKonaOficio(value) {
+  const raw = String(value ?? "").trim();
+  const key = raw.toLowerCase();
+  if (key === "weichan") return "Guerrero";
+  if (key === "patiperro") return "Viajero";
+  return KONA_OFICIOS.find(o => o.toLowerCase() === key) ?? raw;
+}
+function isLegacyKonaOficio(value) {
+  return ["weichan", "patiperro"].includes(String(value ?? "").trim().toLowerCase());
+}
 
 // Originales recuperadas de checkpoint CORE 24-11; las alternativas no se sobrescriben.
 const KONA_GRACIA_POR_OFICIO = Object.freeze({Sabio:"Pewma",Cantor:"Entonar",Viajero:"Franquear",Explorador:"Franquear",Guerrero:"Arremetida"});
 function hiperaGraciaActual(actor){
   const p=actor?.system?.props??{};
-  const label=String(p.gracia??"").trim() || KONA_GRACIA_POR_OFICIO[String(p.oficio??"").trim()] || "";
+  const label=String(p.gracia??"").trim() || KONA_GRACIA_POR_OFICIO[canonicalKonaOficio(p.oficio)] || "";
   return hiperaGraciaAlias(label)==="pewma" ? "Pewma" : label;
 }
 function hiperaGraciaAlias(label){
@@ -2946,7 +2965,7 @@ const KONA_AUSPICIOS_POR_OFICIO = Object.freeze({
 // La condición de Descendiente no cambia ni vacía el Auspicio.
 const KONA_ASCENDIENTES = Object.freeze(["Qay Ullman", "Heimlap", "Schreng", "Sheba", "Mama Qocha", "Thor"]);
 function getKonaAuspiciosFor(oficio, descendiente) {
-  return descendiente ? [...KONA_ASCENDIENTES] : Array.from(KONA_AUSPICIOS_POR_OFICIO[oficio] ?? []);
+  return descendiente ? [...KONA_ASCENDIENTES] : Array.from(KONA_AUSPICIOS_POR_OFICIO[canonicalKonaOficio(oficio)] ?? []);
 }
 function konaAscendienteSelection(actor){
   const p=actor?.system?.props??{};
@@ -2991,7 +3010,7 @@ function buildKonaSelect(className, propKey, values, actor) {
   select.className = `ha-creation-select ${className}`;
   select.dataset.haChoiceProp = propKey;
 
-  const current = String(actor.system?.props?.[propKey] ?? "").trim();
+  const current = propKey === "oficio" ? canonicalKonaOficio(actor.system?.props?.oficio) : String(actor.system?.props?.[propKey] ?? "").trim();
 
   const blank = document.createElement("option");
   blank.value = "";
@@ -3322,11 +3341,19 @@ function syncKonaCreationChoices(canvas, actor, locked) {
     canvas.appendChild(oficioSelect);
   }
 
-  const currentOficio = String(actor.system?.props?.oficio ?? "").trim();
+  const storedOficio = String(actor.system?.props?.oficio ?? "").trim();
+  const currentOficio = canonicalKonaOficio(storedOficio);
+  const legacyOficio = isLegacyKonaOficio(storedOficio);
+  if (legacyOficio) {
+    for (const option of Array.from(oficioSelect.options)) {
+      if (isLegacyKonaOficio(option.value)) option.remove();
+    }
+  }
+  oficioSelect.disabled = locked || !actor.isOwner;
   const currentAuspicio = String(actor.system?.props?.auspicio ?? "").trim();
   const currentGracia = String(actor.system?.props?.gracia ?? "").trim();
   const descendiente = isKonaDescendiente(actor);
-  const canonicalAuspicio = getCanonicalKonaAuspicio(currentOficio, descendiente, currentAuspicio);
+  const canonicalAuspicio = legacyOficio && currentAuspicio ? currentAuspicio : getCanonicalKonaAuspicio(currentOficio, descendiente, currentAuspicio);
 
   oficioSelect.style.setProperty("left", "80.5%", "important");
   oficioSelect.style.setProperty("top", "26.0%", "important");
@@ -3344,7 +3371,7 @@ function syncKonaCreationChoices(canvas, actor, locked) {
     // Mortal y Descendiente comparten el mismo Auspicio simple por Oficio.
     // Normaliza también los valores históricos de Descendientes: el estado
     // Descendiente nunca debe borrar ni sustituir el Auspicio.
-    if (!descendiente && canonicalAuspicio && currentAuspicio !== canonicalAuspicio) {
+    if (!legacyOficio && !descendiente && canonicalAuspicio && currentAuspicio !== canonicalAuspicio) {
       void actor.update(
         { "system.props.auspicio": canonicalAuspicio },
         { render: false }
@@ -3362,7 +3389,7 @@ function syncKonaCreationChoices(canvas, actor, locked) {
 
   // Visibility uses inline !important because the visual stylesheet previously
   // forced display:block !important on the select and defeated normal display:none.
-  if (locked) {
+  if (locked && !legacyOficio) {
     oficioSelect.hidden = true;
     oficioSelect.setAttribute("aria-hidden", "true");
     oficioSelect.style.setProperty("display", "none", "important");
@@ -3630,7 +3657,7 @@ function applyKonaDescendienteState(canvas, actor) {
 
   const oficio = String(actor.system?.props?.oficio ?? "").trim();
   const current = String(actor.system?.props?.auspicio ?? "").trim();
-  const auspicio = getCanonicalKonaAuspicio(oficio, active, current);
+  const auspicio = isLegacyKonaOficio(oficio) && current ? current : getCanonicalKonaAuspicio(oficio, active, current);
   const auspicioInput = canvas.querySelector?.(".ha-field-auspicio input");
   if (auspicioInput) auspicioInput.value = auspicio || current;
 }
@@ -5729,11 +5756,7 @@ function hiperaNequeLoadoutZoneAtPointer(canvas, event) {
 
 
 function isHiperaArmorOficio(actor) {
-  const oficio = String(actor?.system?.props?.oficio ?? "").trim().toLowerCase();
-
-  // CORE actual: Guerrero. "Weichan" se acepta sólo como alias técnico de
-  // compatibilidad para hojas antiguas que todavía no han migrado el valor.
-  return oficio === "guerrero" || oficio === "weichan";
+  return canonicalKonaOficio(actor?.system?.props?.oficio) === "Guerrero";
 }
 
 function getHiperaNequeLoadoutItem(actor, slot) {
@@ -6919,8 +6942,10 @@ function installKonaSheetControls(application, html) {
 
     await queueKonaActorMutation(actor, async () => {
       if (propKey === "oficio") {
+        // Selecting the equivalent current office is not a character rebuild.
+        if (canonicalKonaOficio(actor.system?.props?.oficio) === value) return;
         const savedGrace=String(actor.system?.props?.gracia??"").trim();
-        const oldDefault=KONA_GRACIA_POR_OFICIO[String(actor.system?.props?.oficio??"").trim()];
+        const oldDefault=KONA_GRACIA_POR_OFICIO[canonicalKonaOficio(actor.system?.props?.oficio)];
         const gracia = !savedGrace || savedGrace.toLowerCase()===String(oldDefault??"").toLowerCase()
           ? (KONA_GRACIA_POR_OFICIO[value]??savedGrace) : savedGrace;
         const build = KONA_BUILD_POR_OFICIO[value] ?? null;
@@ -9242,7 +9267,7 @@ const HIPERA_CODE_FAMILIES=Object.freeze({
 const HIPERA_CODE_ART=Object.freeze({"IN-01":{"family":"Inscribir","label":"Piedra rúnica","path":"assets/codigos/INSCRIBIR/INSCRIBIR_NORDICO_RUN_FOUNDRY_256_lossless.webp"},"IN-02":{"family":"Inscribir","label":"Khipu Wari","path":"assets/codigos/INSCRIBIR/INSCRIBIR_WARI_KHIPU_FOUNDRY_256_lossless.webp"},"IN-03":{"family":"Inscribir","label":"Püron mapuche","path":"assets/codigos/INSCRIBIR/INSCRIBIR_MAPUCHE_PURON_FOUNDRY_256_lossless.webp"},"CV-01":{"family":"Convocar","label":"Matriz de llamada","path":"assets/codigos/CONVOCAR/CONVOCAR_CV01_MATRIZ_FOUNDRY_256_lossless.webp"},"CV-02":{"family":"Convocar","label":"Flecha mapuche","path":"assets/codigos/CONVOCAR/CONVOCAR_CV02_MAPUCHE_PRON_FOUNDRY_256_lossless.webp"},"CV-03":{"family":"Convocar","label":"Pututu","path":"assets/codigos/CONVOCAR/CONVOCAR_CV03_ANDINO_PUTUTU_FOUNDRY_256_lossless.webp"},"CV-04":{"family":"Convocar","label":"Herǫr","path":"assets/codigos/CONVOCAR/CONVOCAR_CV04_NORDICO_HEROR_FOUNDRY_256_lossless.webp"},"SZ-04":{"family":"Señalizar","label":"Varða","path":"assets/codigos/SEÑALIZAR/SENALIZAR_SZ04_NORDICO_VARDA_FOUNDRY_256_lossless.webp"},"FT-02":{"family":"Significar","label":"Cesto Arica","path":"assets/codigos/SIGNIFICAR/SIGNIFICAR_FT02_CESTO_ARICA_ERH_FOUNDRY_256_lossless.webp"},"SIG-T02-MANTA-v08":{"family":"Significar","label":"Manta compacta","path":"assets/codigos/SIGNIFICAR/SIGNIFICAR_T02_MANTA_COMPACTA_ERH_APROBADA_v08_FOUNDRY_256_lossless.webp"},"SIG-FT01-GORRO-v01":{"family":"Significar","label":"Gorro Tiwanaku","path":"assets/codigos/SIGNIFICAR/SIGNIFICAR_FT01_GORRO_TIWANAKU_ERH_APROBADO_v01_FOUNDRY_256_lossless.webp"}});
 function hiperaCodeArt(family,id){const entry=Object.hasOwn(HIPERA_CODE_ART,id??"")?HIPERA_CODE_ART[id]:null;return entry?.family===family?entry:null;}
 function hiperaCodeIcon(entry){const art=hiperaCodeArt(entry?.family,entry?.iconId);return art?`modules/${ASSET_MODULE_ID}/${art.path}`:null;}
-function hiperaCodeFamilies(props) {return HIPERA_CODE_FAMILIES[String(props?.oficio??"").trim()]??[];}
+function hiperaCodeFamilies(props) {return HIPERA_CODE_FAMILIES[canonicalKonaOficio(props?.oficio)]??[];}
 function hiperaCodeCap(props) {
   const raw=props?.picardia;const n=raw==null||raw===""||typeof raw==="boolean"?NaN:Number(raw);return Number.isInteger(n)&&n>=1&&n<=4?n:0;
 }

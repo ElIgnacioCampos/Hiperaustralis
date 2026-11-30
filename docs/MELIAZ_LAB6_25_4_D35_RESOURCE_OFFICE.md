@@ -1,0 +1,5 @@
+# D3.5 — recursos y oficios
+
+Candidato sin instalación; base D3.4 35d30b60f110dd9083014793e566bc830b2a3816. No cambia ID, assets, reglas de recursos, flags, CI137 ni compendios. Actualización debounced de hoja abierta al recibir updateActor con Newén/Aguante. Compatibilidad de lectura Weichan/Patiperro hacia Guerrero/Viajero sin migración de oficio, Capacidades, inventario ni Gracias alternativas. Taita/Pueta/Explorador: auditoría separada. Token bank ya reconoce ambos aliases.
+
+QA H7 tras respaldo: retirar el hook temporal y recargar mundo; probar cada +/- (valor real y visible; 1 unidad por clic; no recarga manual); límites, clic rápido, hoja cerrada, cambio de recursos desde otra ruta y cliente propietario; comprobar Guerrero/Viajero en hojas legadas abiertas y cerradas con candado, Gracia por defecto si no guardada, Gracia alternativa conservada, Códigos y defensa; verificar props originales y no reapply build. No promover. Desgaste RC y CI137 V45 pendientes. Matriz D3.4 histórica sin alterar; estos casos siguen NOT_RUN hasta prueba de D3.5.

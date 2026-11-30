@@ -46,7 +46,7 @@ assert.match(kawin,/descanso:\{name:'descanso'/);
 assert.match(kawin,/async function rest\(\)/);
 console.log('PASS Descanso removed from Kona sheet and retained as LVDM control');
 
-assert.equal(manifest.version,'0.24.206-lab.6.25.4-core5-d3.4');
+assert.equal(manifest.version,'0.24.206-lab.6.25.4-core5-d3.5');
 assert.ok(manifest.relationships.conflicts.some(x=>x.id==='meliaz-bridge'));
 console.log('PASS LAB version and stable Bridge conflict guard retained');
 console.log('TOTAL 5 GROUPS PASS · local Node QA; Foundry D3 pending');
