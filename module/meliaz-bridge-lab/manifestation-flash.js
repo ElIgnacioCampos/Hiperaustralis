@@ -27,7 +27,7 @@ export function sampleManifestationParticles(data,w,h,random=Math.random){
   }
   return particles;
 }
-export function createManifestationFlash({moduleId,doc=document,clock=globalThis,ready=()=>game.ready}) {
+export function createManifestationFlash({moduleId,assetModuleId=moduleId,doc=document,clock=globalThis,ready=()=>game.ready}) {
   let active=null,installed=false;
   const initializedAt=Date.now();
   const seen=new Set();
@@ -98,7 +98,7 @@ export function createManifestationFlash({moduleId,doc=document,clock=globalThis
     if(!publicMessage && !(message.visible===true&&message.isContentVisible===true))return false;
     const m=message.getFlag?.(moduleId,"manifestacion")??message.flags?.[moduleId]?.manifestacion;
     if(!m||!Number.isInteger(m.grade)||m.grade<1||m.grade>3)return false;
-    const src=manifestationFlashSource(m.flashIcon,moduleId);
+    const src=manifestationFlashSource(m.flashIcon,assetModuleId);
     if(!src||!doc.body)return false;
     seen.add(id);if(seen.size>256)seen.delete(seen.values().next().value);
     dismiss();
