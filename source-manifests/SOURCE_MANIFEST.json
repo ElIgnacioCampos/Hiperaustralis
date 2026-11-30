@@ -1,8 +1,8 @@
 {
-  "schema": "MELIAZ_BRIDGE_LAB_SOURCE_v1",
+  "schema": "MELIAZ_LAB_D3_SOURCE_MANIFEST_v01",
   "checkpoint": "MELIAZ LAB 6.25.4 CORE5 — runtime source",
-  "module_id": "meliaz-bridge-lab",
-  "module_version": "0.24.206-lab.6.25.4-core5",
+  "module_id": "meliaz-bridge-lab-d3",
+  "module_version": "0.24.206-lab.6.25.4-core5-d3.1",
   "source_base_archive": {
     "file": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25_ACTUAR_LVDM_TROKEROS_TDF_NO_INSTALAR.zip",
     "sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
@@ -417,8 +417,8 @@
     },
     {
       "path": "bridge.js",
-      "bytes": 514196,
-      "sha256": "e34ae6cab8d5b77d7541a69fe7d35d3db8645121607fb364c3fce3b26e269d4a"
+      "bytes": 514877,
+      "sha256": "2673390d3056ff4e119447bb234990978c1e256cc5ce26a75868ee8ac96366c4"
     },
     {
       "path": "companion-tokens.js",
@@ -427,8 +427,8 @@
     },
     {
       "path": "kawin.js",
-      "bytes": 19142,
-      "sha256": "b2378806494a3f3d4195762b9403f2906cd7d36be246851531c71e553872dd1d"
+      "bytes": 19250,
+      "sha256": "0b944103ee7a3cc218d1df36da89bfd28afb2b20b728e32c03e95f7ff42735e3"
     },
     {
       "path": "kona-resource-controls.js",
@@ -437,8 +437,8 @@
     },
     {
       "path": "kona-token-icons.js",
-      "bytes": 28985,
-      "sha256": "ea1141d0c466b62fc20c7cc6e239ab3d1a86dcace38a18d94fd7c3446a8057ea"
+      "bytes": 29222,
+      "sha256": "e1bc36819bb81d2c2a8d2e2c1d0f89e2018e7ebd66c82ce0f0ef5bc94041b84f"
     },
     {
       "path": "lvdm-tools.js",
@@ -447,13 +447,13 @@
     },
     {
       "path": "manifestation-flash.js",
-      "bytes": 33702,
-      "sha256": "bf5dc13d892f264bc074583c000ecf9fd0c8aef8b60829fc1f7eb335ac3ed32e"
+      "bytes": 33730,
+      "sha256": "b0417e5d481998271f3ecc42e57642cd1637d4e4f4dec97cdf7445545d2c6aa9"
     },
     {
       "path": "module.json",
-      "bytes": 1352,
-      "sha256": "8c78494964682c91f396dd055a1f67655ca12c08058d08e6f3808bc99a1e174a"
+      "bytes": 1191,
+      "sha256": "eac8c2b2d1165a485cd745bd5c71aa703961d15194feb99e1dfb2fc77050c992"
     },
     {
       "path": "round-marker.js",
@@ -462,8 +462,8 @@
     },
     {
       "path": "trokero-data.js",
-      "bytes": 174387,
-      "sha256": "b1229f8036a423d5a36018016f4f50538af5115980fa745b1aeebac1d18a87af"
+      "bytes": 174507,
+      "sha256": "f62463873f1dcfb800f75c76b3f6fcb0a89239d29ab888323042b1c9d483388c"
     },
     {
       "path": "trokero-generator.js",
@@ -478,5 +478,23 @@
     "CORE interfaces v04",
     "LVDM v04"
   ],
-  "d3_status": "PENDING"
-}
+  "d3_status": "PENDING",
+  "source_package": {
+    "id": "meliaz-bridge-lab",
+    "version": "0.24.206-lab.6.25.4-core5",
+    "manifest": "source-manifests/SOURCE_MANIFEST_LAB6254_PARENT.json"
+  },
+  "d3_namespace_contract": {
+    "package_id": "meliaz-bridge-lab-d3",
+    "legacy_data_namespace": "meliaz-bridge-lab",
+    "world_settings_namespace": "meliaz-bridge-lab-d3",
+    "socketlib_namespace": "meliaz-bridge-lab-d3",
+    "asset_namespace": "meliaz-bridge-lab-d3",
+    "coactivation_forbidden_with": [
+      "meliaz-bridge",
+      "meliaz-bridge-lab"
+    ],
+    "legacy_world_flags_migrated": false,
+    "compendia_included": false
+  }
+}\n
