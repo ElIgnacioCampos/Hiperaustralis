@@ -395,6 +395,7 @@
     "javascript_files": 10,
     "asset_files": 73,
     "compendia_included": false,
-    "deployed": false
+    "deployed": false,
+    "module_version": "0.24.206-lab.6.25.4-core5-d3.3"
   }
 }
