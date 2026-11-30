@@ -95,13 +95,18 @@
     "command": "node --check"
   },
   "reproducible_runtime_build": {
-    "status": "PASS_LOCAL_SOURCE_DIR_BUILD",
+    "status": "PASS_GITHUB_ACTIONS_SOURCE_DIR_BUILD__NO_DEPLOY",
+    "module_id": "meliaz-bridge-lab-d3",
+    "version": "0.24.206-lab.6.25.4-core5-d3.1",
     "module_files": 84,
     "javascript_files": 10,
     "asset_files": 73,
-    "zip_bytes": 8349987,
-    "zip_sha256": "75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7",
+    "zip_bytes": 8350252,
+    "zip_sha256": "c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b",
     "crc": "PASS",
+    "workflow_run_id": 46363264405,
+    "workflow_artifact_id": 15351422229,
+    "source_commit": "01e52770cbd5ace815b679e7a84866cbe3c07225",
     "deploy": false
   },
   "public_repository_scope": "Runtime module code/assets, technical docs and QA only; internal Maestro/continuity source corpus excluded because the GitHub repository is public.",
@@ -112,7 +117,7 @@
     "recorder": "tools/foundry/meliaz_lab6254_d3_probe.js",
     "recorder_schema": "MELIAZ_D3_ACCEPTANCE_RECORD_v02",
     "registered_cases": 41,
-    "status": "READY_FOR_H7_D3_TEST_WORLD__FOUNDRY_D3_NOT_RUN",
+    "status": "READY_FOR_H7_D3_TEST_WORLD__CLONE_NOT_INSTALLED__FOUNDRY_D3_NOT_RUN",
     "critical_cases_required": "PASS",
     "pass_requires_evidence": true,
     "private_evidence_destination": "Biblioteca privada",
@@ -122,7 +127,10 @@
       "Territory context is per-scene in-memory state on the GM client",
       "Trokero encounters are in-memory session records on the GM client",
       "Trokero context/records do not synchronize to another GM client and are lost on module reload"
-    ]
+    ],
+    "source_commit": "01e52770cbd5ace815b679e7a84866cbe3c07225",
+    "workflow_run_id": 46363264405,
+    "runtime_zip_sha256": "c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b"
   },
   "parent_module_id": "meliaz-bridge-lab",
   "parent_module_version": "0.24.206-lab.6.25.4-core5",
