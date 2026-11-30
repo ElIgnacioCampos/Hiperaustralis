@@ -1,0 +1,22 @@
+name: CI137 V45 builder syntax
+
+on:
+  push:
+    branches:
+      - work/ci137-v45-forge-wizard-20261130
+    paths:
+      - tools/foundry/ci137_build_v45_reproducible.py
+      - .github/workflows/ci137-v45-builder-syntax.yml
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile builder
+        run: python -m py_compile tools/foundry/ci137_build_v45_reproducible.py
+      - name: Record builder hash
+        run: sha256sum tools/foundry/ci137_build_v45_reproducible.py
