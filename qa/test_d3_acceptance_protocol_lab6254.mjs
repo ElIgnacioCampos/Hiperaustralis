@@ -28,6 +28,8 @@ assert.match(probe,/buildLineage:'D3.2 read-only legacy Kona preview compatibili
 assert.doesNotMatch(probe,/workflowRunId|runtimeZipSha256/);
 assert.match(probe,/legacyLabInactive/);
 assert.match(probe,/allFiveVisibleWithHandlers/);
+assert.match(probe,/tokenPreviewInfo/);
+assert.match(probe,/tokenPreview:tokenPreviewInfo/);
 assert.match(probe,/first_active_GM_sorted_by_user_id/);
 assert.match(probe,/startWorldWriteWatch/);
 assert.match(probe,/startTargetCapture/);
