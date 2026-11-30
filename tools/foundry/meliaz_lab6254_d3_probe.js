@@ -59,9 +59,8 @@
     schema:SCHEMA,runId:crypto?.randomUUID?.()??('D3-'+Date.now()),createdAt:now(),
     build:{moduleId:MODULE,moduleVersion:VERSION,
       sourceBranch:'work/meliaz-lab6254-d3-clone-20261130',
-      sourceCommit:'01e52770cbd5ace815b679e7a84866cbe3c07225',
-      workflowRunId:'46363264405',
-      runtimeZipSha256:'c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b'},
+      sourceCommit:'aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0',
+      buildLineage:'D3.2 read-only legacy Kona preview compatibility'},
     role:game.user?.isGM?'GM':'PLAYER',automatic:null,lastProbe:null,
     manual:Object.fromEntries(CASES.map(id=>[id,{status:'NOT_RUN',note:'',evidence:[],recordedAt:null}])),
     snapshots:[],worldWriteWatches:[],targetCaptures:[],notes:[]
