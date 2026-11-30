@@ -62,5 +62,9 @@
     "bridge": "UNCHANGED",
     "foundryWorlds": "UNCHANGED",
     "estadoMaestro": "UNCHANGED"
+  },
+  "moduleJson": {
+    "path": "source-v45/module.json",
+    "sha256": "c2dcb48a2d5a0863e31175e35e4d038800b1da675b0a1e10b44cbaab813498af"
   }
 }
