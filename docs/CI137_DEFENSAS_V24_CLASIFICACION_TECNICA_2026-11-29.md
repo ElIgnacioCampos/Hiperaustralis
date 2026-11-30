@@ -55,3 +55,20 @@ Estado Maestro: ninguno. Foundry/Bridge/mundo/main: ninguno. V44: sin cambios.
 **Informe completo y manifiesto:** Biblioteca `/Hiperaustralis/CI137/Candidato_unificado_v02/`:
 - `CI137_DEFENSAS_V24_CLASIFICACION_TECNICA_2026-11-29.md`
 - `CI137_DEFENSAS_V24_CLASIFICACION_PATCH_PLAN_2026-11-29.json`
+
+
+## Addendum v24.1 — readback exacto y delta de metadatos
+
+La auditoría v23 sólo había usado el índice extraído de QA13.2. Esta pasada releyó directamente packs/ha-proto-items/000005.ldb: 293 entradas (227 Items y 66 carpetas). Se verificaron por ID los cuatro documentos excluidos. Los cuatro son equippableItem, usan HipEquipTpl00001, contienen system.props.hipera_tipo=defensa, flags.meliaz-bridge.kind=defensa y la namespace flags.hiperaustralis-defensas. Ninguno contiene flags.meliaz-bridge-lab.kind.
+
+Los tres miembros de packs/ha-proto-items/ en V44 son byte-idénticos a QA13.2 (3/3). Por tanto, los cuatro documentos de V44 son los mismos verificados en el readback.
+
+Se generó el preview:
+- CI137_DEFENSAS_V24_ITEM_METADATA_DELTA_NO_INSTALL.zip
+- SHA-256 8dcb03676d9007a1362375753593727471e9143d0dd7ad3179a71a2abb518fda
+- 6 archivos; CRC PASS.
+- Cuatro JSON extraídos con sólo los marcadores de clasificación retirados; 4/4 pasan de defensa a no clasificado en la simulación del selector.
+
+El ZIP no contiene un LevelDB reconstruido: es un preview de JSON, no un módulo importable. No instalar ni importar. V44 sigue intacto. Para V45 se requiere reconstruir el LevelDB con tooling autorizado, revalidar Bridge 6.25.1 CORE3 y repetir QA de lectura.
+
+**Estado:** patch de metadatos preparado y verificado sobre documentos fuente; NO aplicado a V44. Estado Maestro, Bridge, mundo y main: sin cambios.
