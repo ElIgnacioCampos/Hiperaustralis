@@ -452,8 +452,8 @@
     },
     {
       "path": "module.json",
-      "bytes": 1191,
-      "sha256": "50524afdf1990c781eee0b58b19c82feb3c4e339de98276014b4adcddbb06d3c"
+      "bytes": 1221,
+      "sha256": "4ba8cf4d0c008f4e6a175600f3c46bb7679fc552ca349149c1f4faca0916a531"
     },
     {
       "path": "round-marker.js",
