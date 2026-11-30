@@ -2,7 +2,7 @@
   "schema": "MELIAZ_LAB_D3_SOURCE_MANIFEST_v01",
   "checkpoint": "MELIAZ LAB 6.25.4 CORE5 — runtime source",
   "module_id": "meliaz-bridge-lab-d3",
-  "module_version": "0.24.206-lab.6.25.4-core5-d3.4",
+  "module_version": "0.24.206-lab.6.25.4-core5-d3.5",
   "source_base_archive": {
     "file": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25_ACTUAR_LVDM_TROKEROS_TDF_NO_INSTALAR.zip",
     "sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
@@ -417,8 +417,8 @@
     },
     {
       "path": "bridge.js",
-      "bytes": 515646,
-      "sha256": "ebcf9f0ae0f35069ba6dae7164e53dc2529c8c047f3e5b07092ea8e2c3b2676d"
+      "bytes": 517027,
+      "sha256": "2302f56d2e5c512d327329832f507f67e28d8992050c2ac3d99ed5dc0493e54a"
     },
     {
       "path": "companion-tokens.js",
@@ -457,8 +457,8 @@
     },
     {
       "path": "module.json",
-      "bytes": 1256,
-      "sha256": "10a7623e1cd975e7617901b6e6b6af01dbef3d77cc74514f4d027363a6b9e4f4"
+      "bytes": 1292,
+      "sha256": "b24c66cd0255060471cf65c3090002d12ef429bdfdb7bd7f721cbb481375f894"
     },
     {
       "path": "round-marker.js",
