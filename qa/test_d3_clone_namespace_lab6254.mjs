@@ -29,8 +29,12 @@ console.log('PASS Bridge package/data/settings/socket/assets namespaces are sepa
 assert.match(icons,/KONA_TOKEN_ICON_MODULE_ID = "meliaz-bridge-lab"/);
 assert.match(icons,/KONA_TOKEN_ICON_PACKAGE_ID = "meliaz-bridge-lab-d3"/);
 assert.match(icons,/game\.modules\?\.get\?\.\(KONA_TOKEN_ICON_PACKAGE_ID\)/);
+assert.match(icons,/function konaTokenIconPreviewSrc\(actor\)/);
+assert.match(icons,/const selected = KONA_TOKEN_ICON_BANK\.find\(record => record\.id === selectedId\)/);
+assert.match(icons,/return byFilename\?\.src \?\? stored/);
+assert.match(icons,/const current = konaTokenIconPreviewSrc\(actor\)/);
 assert.doesNotMatch(icons,/modules\/meliaz-bridge-lab\/assets\//);
-console.log('PASS token-icon flags retain legacy namespace while assets resolve from clone');
+console.log('PASS token-icon flags retain legacy namespace, assets resolve from clone, and old PJ paths preview without writes');
 assert.match(kawin,/settingsNamespace=moduleId/);
 assert.match(kawin,/game\.settings\.get\(settingsNamespace/);
 assert.match(kawin,/game\.settings\.register\(settingsNamespace/);
