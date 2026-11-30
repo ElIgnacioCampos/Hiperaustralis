@@ -163,6 +163,7 @@ jobs:
           node qa/test_lvdm_territory_trokero_lab625.mjs
           node qa/test_round_marker_lab6254.mjs
           node qa/test_d3_clone_namespace_lab6254.mjs
+          node qa/test_d3_compendios_routing_lab6254.mjs
           node qa/test_d3_acceptance_protocol_lab6254.mjs
           echo "Legacy test excluded by design: qa/legacy/test_round_marker_lab622.mjs (superseded pre-6.23 expectation)."
           node --check tools/foundry/meliaz_lab6254_d3_probe.js
