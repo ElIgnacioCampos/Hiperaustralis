@@ -59,7 +59,7 @@
     schema:SCHEMA,runId:crypto?.randomUUID?.()??('D3-'+Date.now()),createdAt:now(),
     build:{moduleId:MODULE,moduleVersion:VERSION,
       sourceBranch:'work/meliaz-lab6254-d3-clone-20261130',
-      sourceCommit:'aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0',
+      sourceCommit:'191ddbcdf08be06cc1f51c15852d3d928e0e437d',
       buildLineage:'D3.3 canonical Compendios dependency and strict pack routing'},
     role:game.user?.isGM?'GM':'PLAYER',automatic:null,lastProbe:null,
     manual:Object.fromEntries(CASES.map(id=>[id,{status:'NOT_RUN',note:'',evidence:[],recordedAt:null}])),
