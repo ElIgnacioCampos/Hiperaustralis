@@ -1,0 +1,140 @@
+name: MELIAZ Bridge LAB 6.25.4 CORE5
+
+on:
+  push:
+    branches:
+      - work/meliaz-lab6254-actuar-lvdm-round-20261130
+    paths:
+      - source-archives/MELIAZ_LAB_6_25_4_CORE5_GITHUB_BOOTSTRAP_v01.zip
+      - module/meliaz-bridge-lab/**
+      - tools/foundry/meliaz_bridge_lab_build.py
+      - tools/foundry/meliaz_lab6254_d3_probe.js
+      - qa/**
+      - docs/MELIAZ_LAB6_25_4_*.md
+      - source-manifests/**
+      - .github/workflows/meliaz-bridge-lab-6254-core5.yml
+  workflow_dispatch:
+
+concurrency:
+  group: meliaz-lab6254-\${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Bootstrap runtime source once, if absent
+        id: bootstrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d module/meliaz-bridge-lab ]]; then
+            echo "LAB source tree already exists; no archive extraction or overwrite."
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          archive="source-archives/MELIAZ_LAB_6_25_4_CORE5_GITHUB_BOOTSTRAP_v01.zip"
+          if [[ ! -f "$archive" ]]; then
+            echo "::notice::Bootstrap pending. Upload the one-time source archive to $archive."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile
+          archive = Path("source-archives/MELIAZ_LAB_6_25_4_CORE5_GITHUB_BOOTSTRAP_v01.zip")
+          allowed = {".github", "docs", "module", "qa", "source-manifests", "tools"}
+          with zipfile.ZipFile(archive) as z:
+              bad = []
+              for info in z.infolist():
+                  p = PurePosixPath(info.filename)
+                  if p.is_absolute() or ".." in p.parts or not p.parts or p.parts[0] not in allowed:
+                      bad.append(info.filename)
+              if bad:
+                  raise SystemExit(f"Unsafe or unexpected bootstrap paths: {bad[:10]}")
+              if z.testzip() is not None:
+                  raise SystemExit("Bootstrap ZIP CRC failed")
+              z.extractall(".")
+          PY
+
+          sha256sum -c source-manifests/MANIFEST_SHA256_GITHUB_BOOTSTRAP_v01.txt
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          root = Path(".")
+          inv = json.loads(Path("source-manifests/MANIFEST_GITHUB_BOOTSTRAP_v01.json").read_text(encoding="utf-8"))
+          for item in inv["files"]:
+              p = root / item["path"]
+              raw = p.read_bytes()
+              if len(raw) != item["bytes"] or hashlib.sha256(raw).hexdigest() != item["sha256"]:
+                  raise SystemExit(f"Bootstrap inventory mismatch: {item['path']}")
+          print(f"PASS bootstrap inventory: {inv['file_count']} files")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add module/meliaz-bridge-lab docs qa tools/foundry/meliaz_bridge_lab_build.py tools/foundry/meliaz_lab6254_d3_probe.js source-manifests .github/workflows/meliaz-bridge-lab-6254-core5.yml
+          if ! git diff --cached --quiet; then
+            git commit -m "source: bootstrap MELIAZ LAB 6.25.4 CORE5 runtime"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify source manifest and build deterministic ZIP
+        if: steps.bootstrap.outputs.ready == 'true'
+        run: |
+          mkdir -p dist
+          python tools/foundry/meliaz_bridge_lab_build.py \
+            --source-dir module/meliaz-bridge-lab \
+            --source-manifest source-manifests/SOURCE_MANIFEST.json \
+            --out dist/MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.4-core5_RUNTIME_RECONCILED.zip \
+            --report dist/MELIAZ_LAB6_25_4_CORE5_BUILD_REPORT.json
+
+      - name: Check JavaScript syntax
+        if: steps.bootstrap.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          find module/meliaz-bridge-lab qa tools/foundry -type f \( -name '*.js' -o -name '*.mjs' \) -print0 \
+            | while IFS= read -r -d '' file; do node --check "$file"; done
+
+      - name: Run active Node QA
+        if: steps.bootstrap.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          node qa/test_act_menu_resources_lvdm_controls_lab624.mjs
+          node qa/test_kona_resource_stepper_lvdm_lab6253.mjs
+          node qa/test_lab622_static.mjs
+          node qa/test_lvdm_territory_trokero_lab625.mjs
+          node qa/test_round_marker_lab6254.mjs
+          echo "Legacy test excluded by design: qa/legacy/test_round_marker_lab622.mjs (superseded pre-6.23 expectation)."
+          node --check tools/foundry/meliaz_lab6254_d3_probe.js
+
+      - name: Upload reproducible build and report
+        if: steps.bootstrap.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MELIAZ-LAB-6.25.4-CORE5-reproducible-build
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
