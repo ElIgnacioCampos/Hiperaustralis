@@ -2,7 +2,7 @@
   "id": "meliaz-bridge-lab-d3",
   "title": "Hiperaustralis · MELIAZ Bridge LAB D3 · 6.25.4 CORE5",
   "description": "Clon D3 de LAB CORE5. Lee flags LAB heredados sin scope inactivo; las escrituras nuevas usan D3. Conserva dependencia CI137.",
-  "version": "0.24.206-lab.6.25.4-core5-d3.6",
+  "version": "0.24.206-lab.6.25.4-core5-d3.7",
   "authors": [
     {
       "name": "Hiperaustralis RPG"
@@ -50,5 +50,5 @@
   "manifestPlusVersion": null,
   "type": "module",
   "media": [],
-  "changelog": "D3.6: sincronización localizada de recursos, anclajes propios de Códigos y coherencia del montaje Ñeque; conserva D3.5, CI137 y plantillas."
+  "changelog": "D3.7: PA/Contienda explícitas, Reacción individual, desgaste confirmado de Aguante, rótulos CORE v69; conserva D3.6 y V4. QA real pendiente."
 }

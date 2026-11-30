@@ -63,7 +63,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
     for(const t of Array.from(globalThis.canvas?.scene?.tokens??[]))if(t.actor?.uuid)docs.set(t.actor.uuid,t.actor);
     for(const a of docs.values())if(isKona(a)&&a.sheet?.rendered)a.sheet.render(false);
     const tools=ui.controls?.controls?.hiperaLvdm?.tools;
-    if(tools?.combate) tools.combate.title=game.combat?.started?'Cerrar combate':'Iniciar combate';
+    if(tools?.combate) tools.combate.title=game.combat?.started?'Cerrar contienda':'Iniciar contienda';
     if(tools?.descanso)tools.descanso.title=restPending()?'Completar Descanso pendiente':'Descanso';
     const tool=tools?.kawin;
     if(tool){const s=state();tool.title=s.phase==='open'?'Cerrar Kawín':s.phase==='closing'?'Completar cierre de Kawín':'Abrir Kawín';tool.icon=s.phase==='closed'?'fa-solid fa-fire':'fa-solid fa-lock-open';ui.controls.render({force:true});}
@@ -73,7 +73,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
     if(!game.user?.isGM)return;
     const s=state();
     controls.hiperaLvdm={name:'hiperaLvdm',title:'Voz del Mundo',icon:'fa-solid fa-globe',order:Object.keys(controls).length+1,visible:true,tools:{
-      combate:{name:'combate',title:game.combat?.started?'Cerrar combate':'Iniciar combate',icon:'fa-solid fa-khanda',order:0,button:true,visible:true,onChange:()=>void combat()},
+      combate:{name:'combate',title:game.combat?.started?'Cerrar contienda':'Iniciar contienda',icon:'fa-solid fa-khanda',order:0,button:true,visible:true,onChange:()=>void combat()},
       descanso:{name:'descanso',title:restPending()?'Completar Descanso pendiente':'Descanso',icon:'fa-solid fa-moon',order:1,button:true,visible:true,onChange:()=>void rest()},
       kawin:{name:'kawin',title:s.phase==='open'?'Cerrar Kawín':s.phase==='closing'?'Completar cierre de Kawín':'Abrir Kawín',icon:s.phase==='closed'?'fa-solid fa-fire':'fa-solid fa-lock-open',order:2,button:true,visible:true,onChange:()=>void toggle()}}};
   }
@@ -137,7 +137,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
       if(current?.started){
         if(sceneId(current)&&sceneId(current)!==scene.id){ui.notifications.warn('Hay un combate activo en otra escena.');return;}
         if(startOnly){await roundMarker.reconcile(current);roundMarker.show?.();return;}
-        if(!await foundry.applications.api.DialogV2.confirm({window:{title:'Cerrar combate'},content:'<p>Concluir el combate y sus Manifestaciones activas.</p>',yes:{label:'Cerrar combate'},no:{label:'Cancelar'},rejectClose:false,modal:true}))return;
+        if(!await foundry.applications.api.DialogV2.confirm({window:{title:'Cerrar contienda'},content:'<p>Concluir el combate y sus Manifestaciones activas.</p>',yes:{label:'Cerrar contienda'},no:{label:'Cancelar'},rejectClose:false,modal:true}))return;
         if(!authority()||game.combat?.uuid!==current.uuid||state().phase!=='closed')return;
         await roundMarker.reconcile(current);await roundMarker.manual(current,'end');
         const marker=readFlag(current, moduleId, 'roundMarkerV1');
@@ -158,7 +158,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
       const missing=tokens.filter(t=>!existing.has(t.actor.uuid)&&scene.tokens.get(t.id));
       if(missing.length)await c.createEmbeddedDocuments('Combatant',missing.map(t=>({tokenId:t.id,sceneId:scene.id,actorId:t.actorId??t.actor.id,hidden:!!t.hidden})));
       const enrolled=new Set(roundMarker.rows(c).map(r=>r.uuid??r.actor?.uuid));
-      if(!tokens.every(t=>enrolled.has(t.actor.uuid))){ui.notifications.warn('Alta incompleta de Kona. Vuelve a pulsar Combate para completar el encuentro.');return;}
+      if(!tokens.every(t=>enrolled.has(t.actor.uuid))){ui.notifications.warn('Alta incompleta de Kona. Vuelve a pulsar Contienda para completar el encuentro.');return;}
       if(!valid())return;
       await c.activate();if(!valid()||game.combat?.uuid!==c.uuid)return;
       await c.startCombat();await roundMarker.reconcile(c);roundMarker.show?.();

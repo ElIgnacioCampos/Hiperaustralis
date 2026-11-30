@@ -18,10 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "module/meliaz-bridge"
 CANON = "meliaz-bridge"
 LAB = "meliaz-bridge-lab-d3"
-VERSION = "0.24.206-lab.6.25.4-core5-d3.6"
+VERSION = "0.24.206-lab.6.25.4-core5-d3.7"
 SOURCE_JS = ("bridge.js", "kona-token-icons.js")
 EXPECTED_COUNTS = {"bridge.js": 4, "kona-token-icons.js": 41}
-LAB_SOURCE_VERSION = "0.24.206-lab.6.25.4-core5-d3.6"
+LAB_SOURCE_VERSION = "0.24.206-lab.6.25.4-core5-d3.7"
 
 
 def gate(ok, why):

@@ -4,6 +4,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
   const FLAG = 'roundMarkerV1';
   const RPC = 'roundMarkerRequestV1';
   const MAX = 4;
+  const PHASES = ['','Desafío','Enzarce','Fragor','Remate'];
   const queues = new Map();
   let installed = false, collapsed = false, renderQueued = false, menu=null, nativeList=null, trackerObserved=null, trackerObserver=null, endAdviceDialog=null, autoOpenedKey=null;
   const clone = v => JSON.parse(JSON.stringify(v));
@@ -105,7 +106,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
   function actionClosesRound(c,s,p){
     if(!p||s.pending.some(other=>other.id!==p.id))return false;
     const active=rows(c).filter(r=>!r.out);
-    return active.length>0&&active.every(r=>s.used.includes(r.uuid)||r.uuid===p.actorUuid);
+    return active.length>0&&active.every(r=>s.used.includes(r.uuid)||(!p.reactive&&r.uuid===p.actorUuid));
   }
   async function cleanOne(uuid,c){
     const actor=await fromUuid(uuid);
@@ -157,12 +158,12 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
     const pending={combatUuid:c.uuid,promise:null};
     endAdviceDialog=pending;
     const message=reason==='Cuarta ronda completada'
-      ? 'Han pasado 4 rondas. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.'
-      : `${reason}. El Combate ha concluído. Haz click en aceptar para cerrar el marcador.`;
+      ? 'Han pasado 4 rondas. La Contienda ha concluido. Haz click en aceptar para cerrar el marcador.'
+      : `${reason}. La Contienda ha concluido. Haz click en aceptar para cerrar el marcador.`;
     pending.promise=(async()=>{
       try{
         const accepted=await foundry.applications.api.DialogV2.wait({
-          window:{title:'Combate concluido'},
+          window:{title:'Contienda concluida'},
           content:`<p>${message}</p>`,
           buttons:[{action:'accept',label:'Aceptar',callback:()=>true}],
           rejectClose:false,modal:true
@@ -193,20 +194,21 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
     const a=readFlag(message, moduleId, 'action');const x=a?.roundMarker;
     return a?.state==='resolved'&&a.actionId===p.id&&a.actorUuid===p.actorUuid&&a.ownerUserId===p.userId&&
       (message.author?.id??message.user?.id??message.user)===p.userId&&
-      x?.combatUuid===ctx.combatUuid&&x.epoch===ctx.epoch&&x.round===ctx.round;
+      x?.combatUuid===ctx.combatUuid&&x.epoch===ctx.epoch&&x.round===ctx.round&&
+      (!p.reactive||(a.intercambio?.initiator==='rival'&&a.targetActorUuid===p.rivalUuid&&(p.rivalTokenUuid==null||a.targetTokenUuid===p.rivalTokenUuid)));
   }
   async function resolveMessage(c,s,message){
     const a=readFlag(message, moduleId, 'action');const ctx=a?.roundMarker;
     if(!isCurrent(s,ctx)||ctx.combatUuid!==c.uuid)return false;
     const p=s.pending.find(v=>v.id===a.actionId);if(!p||!validActionMessage(message,p,ctx))return false;
     // Receipt is idempotent: the reservation is consumed only by the persisted final card.
-    addUsed(s,p.actorUuid);
+    if(!p.reactive)addUsed(s,p.actorUuid);
     if(p.helperUuid&&a.intervention==='prestarRopa'&&a.helperActorUuid===p.helperUuid){
       if(p.helperNextRound){s.nextRoundUsed??=[];if(!s.nextRoundUsed.includes(p.helperUuid))s.nextRoundUsed.push(p.helperUuid);}
       else addUsed(s,p.helperUuid);
     }
     s.pending=s.pending.filter(v=>v.id!==p.id);
-    s.events.push({id:p.id,round:s.round,actor:p.actorUuid,helper:a.helperActorUuid??null,messageId:message.id});
+    s.events.push({id:p.id,round:s.round,actor:p.actorUuid,helper:a.helperActorUuid??null,messageId:message.id,reactive:!!p.reactive,rivalKey:p.rivalKey??null});
     return true;
   }
   async function requestGM(payload){
@@ -227,7 +229,21 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
         if(outstanding(s,row.uuid))return fail('El Kona ya participa en una acción pendiente.');
         if(s.used.includes(row.uuid)&&!reactive)return fail('El Kona ya actuó en esta ronda.');
         if(typeof payload.actionId!=='string'||s.pending.some(p=>p.id===payload.actionId)||s.events.some(e=>e.id===payload.actionId))return fail('Acción duplicada.');
-        s.pending.push({id:payload.actionId,actorUuid:row.uuid,userId:payload.userId,helperUuid:null,reactive,createdAt:Date.now()});
+        let rivalKey=null,rivalUuid=null,rivalTokenUuid=null;
+        if(reactive){
+          const rival=await fromUuid(payload.rivalUuid);
+          if(!rival||rival.documentName!=='Actor'||isKona(rival)||rival.uuid===row.uuid||!number(rival.system?.props?.peso)||Number(rival.system.props.peso)<=0)return fail('Reacción requiere un Rival activo.');
+          rivalUuid=rival.uuid;
+          if(payload.rivalTokenUuid){
+            const token=await fromUuid(payload.rivalTokenUuid);
+            if(!token||token.documentName!=='Token'||token.actor?.uuid!==rivalUuid||token.combatant?.defeated)return fail('No se confirmó el token Rival.');
+            const scene=sceneFor(c);if(scene&&token.parent?.id!==scene.id)return fail('El Rival no pertenece a esta escena.');
+            rivalTokenUuid=token.uuid;
+          }
+          rivalKey=rivalTokenUuid??rivalUuid;
+          if(s.pending.some(p=>p.reactive&&p.rivalKey===rivalKey)||s.events.some(e=>e.round===s.round&&e.reactive&&e.rivalKey===rivalKey))return fail('Ese Rival ya inició una agresión en esta ronda.');
+        }
+        s.pending.push({id:payload.actionId,actorUuid:row.uuid,userId:payload.userId,helperUuid:null,reactive,rivalKey,rivalUuid,rivalTokenUuid,createdAt:Date.now()});
         return reply({ok:true,context:ctx},false);
       }
       if(!isCurrent(s,payload))return fail('Esta acción pertenece a otra ronda o el combate terminó.');
@@ -282,9 +298,9 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
     if(!r||r.out||s.used.includes(actor.uuid)||outstanding(s,actor.uuid))return fail('El Kona no tiene acción disponible en esta ronda.');
     return {ok:true};
   }
-  async function reserve(actor,actionId,initiator){
+  async function reserve(actor,actionId,initiator,rivalUuid=null,rivalTokenUuid=null){
     const ctx=context(actor);if(!ctx)return {ok:true,context:null};
-    return call({...ctx,kind:'reserve',actorUuid:actor.uuid,userId:game.user.id,actionId,initiator});
+    return call({...ctx,kind:'reserve',actorUuid:actor.uuid,userId:game.user.id,actionId,initiator,rivalUuid,rivalTokenUuid});
   }
   async function helper(action,payload){
     if(!action.roundMarker)return {ok:true};
@@ -347,7 +363,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
     if(menu.busy)return;
     const p=r.actor.system.props,grade=Number(p.manifestacion_activa??0)||0;
     const pet=actions.petLink?.(r.actor),petPrepared=!grade&&!!actions.petPrepared?.(r.actor);
-    box.replaceChildren();const h=document.createElement('header');h.append(textNode('strong',r.name+' · Ronda '+menu.round),button('×',closeMenu));box.append(h);
+    box.replaceChildren();const h=document.createElement('header');h.append(textNode('strong',r.name+' · Ronda '+menu.round+' · '+(PHASES[menu.round]??'')),button('×',closeMenu));box.append(h);
     const run=async(kind,key)=>{
       const current=menuRow();if(!current){closeMenu();return;}
       const session=menu;if(session.busy)return;session.busy=true;
@@ -444,7 +460,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
     const el=ui.combat?.element;const root=el?.querySelector?el:el?.[0];
     if(root){
       const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-      let node;while((node=walker.nextNode()))if(/^\s*(?:Round|Ronda)\s+\d+\s*$/i.test(node.nodeValue??''))node.nodeValue='Combate';
+      let node;while((node=walker.nextNode()))if(/^\s*(?:Round|Ronda)\s+\d+\s*$/i.test(node.nodeValue??''))node.nodeValue='Contienda';
     }
     if(root!==trackerObserved){trackerObserver?.disconnect();trackerObserved=root;if(root&&typeof ResizeObserver!=="undefined"){trackerObserver=new ResizeObserver(scheduleRender);trackerObserver.observe(root);}}
     let list=root?.querySelector?.('#combat-tracker, ol.combat-tracker, .combat-tracker');
@@ -492,11 +508,11 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
 
     panel.replaceChildren();
     const roundNumber=Number(s?.round??c.round??1);
-    const roundLabel=Number.isInteger(roundNumber)&&roundNumber>0?` · Ronda ${roundNumber}`:'';
+    const roundLabel=Number.isInteger(roundNumber)&&roundNumber>=1&&roundNumber<=MAX?` · Ronda ${roundNumber} · ${PHASES[roundNumber]}`:'';
     const head=document.createElement('header');
-    head.append(textNode('strong',(s?.ended?'MELIAZ · Combate cerrado':'MELIAZ · Combate')+roundLabel),button(collapsed?'+':'−',()=>{collapsed=!collapsed;scheduleRender()}));
+    head.append(textNode('strong',(s?.ended?'MELIAZ · Contienda cerrada':'MELIAZ · Contienda')+roundLabel),button(collapsed?'+':'−',()=>{collapsed=!collapsed;scheduleRender()}));
     panel.append(head);
-    if(authority()&&s?.endAdvice){panel.append(textNode('p',s.endAdvice),button('Terminar combate',()=>finishNative(c)));}
+    if(authority()&&s?.endAdvice){panel.append(textNode('p',s.endAdvice),button('Terminar contienda',()=>finishNative(c)));}
     if(collapsed)return;
     if(!s){panel.append(textNode('p','Esperando sincronización del GM.'));return;}
     if(s.ended){panel.append(textNode('p',s.reason??'Combate terminado.'),textNode('small',s.cleanupPending.length?'Manifestación: limpieza pendiente.':'Cierra el combate nativo en Foundry.'));return;}
@@ -512,6 +528,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
       if(!busy&&!r.out&&permitted(r,game.user.id)){
         if(actions.help&&eligibleHelp(c,s,r).length){const help=button(used?'Prestar ropa · ronda siguiente':'Prestar ropa',()=>chooseHelp(c,s,r));help.className='ha-prestar-ropa';line.append(help);}
         if(!used&&actions.capacity)line.append(button('Actuar',()=>openMenu(c,r)));
+        if(actions.reaction)line.append(button('Reacción',()=>actions.reaction(r.actor)));
       }
       panel.append(line);
     }
