@@ -16,7 +16,7 @@ console.log('PASS Actuar center reads Newén and Aguante from current Actor prop
 
 assert.match(bridge, /Hooks\.on\("getSceneControlButtons"/);
 assert.match(bridge, /const registered=ensureHiperaLvdmControls\(controls\)/);
-assert.match(bridge, /if \(game\.modules\?\.get\("meliaz-bridge"\)\?\.active\)/);
+assert.match(bridge, /if \(game\.modules\?\.get\("meliaz-bridge"\)\?\.active \|\|/);
 assert.match(bridge, /console\.info\(\"MELIAZ LAB 6\.25\.4 · LVDM controls\"/);
 console.log('PASS LVDM hook registration, stable guard and 6.25.4 diagnostics are present');
 
