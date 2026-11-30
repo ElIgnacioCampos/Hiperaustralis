@@ -382,14 +382,14 @@
     "compendios_contents_modified": false
   },
   "source_commit": "191ddbcdf08be06cc1f51c15852d3d928e0e437d",
-  "workflow_run_id": "46369871068",
+  "workflow_run_id": "46370165366",
   "runtime_zip_sha256": "cf1b5435dbfb4898766765e9113f84c41d79d155bec039c376f6477fd7ddf32d",
   "build_artifact": {
     "runtime_zip": "MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.3_NO_INSTALL.zip",
     "runtime_zip_bytes": 8350724,
     "runtime_zip_sha256": "cf1b5435dbfb4898766765e9113f84c41d79d155bec039c376f6477fd7ddf32d",
-    "github_actions_run_id": 46369871068,
-    "github_actions_artifact_id": 15353528655,
+    "github_actions_run_id": 46370165366,
+    "github_actions_artifact_id": 15353638590,
     "crc": "PASS",
     "module_files": 84,
     "javascript_files": 10,
