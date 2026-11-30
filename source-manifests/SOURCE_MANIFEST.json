@@ -417,8 +417,8 @@
     },
     {
       "path": "bridge.js",
-      "bytes": 514883,
-      "sha256": "756ae9fa9afd16907603df57a43a30e30ba297ff7676c93a009689a3ad06a442"
+      "bytes": 515270,
+      "sha256": "abf28497d4f973e285b035cb60d4a9107ca5f223d7d7e0956ec0ed891fb96b3e"
     },
     {
       "path": "companion-tokens.js",
