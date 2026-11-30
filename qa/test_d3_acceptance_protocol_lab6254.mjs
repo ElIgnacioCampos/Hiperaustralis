@@ -52,5 +52,8 @@ assert.match(guide,/meliaz-bridge-lab-d3/);
 assert.match(guide,/meliaz-bridge-lab/);
 assert.match(guide,/world-write watch/);
 assert.match(guide,/dos GM/);
+assert.match(guide,/combate iniciado/);
+assert.match(guide,/propietario que no sea GM/);
+assert.match(guide,/Scene Controls para GM/);
 console.log('PASS protocol protects production, privacy, account-wide import and multi-GM authority');
 console.log('TOTAL PASS · 41 D3 cases registered; Foundry D3 remains NOT RUN');
