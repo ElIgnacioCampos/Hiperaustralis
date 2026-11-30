@@ -1,0 +1,335 @@
+{
+  "schema": "CI137_QA13_2_DEFENSAS_V23_DELTA",
+  "status": "NO_INSTALL_CANDIDATE__ASSET_DELTA_VERIFIED__D3_PENDING",
+  "created_date": "2026-11-29",
+  "base": {
+    "file": "HIPERAUSTRALIS_CI137_QA13_2_TURIANOS_TRIDENTE_ERH_NO_INSTALL.zip",
+    "sha256": "a0edf01a87ea28285c5e821bc7fd55f4a7ca7dcf8e8a699696444194c105750b",
+    "bytes": 19140222,
+    "entries": 378,
+    "module_id": "hiperaustralis-compendios-prototype",
+    "module_title": "Hiperaustralis · CI137 QA13.1 Cuchillo aprobado (LAB)",
+    "module_version": "0.1.7-ci137qa.13.1",
+    "module_json_changed": false,
+    "documents": {
+      "items": 227,
+      "actors": 69,
+      "journals": 3
+    },
+    "defense_items_physical": 15,
+    "module_metadata_note": "The inherited module.json still says QA13.1 / 0.1.7-ci137qa.13.1; the QA13.2 asset refresh preserved module.json unchanged, so this candidate does not alter it."
+  },
+  "delta": {
+    "replaced_assets": [
+      {
+        "code": "COM-03",
+        "item_id": "HADEF01Makun0001",
+        "name": "Makün — Manta Mapuche",
+        "path": "assets/defensas/webp256/COM-03_Manta_Mapuche_256.webp",
+        "source_sha256": "535cb7ca1244a81ab5174c51d18bf43813cbaaf7d59b396cb2a563d0c8716c4b",
+        "approved_sha256": "0eb195d33643d1ebb4d029e3b779f052de50549d5ae204d053587d038366dae0",
+        "size": [
+          256,
+          256
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 649,
+        "new_bytes": 62068
+      },
+      {
+        "code": "COM-05",
+        "item_id": "HADEF02Selkn0001",
+        "name": "Capa Selk'nam",
+        "path": "assets/defensas/webp256/COM-05_Capa_Selknam_Zorro_256.webp",
+        "source_sha256": "632a2d21ab1f3a6efe2097efe7dd4f8d7d03c8e1d8dca0676543cc6ab476aa2b",
+        "approved_sha256": "33ac1eb0ecea2d8998f364041c359e659e670a5cfff4cf43191bdae9eae71696",
+        "size": [
+          256,
+          256
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 865,
+        "new_bytes": 55422
+      },
+      {
+        "code": "COM-06",
+        "item_id": "HADEF03Nordic001",
+        "name": "Escudo nórdico",
+        "path": "assets/defensas/webp256/COM-06_Escudo_Nordico_256.webp",
+        "source_sha256": "d1015cdd974d6b6a5a04c15565e2369fd5d53662f11f542a8ccf46b0ad7bcb1e",
+        "approved_sha256": "31d38016018e9948e61dc1a0bf012c0c745580532b7e87ae263d73c0b9c2d00b",
+        "size": [
+          256,
+          256
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 592,
+        "new_bytes": 84792
+      },
+      {
+        "code": "COM-08",
+        "item_id": "HADEF05ChiuCh001",
+        "name": "Peto de Chiu-Chiu",
+        "path": "assets/defensas/webp256/COM-08_Coraza_Chiu-Chiu_256.webp",
+        "source_sha256": "2dfcfc0354bf1dee28989d4838fdeab6dd9b72561d9e70f5bf259fbed6bc254c",
+        "approved_sha256": "9ba05fbd3da9b30e11081b8e108456d036a39dac5e96c52126ab576f28985cb9",
+        "size": [
+          256,
+          256
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 573,
+        "new_bytes": 72618
+      },
+      {
+        "code": "COM-12",
+        "item_id": "HADEF09Chimu0001",
+        "name": "Armadura acolchada Chimú",
+        "path": "assets/defensas/webp256/COM-12_ARMADURA_ACOLCHADA_CHIMU_256.webp",
+        "source_sha256": "f4a6bd39ac5d99ccab0bbdc60cb964e8653ffbf6b0c14fe57369917dc6c65245",
+        "approved_sha256": "d1b091216cd2a0b381dc70b30b2b78481e3b5d78246a34f4cd29f71a2bfeaa20",
+        "size": [
+          256,
+          256
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 566,
+        "new_bytes": 69036
+      },
+      {
+        "code": "H01",
+        "item_id": "Id2dCZ4s4TPTMr8R",
+        "name": "Casco rígido de Pica",
+        "path": "assets/historico/defensas/01_casco_rigido_pica_tarapaca.webp",
+        "source_sha256": "a49d291089798f6d419eaa9bdaa5e18ab33ddb552813fb34e26ad4ae45fd7cfc",
+        "approved_sha256": "1162b9184ad4a52d965b76066412622aad6a84f615ec6a27abc74b5e831df370",
+        "size": [
+          512,
+          512
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 1015,
+        "new_bytes": 133992
+      },
+      {
+        "code": "H04",
+        "item_id": "pe9Bb6kzCsr5IUx1",
+        "name": "Capucha de fibra",
+        "path": "assets/historico/defensas/04_capucha_protectora_pica_tarapaca.webp",
+        "source_sha256": "31096f778a3a2458ec49fa34dcdb349180837433c744da2586d93c3f76ec9ebd",
+        "approved_sha256": "3980f6fc1e6f48604ebc0b64951e7d72fa2f51c0c8753f4176b2b5c994fe2bda",
+        "size": [
+          512,
+          512
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 1004,
+        "new_bytes": 125246
+      },
+      {
+        "code": "H06",
+        "item_id": "gftm3lDJ8r4YbOjh",
+        "name": "Peto de cuero",
+        "path": "assets/historico/defensas/06_peto_cuero_surandino.webp",
+        "source_sha256": "c8110a4bfb1edef4ccff561d9ef5b4314717243ff16cc9a491f48cc5af58aace",
+        "approved_sha256": "37aa50bb3db9dd2f22594676ab1f5c6d88b12ecf09bd2343e0e85baa858a81f0",
+        "size": [
+          512,
+          512
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 1297,
+        "new_bytes": 127540
+      },
+      {
+        "code": "H07",
+        "item_id": "6z2oWVl5FstIDJKB",
+        "name": "Espaldar de cuero",
+        "path": "assets/historico/defensas/07_espaldar_cuero_surandino.webp",
+        "source_sha256": "466d5150597e024557f8ceae2e5a64104d0652d1863364bc75cfae6b1bbf2df1",
+        "approved_sha256": "09b1561a0dcdabeb0e5b03e4ad1e27ec2d45ba493f7a7f9d63ff12784590d131",
+        "size": [
+          512,
+          512
+        ],
+        "rgb_diff_pixels": 0,
+        "verified_alpha_changed_pixels": 1014,
+        "new_bytes": 122358
+      }
+    ],
+    "retained_assets": [
+      {
+        "code": "COM-10",
+        "path": "assets/defensas/webp256/COM-10_CELADA_MAPUCHE_256.webp",
+        "retained_sha256": "cc3f96a051df7ad9f52067e0c8b076da9eb0a25b2a1996e5622d6858b0933522",
+        "approved_candidate_sha256": "65e99abd07a7af1693817986d3dc98cd2f9e2db461e70086f6188af7dc3e60a0",
+        "action": "NO_REPLACEMENT",
+        "reason": "Retain exact QA13.2 source binary; approved candidate has zero changed pixels."
+      },
+      {
+        "code": "COM-11",
+        "path": "assets/defensas/webp256/COM-11_CORAZA_CHIU_CHIU_256.webp",
+        "retained_sha256": "551991bbd4c946ecbf08f1a5e847a0cdd8c296742e256c13a50f646d31bbb556",
+        "approved_candidate_sha256": "551991bbd4c946ecbf08f1a5e847a0cdd8c296742e256c13a50f646d31bbb556",
+        "action": "NO_REPLACEMENT",
+        "reason": "Retain approved Lasana principal on existing Item ID; preserve current filename mismatch; do not rename."
+      }
+    ],
+    "item_documents_changed": 0,
+    "actor_documents_changed": 0,
+    "journal_documents_changed": 0,
+    "folders_changed": 0,
+    "bridge_changed": false,
+    "world_changed": false,
+    "estado_maestro_changed": false
+  },
+  "classification": {
+    "target_active_defenses": 11,
+    "outside_active_defense_catalog": 4,
+    "outside_items_preserved_without_reclassification": [
+      {
+        "id": "HADEF04Casco0001",
+        "code": "COM-07",
+        "decision": "Banco de recursos; fuera de Defensas."
+      },
+      {
+        "id": "uM1FCC5l7Lbx8sRa",
+        "code": "H01b",
+        "decision": "Variante gráfica de H01; no Item funcional separado."
+      },
+      {
+        "id": "ThGITBgBJNBwJ6o2",
+        "code": "H03",
+        "decision": "Ilustración de individuo; destino/familia pendiente."
+      },
+      {
+        "id": "bMbwzRsasVa6zxAM",
+        "code": "COM-03b",
+        "decision": "Banco misceláneo; fuera de Combate."
+      }
+    ],
+    "technical_representation_pending": true,
+    "tanana": {
+      "id": null,
+      "code": "DEF-06",
+      "asset": "COM-09",
+      "status": "approved concept, exact binary missing; no placeholder"
+    },
+    "com11_filename_mismatch": "Preserved unchanged; current filename contains CORAZA_CHIU_CHIU although the approved Item is Coraza de Lasana.",
+    "variants": "H01/H01b and COM-11/COM-11b relationships remain editorially approved; technical representation is pending."
+  },
+  "reconciliation": {
+    "current_world_compendium_items": 220,
+    "candidate_pack_items": 227,
+    "ids_present_in_candidate_but_missing_from_current_compendium": [
+      "HADEF01Makun0001",
+      "HADEF02Selkn0001",
+      "HADEF03Nordic001",
+      "HADEF05ChiuCh001",
+      "HADEF07Celad0001",
+      "HADEF09Chimu0001",
+      "HADEF04Casco0001"
+    ],
+    "note": "These seven IDs already exist in the exact QA13.2 candidate pack; do not create duplicate Items."
+  },
+  "source_hashes": {
+    "base_qa13_2": "a0edf01a87ea28285c5e821bc7fd55f4a7ca7dcf8e8a699696444194c105750b",
+    "v23_crosswalk": "701886012254d1b58e1f91e667255de083562cd6db3134d0310da90acb2170b1",
+    "v21_approved_six": "87753c958df795f3bb1e2efca9cbefbf6d1c44be934c59f10ff76d3e2deca21f",
+    "historical_h01_v03": "3f68768ad68d1299f1e78ce778935ddfba5ca69d3d5aaa9683aaf038c6f49db8",
+    "historical_h04_v10": "213b417da7b1d836989c17451056fd2a07df2e011cc8437de265b425a9f9a4a2",
+    "historical_h06_h07_v13": "6e4c67179341368f4efa004088cbfa3f307e5f0ede4506a0d02124d9f0852f83",
+    "historical_h07_v14": "38d0e39a3e0ff489681a96e2add9d11d89c10ff1509a2e00a80864bb406fbb0d",
+    "historical_h07_v15": "373d4c7ee3c6615db70ef3df3b0fe3c619f1ad1548a1276f09159b5c147773f5"
+  },
+  "v23_sources": {
+    "zip_sha256": "701886012254d1b58e1f91e667255de083562cd6db3134d0310da90acb2170b1",
+    "crosswalk_sha256": "8cbb1ac3fadbd42bdb519e80d7dd34a2e8ddb69481f98c1f3d2da2715136089c",
+    "bank_asset_sha256": "eff710956437bccd49dbb13b433459098788b12ddc17ab6c3bf72dd9eee657e5",
+    "bank_asset_included_in_runtime_delta": false
+  },
+  "qa": {
+    "source_hashes_match": true,
+    "approved_asset_hashes_match": true,
+    "all_image_dimensions_match": true,
+    "rgb_changed_pixels_total": 0,
+    "alpha_changed_pixels_total": 7575,
+    "all_rgb_channels_identical": true,
+    "base_package_crc": "PASS",
+    "candidate_package_crc": "PASS",
+    "unchanged_base_members": 369,
+    "D3_foundry_runtime": "PENDING",
+    "installation": "NOT AUTHORIZED / NOT PERFORMED",
+    "delta_overlay_crc": "PASS",
+    "replaced_base_members": 9,
+    "added_qa_members": 3,
+    "candidate_entries": 381,
+    "delta_overlay_entries": 14,
+    "member_level_comparison": "PASS: 369 original members unchanged; only 9 approved image paths replaced; 3 QA provenance files added."
+  },
+  "constraints": [
+    "No Item IDs, names, descriptions, system fields, flags, folders or references changed.",
+    "No asset was regenerated; only approved existing binary files were applied.",
+    "COM-10 and COM-11 exact QA13.2 source binaries were retained.",
+    "No bank, variant or pending classification was implemented by inference.",
+    "No Bridge, world, production module, main branch or State Master changes."
+  ],
+  "artifacts": {
+    "full_candidate": {
+      "file": "HIPERAUSTRALIS_CI137_QA13_2_DEFENSAS_V23_NO_INSTALL.zip",
+      "sha256": "5268ceb9141ff3ea3cf47a421ed7a3bbefde1b41ee5d3c0011206f0258025ee7",
+      "bytes": 19518225
+    },
+    "delta_overlay": {
+      "file": "CI137_DEFENSAS_V23_DELTA_ONLY_NO_INSTALL.zip",
+      "sha256": "964a2d1623a10e7dccdc0da7baadad9469c2a85ec00401d29c272317dacfbb5e",
+      "bytes": 867499
+    }
+  },
+  "bridge_context": {
+    "current_world_bridge": "0.24.206-lab.6.23",
+    "candidate_file": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.1_CORE3_ACTUAR_LVDM3_NO_INSTALAR_20261129.zip",
+    "candidate_version": "0.24.206-lab.6.25.1-core3",
+    "candidate_sha256": "4c5d8b6133948dca8d9f5c1a4e04c5a38da8d688617ac46b41c7236a5c674699",
+    "candidate_zip_crc": "PASS",
+    "local_qa": {
+      "node_syntax": "PASS 7/7",
+      "actuar_lvdm_core3": "PASS 6/6",
+      "round_marker_regression": "PASS 19/19",
+      "foundry_d3": "PENDING"
+    },
+    "operational_gate": "BLOCKED",
+    "gate_reasons": [
+      "Forge import replaces the same module ID account-wide, not per world.",
+      "H7 export is incomplete for external compendia and Assets Library; full backups are pending.",
+      "Review of other worlds using this module ID is pending; preserve H6.",
+      "Bridge stable must remain inactive during isolated D3."
+    ],
+    "install_authorized": false,
+    "installed": false
+  },
+  "decisions": [
+    "Tomar el ZIP QA13.2 exacto como base; los siete IDs ausentes del compendio activo ya existen en sus 227 Items. No crear fichas nuevas ni duplicados.",
+    "Aplicar sólo nueve binarios de imagen aprobados: COM-03, COM-05, COM-06, COM-08, COM-12, H01, H04, H06 y H07.",
+    "Conservar COM-10 y COM-11 con sus bytes QA13.2 exactos; no renombrar la ruta COM-11.",
+    "No modificar documentos Item, IDs, nombres, descripciones, propiedades, flags, carpetas, referencias, Actors, Journals ni module.json.",
+    "Preservar físicamente los cuatro registros fuera del catálogo activo; no inventar todavía su representación técnica.",
+    "Mantener el candidato como NO-INSTALL hasta completar clasificación técnica y D3."
+  ],
+  "pending": [
+    "Definir representación técnica de COM-07, H01b, H03 y COM-03b fuera del catálogo activo.",
+    "Recuperar el binario aprobado de Tañaña/COM-09; no crear placeholder.",
+    "Resolver la discrepancia del nombre de archivo COM-11 sin renombrar silenciosamente.",
+    "Definir representación de variantes H01/H01b y COM-11/COM-11b.",
+    "Ejecutar D3 Foundry en entorno aislado después de superar la puerta operativa Forge del Bridge LAB 6.25.1 CORE3.",
+    "Completar respaldo de H7 (compendios externos y Assets Library), revisar otros mundos del mismo module ID y preservar H6 antes de importar Bridge; el import es de alcance cuenta completa."
+  ],
+  "changes": {
+    "estado_maestro": "NINGUNO",
+    "foundry_world": "NINGUNO",
+    "bridge_stable": "NINGUNO",
+    "bridge_candidate": "6.25.1 CORE3 recuperado y auditado; NO INSTALADO; puerta operativa bloqueada",
+    "ci137": "CANDIDATO NO-INSTALL creado; sin promoción",
+    "main": "NINGUNO"
+  }
+}
