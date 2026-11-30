@@ -14,6 +14,7 @@ const DATA_NAMESPACE = "meliaz-bridge-lab"; // Legacy actor/item/combat/chat fla
 const SETTINGS_NAMESPACE = PACKAGE_ID;       // World settings are isolated from the legacy package.
 const SOCKET_NAMESPACE = PACKAGE_ID;          // SocketLib channel belongs to the D3 package.
 const ASSET_MODULE_ID = PACKAGE_ID;            // Runtime assets resolve from the D3 package.
+const COMPENDIOS_MODULE_ID = "hiperaustralis-compendios-prototype"; // Canonical CI137 item pack provider.
 const MODULE_ID = DATA_NAMESPACE;              // Existing gameplay flags retain their original namespace.
 const WAIT_MS = 10000;
 // Prioridad de ocupación sobre las cuatro zonas nativas ya grabadas en Kona.
@@ -187,7 +188,11 @@ Hooks.on("getSceneControlButtons",controls=>{
 Hooks.once("ready",()=>{
   const stableActive=Boolean(game.modules?.get("meliaz-bridge")?.active);
   const labActive=Boolean(game.modules?.get(PACKAGE_ID)?.active);
-  console.info("MELIAZ LAB 6.25.4 · boot",{foundry:game.version,moduleId:PACKAGE_ID,dataNamespace:DATA_NAMESPACE,labActive,stableActive,userIsGM:game.user?.isGM===true,currentScene:globalThis.canvas?.scene?.uuid??null});
+  const compendiosModule=game.modules?.get(COMPENDIOS_MODULE_ID);
+  const compendiosPack=game.packs?.get?.(KONA_TERRITORY_ITEM_PACK);
+  const compendiosReady=Boolean(compendiosModule?.active&&compendiosPack?.documentName==="Item");
+  console.info("MELIAZ LAB D3 · boot",{foundry:game.version,moduleId:PACKAGE_ID,dataNamespace:DATA_NAMESPACE,labActive,stableActive,userIsGM:game.user?.isGM===true,currentScene:globalThis.canvas?.scene?.uuid??null,compendios:{moduleId:COMPENDIOS_MODULE_ID,active:Boolean(compendiosModule?.active),pack:KONA_TERRITORY_ITEM_PACK,available:compendiosReady}});
+  if(!compendiosReady)ui.notifications.error("MELIAZ D3: falta Compendios CI137 vigente. Los selectores de Objetos y Territorio quedan bloqueados; no se mostrarán datos legados como si fueran actuales.");
   if(game.user?.isGM&&ui.controls?.render){
     ensureHiperaLvdmControls(ui.controls.controls);
     ui.controls.render({force:true});
@@ -4713,22 +4718,22 @@ function hiperaTerritoryIsRecipe(source) {
   return false;
 }
 function findKonaTerritoryPack() {
-  const modern = game.packs?.get?.(KONA_TERRITORY_ITEM_PACK);
-  if (modern?.documentName === "Item") return modern;
-  const direct = game.packs?.get?.("world.territorio");
-  if (direct?.documentName === "JournalEntry") return direct;
-  return Array.from(game.packs ?? []).find(pack => pack?.documentName === "JournalEntry" &&
-    (String(pack.collection ?? "").startsWith("world.") || String(pack.metadata?.package ?? "") === "world") &&
-    [pack.metadata?.label,pack.metadata?.name,pack.title].some(value=>String(value??"").trim().toLocaleLowerCase("es")==="territorio")) ?? null;
+  // D3 must use the canonical Compendios package. Never silently substitute a
+  // legacy world Journal: doing so makes obsolete entries look like current CI137 data.
+  const compendios = game.modules?.get?.(COMPENDIOS_MODULE_ID);
+  if (!compendios?.active) return null;
+  const pack = game.packs?.get?.(KONA_TERRITORY_ITEM_PACK);
+  return pack?.documentName === "Item" ? pack : null;
 }
 async function ensureKonaTerritoryPackReady() {
+  const compendios = game.modules?.get?.(COMPENDIOS_MODULE_ID);
+  if (!compendios?.active) {
+    throw new Error("Compendios CI137 no está activo. Activa Hiperaustralis · Compendios; D3 no utilizará el Territorio legado.");
+  }
   const pack = findKonaTerritoryPack();
-  if (!pack) throw new Error("No se encuentra el compendio de Objetos CI137 ni un Journal Territorio existente.");
+  if (!pack) throw new Error(`No se encuentra el pack CI137 vigente: ${KONA_TERRITORY_ITEM_PACK}.`);
   await pack.getIndex({fields:["name","img","folder"]});
-  if (pack.documentName === "Item" && !hiperaTerritoryRoot(pack)) {
-    // An older CI137 may not yet have the territorial subtree. Preserve existing legacy journals.
-    const legacy = game.packs?.get?.("world.territorio");
-    if (legacy?.documentName === "JournalEntry") { await legacy.getIndex({fields:["name","img","folder"]}); return legacy; }
+  if (!hiperaTerritoryRoot(pack)) {
     throw new Error("El compendio CI137 no contiene la raíz Territorio; requiere QA12 o posterior.");
   }
   return pack;
