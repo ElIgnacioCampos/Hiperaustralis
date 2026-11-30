@@ -7,7 +7,7 @@ assert.match(bridge,/HIPERA_NATIVE_LANGUAGES/);
 assert.match(bridge,/installKonaNativeLanguageIcon\(canvas,actor\)/);
 assert.match(bridge,/canvas\.dataset\.haActorUuid = actor\.uuid/);
 assert.match(bridge,/const plan = planKonaResourceChange\(actor\.system\?\.props, key, delta\);[\s\S]*?await actor\.update\(\{ \[`system\.props\.\$\{key\}`\]: plan\.next \}, \{render:false\}\)/);
-assert.match(bridge,/Hooks\.on\("updateActor", scheduleKonaResourceSheetRefresh\)/);
+assert.match(bridge,/Hooks\.on\("updateActor", scheduleKonaResourceSheetSync\)/);
 assert.doesNotMatch(bridge,/hiperaOfferAguanteLoss\s*\(/);
 assert.doesNotMatch(bridge,/hiperaAguanteLossPlan\s*\(/);
 assert.match(bridge,/Confirmar desgaste · −1 Peso/);

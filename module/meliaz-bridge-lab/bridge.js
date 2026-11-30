@@ -2817,26 +2817,38 @@ async function rerenderRivalSheet(actor) {
 }
 
 
-// D3.5: use the official CSB sheet render after a confirmed resource update.
-// Debounce by sheet instance, never open a closed sheet, never write documents here.
-const konaResourceRenderTimers = new WeakMap();
-function scheduleKonaResourceSheetRefresh(actor, changes) {
-  if (actor?.type !== "character" || !changes) return;
+// D3.6: localized post-update synchronization, including synthetic Actors.
+// Preserve resource planner, mutation queue, and native CSB field data.
+// No render, synthetic input/change events, or document writes.
+const konaResourceSyncTimers = new Map();
+function scheduleKonaResourceSheetSync(actor, changes) {
+  if (actor?.type !== "character" || !actor.uuid || !changes) return;
   const p = foundry.utils.flattenObject(changes);
   if (!Object.hasOwn(p, "system.props.newen") &&
       !Object.hasOwn(p, "system.props.aguante")) return;
-  const sheet = actor.sheet;
-  if (!sheet?.rendered) return;
-  clearTimeout(konaResourceRenderTimers.get(sheet));
+  clearTimeout(konaResourceSyncTimers.get(actor.uuid));
   const timer = setTimeout(() => {
-    konaResourceRenderTimers.delete(sheet);
-    if (!sheet.rendered || actor.sheet !== sheet) return;
-    Promise.resolve().then(() => sheet.render(false))
-      .catch(err => console.warn("MELIAZ: refresco de recursos", err));
+    konaResourceSyncTimers.delete(actor.uuid);
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    if (!setter) return;
+    for (const canvas of document.querySelectorAll(".ha-kona-sheet")) {
+      if (!canvas.isConnected || canvas.dataset.haActorUuid !== actor.uuid) continue;
+      for (const key of ["newen", "aguante"]) {
+        const raw = actor.system?.props?.[key];
+        if (raw == null) continue;
+        const value = String(raw);
+        for (const input of canvas.querySelectorAll(
+          `.ha-val-${key} input, input.ha-val-${key}`
+        )) {
+          setter.call(input, value);
+          input.setAttribute("value", value);
+        }
+      }
+    }
   }, 150);
-  konaResourceRenderTimers.set(sheet, timer);
+  konaResourceSyncTimers.set(actor.uuid, timer);
 }
-Hooks.on("updateActor", scheduleKonaResourceSheetRefresh);
+Hooks.on("updateActor", scheduleKonaResourceSheetSync);
 async function adjustKonaResource(actor, key, delta) {
   if(!actor||!['newen','aguante'].includes(key)||![-1,1].includes(delta))return null;
   return queueKonaActorMutation(actor,async()=>{
@@ -8278,7 +8290,15 @@ function konaBridgeMountIncomplete(canvas) {
     ".ha-ritual-items-area",
     ".ha-reliquia-items-area"
   ];
-  return required.some(selector => !canvas.querySelector(selector));
+  if (required.some(selector => !canvas.querySelector(selector))) return true;
+  if (!canvas.classList.contains("ha-kona-neque-ready")) return true;
+  if (canvas.classList.contains("ha-kona-experimental-sheet")) {
+    for (let i=1;i<=4;i++) {
+      const anchors=canvas.querySelectorAll(":scope > .ha-code-anchor.ha-lengua-"+i);
+      if (anchors.length!==1 || !anchors[0].querySelector(".ha-code-button")) return true;
+    }
+  }
+  return false;
 }
 
 function scheduleKonaPostCsbMount(application, html) {
@@ -8289,7 +8309,10 @@ function scheduleKonaPostCsbMount(application, html) {
   // CSB can reuse the previous canvas while rebuilding the inner panel.
   // Hide the old loadout immediately; installHiperaNequeLoadout reveals it
   // only after the current two-slot DOM has been reconciled.
-  root.querySelector(".ha-kona-sheet")?.classList?.remove("ha-kona-neque-ready");
+  // Do not invalidate a complete, already mounted loadout on every render.
+  const initialCanvas = root.querySelector(".ha-kona-sheet");
+  if (konaBridgeMountIncomplete(initialCanvas))
+    initialCanvas?.classList?.remove("ha-kona-neque-ready");
 
   const mount = () => {
     konaMountScheduled.delete(root);
@@ -9343,15 +9366,29 @@ async function hiperaCodeDialog(actor,index,canvas){
 function hiperaNextCodeSlot(slots,cap){
   return Array.isArray(slots)&&slots.filter(Boolean).length<cap?slots.findIndex((entry,i)=>!entry&&i<cap):-1;
 }
+// D3.6: independent, direct-child anchors; old CSS classes preserve the approved geometry.
+// Legacy CSB wrappers remain data-compatible but are not used as parents.
+function ensureKonaCodeAnchors(canvas) {
+  const anchors = [];
+  for (let i=1;i<=4;i++) {
+    const selector = ":scope > .ha-code-anchor.ha-lengua-"+i;
+    const existing = Array.from(canvas.querySelectorAll(selector));
+    const anchor = existing.shift() ?? document.createElement("div");
+    for (const duplicate of existing) duplicate.remove();
+    anchor.className = "ha-kona-list ha-lengua-"+i+" ha-code-anchor ha-code-slot";
+    if (!anchor.parentElement) canvas.appendChild(anchor);
+    anchors.push(anchor);
+  }
+  return anchors;
+}
 function installHiperaCodes(canvas,actor){
   if(!canvas?.classList.contains("ha-kona-experimental-sheet"))return;
+  const anchors=ensureKonaCodeAnchors(canvas);
   const slots=hiperaCodeRead(readFlag(actor, MODULE_ID, "codigosV1")),cap=hiperaCodeCap(actor.system?.props);
   const used=slots?.filter(Boolean).length??0;
   const next=hiperaNextCodeSlot(slots,cap);
   for(let i=0;i<4;i++){
-    const wrapper=canvas.querySelector(".ha-lengua-"+(i+1));
-    if(!wrapper||wrapper.matches("input,textarea"))continue;
-    wrapper.classList.add("ha-code-slot");
+    const wrapper=anchors[i];
     let button=wrapper.querySelector(".ha-code-button");
     if(!button){
       button=document.createElement("button");button.type="button";button.className="ha-code-button";
@@ -9381,7 +9418,7 @@ function installHiperaCodes(canvas,actor){
     button.classList.remove("ha-code-singleton");
     for(const prop of ["--ha-single-left","--ha-single-top","--ha-single-width","--ha-single-height"])button.style.removeProperty(prop);
     if(used===1&&entry&&icon){
-      const rects=Array.from({length:4},(_,j)=>canvas.querySelector(".ha-lengua-"+(j+1))?.getBoundingClientRect()).filter(r=>r?.width>0&&r?.height>0);
+      const rects=anchors.map(anchor=>anchor.getBoundingClientRect()).filter(r=>r?.width>0&&r?.height>0);
       const own=wrapper.getBoundingClientRect();
       if(rects.length===4&&own.width>0&&own.height>0){
         const left=Math.min(...rects.map(r=>r.left)),right=Math.max(...rects.map(r=>r.right)),top=Math.min(...rects.map(r=>r.top)),bottom=Math.max(...rects.map(r=>r.bottom));
@@ -11536,6 +11573,9 @@ Hooks.once("ready", () => {
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-kona-item-grid-empty-slot,
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-equipo-grid-cell[data-ha-equipo-item-id=""]:not([data-ha-kona-add]) {pointer-events:none!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet :is(.ha-kona-add-item,.ha-equipo-grid-cell[data-ha-kona-add]) {z-index:71!important;}
+    /* D3.6: generated code anchors replace CSB text/panel parents, not their data. */
+    .ha-kona-sheet.ha-kona-experimental-sheet :is(.ha-lengua-1,.ha-lengua-2,.ha-lengua-3,.ha-lengua-4):not(.ha-code-anchor) {display:none!important;visibility:hidden!important;pointer-events:none!important;}
+    .ha-kona-sheet.ha-kona-experimental-sheet > .ha-code-anchor {display:block!important;position:absolute!important;visibility:visible!important;overflow:visible!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-code-button[hidden] {display:none!important;pointer-events:none!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-code-slot.ha-code-empty {pointer-events:none!important;}
     .ha-kona-sheet.ha-kona-experimental-sheet .ha-code-slot.ha-code-next {z-index:124!important;}
