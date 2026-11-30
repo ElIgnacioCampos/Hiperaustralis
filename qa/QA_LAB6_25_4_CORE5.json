@@ -1,0 +1,30 @@
+{
+  "schema": "MELIAZ_LAB_6_25_4_CORE5_QA_v01",
+  "module_id": "meliaz-bridge-lab",
+  "module_version": "0.24.206-lab.6.25.4-core5",
+  "zip_sha256": "32b793a422c1bf0fdcfbe31d739242f34fd732f29d414d80f22fee92734f4bd7",
+  "syntax": {
+    "status": "PASS",
+    "javascript_files": 11
+  },
+  "unit_tests": {
+    "status": "PASS",
+    "lvdm_controls": 5,
+    "resource_planner_cases": 9
+  },
+  "static_assertions": {
+    "status": "PASS",
+    "checks": 13
+  },
+  "foundry_runtime_d3": "PENDING",
+  "changed_files": [
+    "module.json",
+    "bridge.js",
+    "round-marker.js"
+  ],
+  "iconography_changed": false,
+  "assets_changed": false,
+  "installed": false,
+  "state_master_changed": false,
+  "stable_bridge_changed": false
+}
