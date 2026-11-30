@@ -5,8 +5,8 @@
  */
 (() => {
   'use strict';
-  const MODULE='meliaz-bridge-lab', STABLE='meliaz-bridge';
-  const VERSION='0.24.206-lab.6.25.4-core5';
+  const MODULE='meliaz-bridge-lab-d3', DATA_NAMESPACE='meliaz-bridge-lab', STABLE='meliaz-bridge';
+  const VERSION='0.24.206-lab.6.25.4-core5-d3.1';
   const SCHEMA='MELIAZ_D3_ACCEPTANCE_RECORD_v02';
   const EXPECTED=['combate','descanso','kawin','territorio','trokero'];
   const CASES=[
@@ -58,10 +58,10 @@
   const state={
     schema:SCHEMA,runId:crypto?.randomUUID?.()??('D3-'+Date.now()),createdAt:now(),
     build:{moduleId:MODULE,moduleVersion:VERSION,
-      sourceBranch:'work/meliaz-lab6254-actuar-lvdm-round-20261130',
-      sourceCommit:'fd28e96651732eed206281d767793549be8321dc',
-      workflowRunId:'46359142832',
-      runtimeZipSha256:'75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7'},
+      sourceBranch:'work/meliaz-lab6254-d3-clone-20261130',
+      sourceCommit:'PENDING_D3_SOURCE_COMMIT',
+      workflowRunId:'PENDING_D3_BUILD_RUN',
+      runtimeZipSha256:'PENDING_D3_BUILD_SHA256'},
     role:game.user?.isGM?'GM':'PLAYER',automatic:null,lastProbe:null,
     manual:Object.fromEntries(CASES.map(id=>[id,{status:'NOT_RUN',note:'',evidence:[],recordedAt:null}])),
     snapshots:[],worldWriteWatches:[],targetCaptures:[],notes:[]
@@ -69,7 +69,7 @@
   const activeObservers=new Map();let observerSeq=0;
 
   function run(){
-    const stable=moduleInfo(STABLE),lab=moduleInfo(MODULE),socket=moduleInfo('socketlib');
+    const stable=moduleInfo(STABLE),legacy=moduleInfo(DATA_NAMESPACE),lab=moduleInfo(MODULE),socket=moduleInfo('socketlib');
     const system={id:game.system?.id??null,version:game.system?.version??game.system?.data?.version??null};
     const group=ui.controls?.controls?.hiperaLvdm??null;
     const tools=Object.entries(group?.tools??{}).map(([key,t])=>({
@@ -100,13 +100,13 @@
     };
     const marker=document.querySelector('#ha-meliaz-round-marker');
     const header=marker?.querySelector('header strong')?.textContent?.trim()??null;
-    const mstate=game.combat?.getFlag?.(MODULE,'roundMarkerV1')??null;
+    const mstate=game.combat?.getFlag?.(DATA_NAMESPACE,'roundMarkerV1')??null;
     const match=header?.match(/Ronda\s+(\d+)/i);
     const headerRound=match?Number(match[1]):null;
     const auth=authority();
     const report={
       schema:SCHEMA,capturedAt:now(),
-      runtime:{foundryVersion:game.version??null,system,lab,stable,socketlib:socket,
+      runtime:{foundryVersion:game.version??null,system,lab,legacyLab:legacy,stable,socketlib:socket,
         activeSceneTokenCount:canvas?.scene?.tokens?.size??null,
         activeCombat:Boolean(game.combat?.started),activeCombatRound:game.combat?.round??null},
       user:{role:game.user?.isGM?'GM':'PLAYER',authority:auth},
@@ -130,6 +130,7 @@
     const a=report.automatic;
     a.moduleVersion=lab.active&&String(lab.version??'')===VERSION?'PASS':'FAIL';
     a.stableInactive=!stable.active?'PASS':'FAIL';
+    a.legacyLabInactive=!legacy.active?'PASS':'FAIL';
     a.dependencies=atLeast(game.version,'14.370')&&system.id==='custom-system-builder'&&atLeast(system.version,'6.1.2')&&socket.active?'PASS':'FAIL';
     if(game.user?.isGM){
       a.lvdmGroup=group&&group.visible===true&&exactFive&&allHandlers?'PASS':'FAIL';
@@ -144,7 +145,7 @@
     a.roundMarker=!report.runtime.activeCombat?'START_ISOLATED_COMBAT_AND_RERUN':(report.roundMarker.present&&report.roundMarker.visible&&report.roundMarker.headerRoundMatchesState?'PASS':'FAIL');
     report.snapshot=snapshot('automatic-probe');
     state.automatic=report.automatic;state.lastProbe=report;
-    console.group('MELIAZ LAB 6.25.4 CORE5 · D3 acceptance probe v02');
+    console.group('MELIAZ LAB D3 6.25.4 CORE5 · acceptance probe v03');
     console.table(Object.entries(a).map(([test,result])=>({test,result})));
     console.log(report);console.groupEnd();return report;
   }
