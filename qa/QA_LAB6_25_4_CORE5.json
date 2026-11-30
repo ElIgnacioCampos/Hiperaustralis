@@ -104,5 +104,24 @@
     "crc": "PASS",
     "deploy": false
   },
-  "public_repository_scope": "Runtime module code/assets, technical docs and QA only; internal Maestro/continuity source corpus excluded because the GitHub repository is public."
+  "public_repository_scope": "Runtime module code/assets, technical docs and QA only; internal Maestro/continuity source corpus excluded because the GitHub repository is public.",
+  "d3_acceptance_protocol": {
+    "schema": "MELIAZ_D3_ACCEPTANCE_MATRIX_v01",
+    "matrix": "qa/D3_LAB6_25_4_CORE5_MATRIX_v01.json",
+    "guide": "docs/GUIA_D3_LAB6_25_4_v02.md",
+    "recorder": "tools/foundry/meliaz_lab6254_d3_probe.js",
+    "recorder_schema": "MELIAZ_D3_ACCEPTANCE_RECORD_v02",
+    "registered_cases": 41,
+    "status": "READY_FOR_ISOLATED_STAGING__FOUNDRY_D3_NOT_RUN",
+    "critical_cases_required": "PASS",
+    "pass_requires_evidence": true,
+    "private_evidence_destination": "Biblioteca privada",
+    "promotion_allowed": false,
+    "known_design_constraints": [
+      "LVDM authority is first active GM sorted by user ID",
+      "Territory context is per-scene in-memory state on the GM client",
+      "Trokero encounters are in-memory session records on the GM client",
+      "Trokero context/records do not synchronize to another GM client and are lost on module reload"
+    ]
+  }
 }
