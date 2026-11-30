@@ -1,6 +1,6 @@
 # MELIAZ Bridge LAB D3 — Guía de instalación y aceptación
 
-**Candidato:** `0.24.206-lab.6.25.4-core5-d3.1`  
+**Candidato:** `0.24.206-lab.6.25.4-core5-d3.2`  
 **ID de paquete Foundry/Forge:** `meliaz-bridge-lab-d3`  
 **Paquete padre preservado:** `meliaz-bridge-lab` · `0.24.206-lab.6.25.4-core5`  
 **Estado:** candidato de instalación D3; no declarar aceptado hasta completar pruebas reales en H7.
@@ -44,7 +44,7 @@ La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no 
 ## 4. Importación del clon
 
 1. Subir/importar el ZIP D3 mediante el Import Wizard habitual.
-2. Verificar el ID `meliaz-bridge-lab-d3` y la versión `0.24.206-lab.6.25.4-core5-d3.1`.
+2. Verificar el ID `meliaz-bridge-lab-d3` y la versión `0.24.206-lab.6.25.4-core5-d3.2`.
 3. Si el Wizard propone reemplazar `meliaz-bridge-lab`, cancelar: sería un destino incorrecto.
 4. Abrir exclusivamente H7.
 5. En H7, desactivar `meliaz-bridge` y `meliaz-bridge-lab`.
