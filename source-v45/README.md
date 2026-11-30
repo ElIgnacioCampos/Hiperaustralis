@@ -5,9 +5,11 @@ Esta carpeta contiene la metadata exacta de V45 y su constructor reproducible. N
 ## Autoridad binaria
 
 - ZIP V45 aprobado: HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V45_FORGE_WIZARD_CANDIDATE.zip
-- SHA-256: 92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a
-- module.json de esta carpeta: copia exacta extraída del ZIP V45.
-- Constructor: tools/foundry/ci137_build_v45_reproducible.py.
+- SHA-256 del ZIP: 92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a
+- SHA-256 de module.json: c2dcb48a2d5a0863e31175e35e4d038800b1da675b0a1e10b44cbaab813498af
+- module.json de esta carpeta: copia byte-idéntica extraída del ZIP V45.
+- Constructor: tools/foundry/ci137_build_v45_reproducible.py
+- SHA-256 del constructor: a0ed9567512047fbabfbd53858a921d1a720b263ca64f9179cb5dde5198d657e
 
 ## Entradas necesarias
 
