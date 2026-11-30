@@ -12,7 +12,7 @@ assert.equal(matrix.cases.length,41);
 assert.equal(new Set(matrix.cases.map(x=>x.id)).size,41);
 assert.ok(matrix.cases.every(x=>x.status==='NOT_RUN'));
 console.log('PASS matrix identity, exact build pin, 41 unique cases, all NOT_RUN');
-const block=probe.match(/const CASES = \[([\s\S]*?)\];/);
+const block=probe.match(/const CASES\s*=\s*\[([\s\S]*?)\];/);
 assert.ok(block);
 const ids=[...block[1].matchAll(/'([A-Z]+-\d+)'/g)].map(x=>x[1]);
 assert.deepEqual(ids,matrix.cases.map(x=>x.id));
