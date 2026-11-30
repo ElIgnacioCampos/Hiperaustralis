@@ -9197,53 +9197,41 @@ async function resolveRivalQuiebreGM(messageId){
     if(!current)return {ok:false,reason:"La resolución o el Rival cambió."};
     const {message,state,actor,token,combat}=current;
     const face=state.rollTotal, name=getActorDisplayName(actor);
-    const defenses=hiperaRivalDefenses(actor);
-    const options=defenses.map(item=>`<option value="${escapeHiperaHtml(item.id)}">${escapeHiperaHtml(item.name)}</option>`).join("");
-    const buttons=face===3
-      ? [{action:"wear",label:"Aplicar desgaste · −1 Peso",callback:()=>({kind:"wear"})},
-         {action:"none",label:"Sin desgaste",callback:()=>({kind:"none"})},
-         {action:"protected",label:"Armadura efectiva",callback:()=>({kind:"protected"})}]
-      : [{action:"incap",label:"Incapacitar",callback:()=>({kind:"incap"})},
-         {action:"wound",label:"Herir e incapacitar",callback:()=>({kind:"wound"})},
-         {action:"unbreakable",label:"Inquebrantable · −1 Peso",callback:()=>({kind:"unbreakable"})},
-         {action:"none",label:"Sin neutralización ni desgaste",callback:()=>({kind:"none"})}];
-    if(face===4&&defenses.length)buttons.push({action:"break",label:"Inutilizar Armadura",callback:(_e,b)=>({kind:"break",itemId:String(b.form.elements.defenseItemId.value)})});
-    if(face===4)buttons.push({action:"special",label:"Protección natural / facultad especial · adjudicar",callback:()=>({kind:"special"})});
-    buttons.push({action:"cancel",label:"Cancelar",callback:()=>null});
-    let choice;
-    try{choice=await foundry.applications.api.DialogV2.wait({
-      window:{title:`MELIAZ · ${face===4?"Quiebre":"Impacto"} · ${name}`},
-      content:`<p><strong>${escapeHiperaHtml(name)}</strong> · Peso ${Number(actor.system.props.peso)}.</p><p>${face===3?"Confirma desgaste sólo si la intención y los medios lo producen y no hay Armadura efectiva.":"Si la Armadura intercepta, inutilízala. Inquebrantable sólo si consta en la ficha. Un Rival ordinario neutralizado queda Incapacitado sin modificar Peso."}</p>${face===4&&defenses.length?`<label>Armadura aplicable <select name="defenseItemId">${options}</select></label>`:""}`,
-      buttons,rejectClose:false,modal:true
-    });}catch(err){console.warn("MELIAZ: consecuencia Rival no adjudicada",err);}
+    // D3.9: ordinary Quiebre is direct; exceptions belong to the future Rival sheet contract.
+    // Only Impacto still requires its existing conditional wear adjudication.
+    let choice={kind:"incap"};
+    if(face===3){
+      try{choice=await foundry.applications.api.DialogV2.wait({
+        window:{title:`MELIAZ · Impacto · ${name}`},
+        content:`<p><strong>${escapeHiperaHtml(name)}</strong> · Peso ${Number(actor.system.props.peso)}.</p><p>Confirma desgaste sólo si la intención y los medios lo producen y no hay Armadura efectiva.</p>`,
+        buttons:[
+          {action:"wear",label:"Aplicar desgaste · −1 Peso",callback:()=>({kind:"wear"})},
+          {action:"none",label:"Sin desgaste",callback:()=>({kind:"none"})},
+          {action:"protected",label:"Armadura efectiva",callback:()=>({kind:"protected"})},
+          {action:"cancel",label:"Cancelar",callback:()=>null}
+        ],rejectClose:false,modal:true
+      });}catch(err){console.warn("MELIAZ: consecuencia Rival no adjudicada",err);choice=null;}
+    }
     if(!choice)return {ok:false,reason:"Consecuencia no adjudicada; revisar con Dirección."};
     current=await hiperaRivalContext(messageId);
     if(!current||current.actor.uuid!==actor.uuid||current.token.uuid!==token.uuid)return {ok:false,reason:"El Rival o la resolución cambiaron."};
-    const allowed=face===3?["wear","none","protected"]:["incap","wound","unbreakable","none","break","special"];
+    const allowed=face===3?["wear","none","protected"]:["incap"];
     if(!allowed.includes(choice.kind))return {ok:false,reason:"Consecuencia incompatible con el resultado."};
-    const selected=choice.kind==="break"?hiperaRivalDefenses(actor).find(i=>i.id===choice.itemId):null;
-    if(choice.kind==="break"&&!selected)return {ok:false,reason:"La Armadura seleccionada ya no está disponible."};
     try{
       // Persist the claim before any mutation; never repeat an uncertain partial application.
       await updateAction(message,MODULE_ID,{[`flags.${MODULE_ID}.action.rivalClaimed`]:true});
       if(choice.kind==="none")return {ok:true,actorName:name,kind:"none",note:"Sin desgaste ni neutralización confirmados."};
       if(choice.kind==="protected")return {ok:true,actorName:name,kind:"protected",note:"Armadura efectiva: no pierde Peso."};
-      if(choice.kind==="special")return {ok:false,reason:"Protección natural o facultad especial: adjudicación manual pendiente."};
-      if(choice.kind==="break"){
-        const result=await applyRivalDefenseBreakLocal(actor.uuid,selected.id);
-        if(!result.ok||!readFlag(selected,MODULE_ID,"rivalDefenseBroken"))throw Error("Armadura no confirmada");
-        return {ok:true,actorName:name,kind:"break",brokenDefense:result.itemName,note:"Armadura efectiva inutilizada; sin pérdida de Peso, Herida ni incapacitación."};
-      }
-      if(choice.kind==="wear"||choice.kind==="unbreakable"){
+      if(choice.kind==="wear"){
         const result=await applyPesoLossLocal(actor.uuid,1);
         if(!result.ok||Number(actor.system.props.peso)!==result.after)throw Error("Peso no confirmado");
         if(result.after===0)await hiperaMarkRivalIncapacitated(combat,token);
         roundMarker.refresh();
-        return {ok:true,actorName:name,kind:choice.kind,before:result.before,after:result.after,incapacitated:result.after===0,note:`${choice.kind==="unbreakable"?"Inquebrantable · Quiebre resuelto como Impacto · ":""}${name}: Peso ${result.before} → ${result.after}${result.after===0?" · Incapacitado":""}`};
+        return {ok:true,actorName:name,kind:choice.kind,before:result.before,after:result.after,incapacitated:result.after===0,note:`${name}: Peso ${result.before} → ${result.after}${result.after===0?" · Incapacitado":""}`};
       }
       await hiperaMarkRivalIncapacitated(combat,token);
       roundMarker.refresh();
-      return {ok:true,actorName:name,kind:choice.kind,incapacitated:true,wound:choice.kind==="wound",note:`${name}: ${choice.kind==="wound"?"Herida · ":""}Incapacitado · Peso conservado (${Number(actor.system.props.peso)}).`};
+      return {ok:true,actorName:name,kind:"incap",incapacitated:true,wound:false,note:`${name}: Incapacitado · Peso conservado (${Number(actor.system.props.peso)}). Herida según medios e intención.`};
     }catch(err){console.error("MELIAZ: consecuencia Rival no confirmada",err);return {ok:false,reason:"Aplicación no confirmada; revisar Peso, Armadura o combatiente antes de repetir."};}
   });
 }

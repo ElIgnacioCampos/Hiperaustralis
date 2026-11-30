@@ -46,11 +46,13 @@ function card(face,override={}){
 choice={kind:'wear'};let m=card(3);let v=await resolve(m.id);assert.equal(v.after,2);assert.equal(lossCount,1);assert.equal(actor.system.props.peso,2);assert.equal(m.state.rivalClaimed,true);assert.equal((await resolve(m.id)).ok,false);assert.equal(lossCount,1);
 choice={kind:'protected'};v=await resolve(card(3).id);assert.equal(v.kind,'protected');assert.equal(lossCount,1);
 choice={kind:'none'};v=await resolve(card(3).id);assert.equal(v.kind,'none');assert.equal(lossCount,1);
-choice={kind:'break',itemId:'armor'};defenses=[{id:'armor',name:'Armadura'}];v=await resolve(card(4).id);assert.equal(v.brokenDefense,'Armadura');assert.equal(actor.system.props.peso,2);assert.equal(combat.combatants.length,0);
-defenses=[];choice={kind:'unbreakable'};v=await resolve(card(4).id);assert.equal(v.after,1);assert.equal(v.incapacitated,false);
-choice={kind:'wear'};v=await resolve(card(3).id);assert.equal(v.after,0);assert.equal(v.incapacitated,true);assert.equal(combat.combatants[0].defeated,true);
-actor.system.props.peso=3;combat.combatants[0].defeated=false;choice={kind:'wound'};v=await resolve(card(4).id);assert.equal(v.wound,true);assert.equal(v.incapacitated,true);assert.equal(actor.system.props.peso,3);assert.equal(combat.combatants[0].defeated,true);
+// Quiebre is ordinary neutralization, no GM menu and no automatic wound or Peso loss.
+let beforeQuiebre=dialogCount;
+choice={kind:'cancel'};m=card(4);v=await resolve(m.id);assert.equal(v.kind,'incap');assert.equal(v.incapacitated,true);assert.equal(v.wound,false);assert.equal(actor.system.props.peso,2);assert.equal(combat.combatants[0].defeated,true);assert.equal(dialogCount,beforeQuiebre);
+assert.equal((await resolve(m.id)).ok,false);assert.equal(dialogCount,beforeQuiebre);
 assert.equal((await resolve(card(4).id)).ok,false);
+combat.combatants[0].defeated=false;actor.system.props.peso=1;choice={kind:'wear'};v=await resolve(card(3).id);assert.equal(v.after,0);assert.equal(v.incapacitated,true);assert.equal(combat.combatants[0].defeated,true);
+actor.system.props.peso=3;
 combat.combatants[0].defeated=false;choice={kind:'wear'};const prior=dialogCount;
 assert.equal((await resolve(card(3,{targetTokenUuid:'Scene.WRONG.Token.R'}).id)).ok,false);assert.equal(dialogCount,prior);
 assert.equal((await resolve(card(3,{roundMarker:{combatUuid:combat.uuid,epoch:'wrong',round:1}}).id)).ok,false);
@@ -59,4 +61,4 @@ assert.doesNotMatch(b,/¿Qué clase de acción declara|Declara la intención: PA
 assert.match(b,/meliazSocket\.register\("confirmKonaWear", hiperaConfirmKonaWearGM\)/);
 assert.match(b,/exchangeResult=\{\.\.\.hiperaIntercambioOutcome\(rollTotal\),loss:0/);
 assert.doesNotMatch(b,/const targetAguanteControl/);
-console.log('PASS D3.8 automatic mode, named GM wear, exact token, one claim, conditional Peso, armor, Inquebrantable and native incapacity; simulated documents only.');
+console.log('PASS D3.8 automatic mode, named GM wear, exact token, one claim, conditional Peso, conditional armor and direct Quiebre incapacity (special Rival traits deferred); simulated documents only.');
