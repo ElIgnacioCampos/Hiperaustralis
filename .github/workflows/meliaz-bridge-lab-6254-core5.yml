@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: meliaz-lab6254-\${{ github.ref }}
+  group: meliaz-lab6254-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
       - name: Checkout candidate branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
