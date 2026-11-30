@@ -1,6 +1,6 @@
 # MELIAZ Bridge LAB D3 — Guía de instalación y aceptación
 
-**Candidato:** `0.24.206-lab.6.25.4-core5-d3.2`  
+**Candidato:** `0.24.206-lab.6.25.4-core5-d3.3`  
 **ID de paquete Foundry/Forge:** `meliaz-bridge-lab-d3`  
 **Paquete padre preservado:** `meliaz-bridge-lab` · `0.24.206-lab.6.25.4-core5`  
 **Estado:** candidato de instalación D3; no declarar aceptado hasta completar pruebas reales en H7.
@@ -21,6 +21,18 @@ Los flags heredados se conservan deliberadamente para que el clon pueda leer los
 
 Los actores existentes pueden conservar una ruta de imagen guardada bajo el paquete padre. D3.1 mostraba esa ruta antigua sin resolverla y podía dejar rota la vista previa de la ficha. D3.2 resuelve, sólo para visualización, el icono mediante el ID de ficha guardado o el nombre PJ-###. **No escribe Actor durante el render** ni altera automáticamente el retrato, el Prototype Token o los tokens colocados. La sincronización real sigue siendo una acción explícita del control de token.
 
+### D3.3 — dependencia y ruteo de Compendios CI137
+
+La hoja no contiene los objetos: los selectores consultan el pack canónico `hiperaustralis-compendios-prototype.ha-proto-items`, suministrado por el módulo `hiperaustralis-compendios-prototype`. D3.1/D3.2 no declaraban esa dependencia, por lo que el Bridge podía arrancar sin el pack. En Territorio, el código anterior sustituía silenciosamente el pack ausente por `world.territorio`, mostrando datos legados.
+
+D3.3:
+- Declara Compendios como dependencia obligatoria en `module.json`.
+- Comprueba en el arranque que el módulo y el pack canónico estén activos.
+- Bloquea el selector de Territorio si falta el pack; no presenta `world.territorio` como si fuera CI137 vigente.
+- Mantiene los selectores de inventario ligados al mismo pack canónico.
+
+**No modifica ni reconstruye Compendios, CI137, objetos, armas ni el consolidado transparente.** Sólo declara y valida la dependencia desde Bridge.
+
 La configuración de mundo es nueva: los estados de sesión antiguos de Kawín/Descanso no se importan. El clon comienza con sus estados cerrados por defecto.
 
 El clon tiene guardas de ejecución y no debe coexistir activo con:
@@ -33,7 +45,7 @@ El manifiesto declara conflicto con Bridge estable. El código además detecta e
 
 El Import Wizard identifica el módulo por el campo `id` de `module.json`. D3 usa el ID independiente `meliaz-bridge-lab-d3`; el LAB original conserva `meliaz-bridge-lab`.
 
-D3.1 ya fue importado como paquete separado en H7. D3.2 **actualiza ese mismo paquete D3** porque conserva su ID. No debe reemplazar el LAB original. Antes de confirmar el Wizard, comprobar ID `meliaz-bridge-lab-d3` y versión `0.24.206-lab.6.25.4-core5-d3.2`. Si aparece `meliaz-bridge-lab`, cancelar.
+D3.1 ya fue importado como paquete separado en H7. D3.2 ya actualizó ese mismo paquete D3. D3.3 **actualiza ese mismo paquete D3** porque conserva su ID. No debe reemplazar el LAB original. Antes de confirmar el Wizard, comprobar ID `meliaz-bridge-lab-d3` y versión `0.24.206-lab.6.25.4-core5-d3.3`. Si aparece `meliaz-bridge-lab`, cancelar.
 
 La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no activa el módulo en todos los mundos. Sólo se activará en H7. H6 permanece intacto: no se abre ni se modifica en este procedimiento.
 
@@ -41,15 +53,15 @@ La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no 
 
 1. Mantener H6 respaldado e intacto.
 2. Crear un respaldo/snapshot reciente de H7 y de los assets que se vayan a tocar.
-3. Confirmar que el paquete instalado es `meliaz-bridge-lab-d3` D3.1; no confundirlo con `meliaz-bridge-lab`.
+3. Confirmar que `hiperaustralis-compendios-prototype` está instalado y activo en H7; D3.3 lo declara como dependencia obligatoria.
 4. Mantener instalados los paquetes originales; no borrar ni sobrescribir `meliaz-bridge-lab`.
-5. No reinstalar Compendios, CI137 ni paquetes de Armas.
+5. No reinstalar, reemplazar ni modificar el contenido de Compendios, CI137 ni paquetes de Armas. Sólo comprobar que el módulo Compendios existente está activo.
 
 ## 4. Importación del clon
 
-1. Actualizar el paquete existente `meliaz-bridge-lab-d3` a D3.2 mediante el Import Wizard; no seleccionar el LAB original.
-2. Verificar el ID `meliaz-bridge-lab-d3` y la versión `0.24.206-lab.6.25.4-core5-d3.2`.
-3. Si el Wizard propone reemplazar `meliaz-bridge-lab`, cancelar: sería un destino incorrecto.
+1. Actualizar el paquete existente `meliaz-bridge-lab-d3` a D3.3 mediante el Import Wizard; no seleccionar el LAB original.
+2. Verificar el ID `meliaz-bridge-lab-d3` y la versión `0.24.206-lab.6.25.4-core5-d3.3`.
+3. Si el Wizard propone reemplazar `meliaz-bridge-lab`, cancelar: sería un destino incorrecto. Confirmar también que `hiperaustralis-compendios-prototype` permanece activo.
 4. Abrir exclusivamente H7.
 5. En H7, desactivar `meliaz-bridge` y `meliaz-bridge-lab`.
 6. Activar `meliaz-bridge-lab-d3`; mantener SocketLib activo.
@@ -65,7 +77,7 @@ El protocolo de 41 casos está en `qa/D3_LAB6_25_4_CORE5_MATRIX_v01.json`; el re
 
 1. Entrar como GM en H7 y abrir F12 → Console.
 2. Pegar el contenido del probe y ejecutar `__MELIAZ_D3_LAB6254__.run()`.
-3. Abrir Actuar y hoja Kona; repetir el probe. El reporte incluye `konaSheet.tokenPreview` (ruta, carga y ancho natural) para distinguir ruta incorrecta de fallo de render.
+3. Abrir Actuar y hoja Kona; repetir el probe. El reporte incluye `konaSheet.tokenPreview` y `runtime.compendios` (módulo, pack canónico y disponibilidad). ENV-01 debe confirmar el pack antes de probar selectores.
 4. Registrar cada caso con `record(id,status,nota,evidencia)`. PASS exige al menos una evidencia.
 5. Exportar el reporte GM.
 6. Repetir como jugador y exportar PLAYER.
