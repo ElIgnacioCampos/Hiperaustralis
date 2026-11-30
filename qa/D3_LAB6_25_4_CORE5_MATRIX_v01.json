@@ -352,7 +352,7 @@
       "El usuario reportó que no se mantenían/actualizaban las interfaces Actuar y Combate",
       "En la captura posterior, la hoja muestra contenido incompleto/legado; la primera captura de Module Management mostraba Compendios desactivado."
     ],
-    "interpretation": "D3.3 addresses the confirmed Compendios dependency/routing defect. Actuar/Combate remain a separate Foundry runtime acceptance track; the screenshot alone does not establish a code defect there."
+    "interpretation": "D3.3 corrige el defecto confirmado de dependencia/ruteo de Compendios. Actuar/Combate siguen pendientes de aceptación en Foundry; la captura por sí sola no demuestra un defecto de código en esas interfaces."
   },
   "previous_build_artifact": {
     "runtime_zip": "MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.2_NO_INSTALL.zip",
