@@ -3,8 +3,6 @@
   "module_id": "meliaz-bridge-lab-d3",
   "module_version": "0.24.206-lab.6.25.4-core5-d3.3",
   "source_branch": "work/meliaz-lab6254-d3-clone-20261130",
-  "source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
-  "workflow_run_id": "46367562888",
   "status": "BUILD_PENDING_D3_3__FOUNDRY_NOT_ACCEPTED",
   "promotion_allowed": false,
   "cases": [
@@ -20,7 +18,7 @@
       "id": "ENV-02",
       "name": "Dependencias",
       "priority": "CRITICA",
-      "acceptance": "Foundry >=14.370; CSB >=6.1.2; SocketLib activo.",
+      "acceptance": "Foundry >=14.370; CSB >=6.1.2; SocketLib activo; Compendios CI137 activo y pack canónico ha-proto-items disponible.",
       "evidence_required": "Probe JSON.",
       "status": "NOT_RUN"
     },
@@ -351,9 +349,10 @@
     "user_report": [
       "D3 se activó como paquete separado; LAB original y Bridge estable permanecieron desactivados",
       "La hoja Kona cargó su fondo, pero la vista previa del token mostró imagen rota",
-      "El usuario reportó que no se mantenían/actualizaban las interfaces Actuar y Combate"
+      "El usuario reportó que no se mantenían/actualizaban las interfaces Actuar y Combate",
+      "En la captura posterior, la hoja muestra contenido incompleto/legado; la primera captura de Module Management mostraba Compendios desactivado."
     ],
-    "interpretation": "La importación/activación quedó acreditada; la aceptación funcional no. D3.2 corrige sólo la resolución visual de rutas heredadas del icono Kona. Actuar/Combate siguen pendientes de diagnóstico en combate activo con Kona PJ asignado a jugador."
+    "interpretation": "D3.3 addresses the confirmed Compendios dependency/routing defect. Actuar/Combate remain a separate Foundry runtime acceptance track; the screenshot alone does not establish a code defect there."
   },
   "previous_build_artifact": {
     "runtime_zip": "MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.2_NO_INSTALL.zip",
@@ -378,7 +377,7 @@
     "canonical_compendios_module": "hiperaustralis-compendios-prototype",
     "canonical_item_pack": "hiperaustralis-compendios-prototype.ha-proto-items",
     "observed_configuration": "Compendios appeared inactive in the first H7 Module Management screenshot",
-    "code_defect": "D3 did not declare the Compendios package as a required dependency; Territory silently fell back to world.territorio when the canonical Item pack was unavailable",
+    "code_defect": "D3.1/D3.2 did not declare Compendios as a required package; D3 Territory silently fell back to world.territorio when the canonical Item pack was unavailable.",
     "d3_3_change": "Compendios declared as required; runtime check added; legacy world Journal fallback removed from D3 Territory routing",
     "compendios_contents_modified": false
   }
