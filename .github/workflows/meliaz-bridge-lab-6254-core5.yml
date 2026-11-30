@@ -59,13 +59,13 @@ jobs:
             exit 0
           fi
 
-          echo "445bb8d914d091bd866c5821f983e92ffa1704aa116bf1a2bde8859bbaa0fbb2  $archive" | sha256sum -c -
+          echo "2aa74e405e2aeab7446aa23d8fc2f8fa7b6293385053456cc48a9abba1430e53  $archive" | sha256sum -c -
 
           python - <<'PY'
           from pathlib import Path, PurePosixPath
           import zipfile
           archive = Path("source-archives/MELIAZ_LAB_6_25_4_CORE5_GITHUB_BOOTSTRAP_v01.zip")
-          allowed = {".github", "docs", "module", "qa", "source-manifests", "tools"}
+          allowed = {"docs", "module", "qa", "source-manifests", "tools"}
           with zipfile.ZipFile(archive) as z:
               bad = []
               for info in z.infolist():
