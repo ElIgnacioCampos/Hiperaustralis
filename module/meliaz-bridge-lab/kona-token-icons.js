@@ -1,254 +1,255 @@
-/* MELIAZ LAB D2 — compatibility guard; never run on a world with original module active. */
-if (game.modules?.get("meliaz-bridge")?.active) {
-  console.error("MELIAZ LAB: BLOQUEADO. Desactiva el Bridge original SOLO EN UNA COPIA DEL MUNDO. Ningún hook LAB se ha registrado.");
+/* MELIAZ LAB D3 — no coactivation with stable Bridge or the legacy LAB package. */
+if (game.modules?.get("meliaz-bridge")?.active || game.modules?.get("meliaz-bridge-lab")?.active) {
+  console.error("MELIAZ LAB D3: BLOQUEADO. Desactiva Bridge estable y LAB original; no se registró ningún hook.");
 } else {
 /*
- * Hiperaustralis · MELIAZ Bridge — Kona full-body token icon bank (LAB)
- * Derived icon assets for the Kona token library.
+ * Hiperaustralis · MELIAZ Bridge — Kona full-body token icon bank (D3 clone)
+ * Data flags retain the legacy namespace; image files belong to the D3 package.
  * 52 source PNGs are preserved; 40 derived WebP images are currently registered in the active bank.
  */
 const KONA_TOKEN_ICON_MODULE_ID = "meliaz-bridge-lab";
+const KONA_TOKEN_ICON_PACKAGE_ID = "meliaz-bridge-lab-d3";
 const KONA_TOKEN_ICON_EXCLUDED_IDS = Object.freeze([]); // La selección activa se define por los 40 registros del banco; los 52 PNG originales se conservan.
 const KONA_TOKEN_ICON_BANK = Object.freeze([
   {
     "id": "PJ-001",
     "culture": "Mapuche",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-001.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-001.webp`
   },
   {
     "id": "PJ-002",
     "culture": "Mapuche",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-002.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-002.webp`
   },
   {
     "id": "PJ-003",
     "culture": "Mapuche",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-003.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-003.webp`
   },
   {
     "id": "PJ-004",
     "culture": "Mapuche",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-004.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-004.webp`
   },
   {
     "id": "PJ-005",
     "culture": "Aymara",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-005.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-005.webp`
   },
   {
     "id": "PJ-006",
     "culture": "Aymara",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-006.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-006.webp`
   },
   {
     "id": "PJ-007",
     "culture": "Aymara",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-007.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-007.webp`
   },
   {
     "id": "PJ-008",
     "culture": "Aymara",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-008.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-008.webp`
   },
   {
     "id": "PJ-009",
     "culture": "Lickanantay",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-009.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-009.webp`
   },
   {
     "id": "PJ-010",
     "culture": "Lickanantay",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-010.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-010.webp`
   },
   {
     "id": "PJ-011",
     "culture": "Lickanantay",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-011.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-011.webp`
   },
   {
     "id": "PJ-012",
     "culture": "Lickanantay",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-012.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-012.webp`
   },
   {
     "id": "PJ-013",
     "culture": "Nordicos",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-013.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-013.webp`
   },
   {
     "id": "PJ-014",
     "culture": "Nordicos",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-014.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-014.webp`
   },
   {
     "id": "PJ-015",
     "culture": "Nordicos",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-015.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-015.webp`
   },
   {
     "id": "PJ-016",
     "culture": "Nordicos",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-016.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-016.webp`
   },
   {
     "id": "PJ-017",
     "culture": "Chinchorro",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-017.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-017.webp`
   },
   {
     "id": "PJ-018",
     "culture": "Chinchorro",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-018.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-018.webp`
   },
   {
     "id": "PJ-019",
     "culture": "Chinchorro",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-019.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-019.webp`
   },
   {
     "id": "PJ-020",
     "culture": "Chinchorro",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-020.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-020.webp`
   },
   {
     "id": "PJ-021",
     "culture": "Polinesia_oriental",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-021.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-021.webp`
   },
   {
     "id": "PJ-022",
     "culture": "Polinesia_oriental",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-022.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-022.webp`
   },
   {
     "id": "PJ-023",
     "culture": "Polinesia_oriental",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-023.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-023.webp`
   },
   {
     "id": "PJ-024",
     "culture": "Polinesia_oriental",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-024.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-024.webp`
   },
   {
     "id": "PJ-025",
     "culture": "Selknam",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-025.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-025.webp`
   },
   {
     "id": "PJ-026",
     "culture": "Selknam",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-026.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-026.webp`
   },
   {
     "id": "PJ-027",
     "culture": "Selknam",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-027.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-027.webp`
   },
   {
     "id": "PJ-028",
     "culture": "Selknam",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-028.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-028.webp`
   },
   {
     "id": "PJ-029",
     "culture": "Aonikenk",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-029.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-029.webp`
   },
   {
     "id": "PJ-030",
     "culture": "Aonikenk",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-030.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-030.webp`
   },
   {
     "id": "PJ-031",
     "culture": "Aonikenk",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-031.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-031.webp`
   },
   {
     "id": "PJ-032",
     "culture": "Aonikenk",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-032.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-032.webp`
   },
   {
     "id": "PJ-033",
     "culture": "Kawesqar",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-033.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-033.webp`
   },
   {
     "id": "PJ-034",
     "culture": "Kawesqar",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-034.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-034.webp`
   },
   {
     "id": "PJ-035",
     "culture": "Kawesqar",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-035.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-035.webp`
   },
   {
     "id": "PJ-036",
     "culture": "Kawesqar",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-036.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-036.webp`
   },
   {
     "id": "PJ-037",
     "culture": "Yagan",
     "office": "Sabio/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-037.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-037.webp`
   },
   {
     "id": "PJ-038",
     "culture": "Yagan",
     "office": "Cantor/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-038.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-038.webp`
   },
   {
     "id": "PJ-039",
     "culture": "Yagan",
     "office": "Viajero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-039.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-039.webp`
   },
   {
     "id": "PJ-040",
     "culture": "Yagan",
     "office": "Guerrero/a",
-    "src": `modules/meliaz-bridge-lab/assets/kona-token-icons/PJ-040.webp`
+    "src": `modules/meliaz-bridge-lab-d3/assets/kona-token-icons/PJ-040.webp`
   }
 ].map(record => Object.freeze({
   ...record,
@@ -520,7 +521,7 @@ function konaTokenIconInstallStyles() {
 
 Hooks.once("ready", () => {
   konaTokenIconDebug("módulo cargado; banco disponible", {
-    moduleActive: Boolean(game.modules?.get?.(KONA_TOKEN_ICON_MODULE_ID)?.active),
+    moduleActive: Boolean(game.modules?.get?.(KONA_TOKEN_ICON_PACKAGE_ID)?.active),
     foundryVersion: game.version ?? game.release?.version ?? "desconocida",
     isGM: Boolean(game.user?.isGM),
     eligibleAssets: KONA_TOKEN_ICON_BANK.length,
