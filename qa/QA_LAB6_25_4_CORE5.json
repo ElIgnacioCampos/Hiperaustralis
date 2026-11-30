@@ -104,8 +104,8 @@
     "zip_bytes": 8350486,
     "zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
     "crc": "PASS",
-    "workflow_run_id": 46367227065,
-    "workflow_artifact_id": 15352503615,
+    "workflow_run_id": 46367562888,
+    "workflow_artifact_id": 15353370539,
     "source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
     "deploy": false
   },
@@ -131,7 +131,7 @@
       "Actuar rows require a character Kona with a non-GM OWNER; a GM-only actor is not eligible."
     ],
     "source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
-    "workflow_run_id": 46367227065,
+    "workflow_run_id": 46367562888,
     "runtime_zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
     "previous_runtime_observation": {
       "candidate_version": "0.24.206-lab.6.25.4-core5-d3.1",
