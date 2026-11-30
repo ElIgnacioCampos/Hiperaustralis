@@ -2,7 +2,7 @@
   "id": "meliaz-bridge-lab-d3",
   "title": "Hiperaustralis · MELIAZ Bridge LAB D3 · 6.25.4 CORE5",
   "description": "Clon D3 independiente de LAB 6.25.4 CORE5. Paquete, configuración, SocketLib y assets propios; conserva flags de juego heredados bajo meliaz-bridge-lab. No activar junto a Bridge estable ni al LAB original.",
-  "version": "0.24.206-lab.6.25.4-core5-d3.1",
+  "version": "0.24.206-lab.6.25.4-core5-d3.2",
   "authors": [
     {
       "name": "Hiperaustralis RPG"
