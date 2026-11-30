@@ -1,0 +1,35 @@
+{
+  "version": "0.24.206-lab.6.25.2-core4",
+  "candidate_zip_sha256": "276ca057df652e912ac2055e7893e32015cd71a4a3f9b37a8ce02b5839d7ac40",
+  "source_base_sha256": "fcd17f4aa6523ce042030d012270ede6535182f1bdd8926a825e792f1fa157e9",
+  "entries": 80,
+  "changed_files": ["round-marker.js", "bridge.js", "module.json"],
+  "unchanged_files": 77,
+  "tests": {
+    "node_syntax": "PASS 7/7",
+    "actuar_target_lvdm_manifest": "PASS 4/4 groups",
+    "round_marker_regression": "PASS 16/16 simulated",
+    "zip_crc": "PASS",
+    "foundry_d3_gm": "PENDING",
+    "foundry_d3_player": "PENDING",
+    "actuar_visual": "PENDING",
+    "resource_cell_spacing": "PENDING",
+    "lvdm_dom_visibility": "PENDING",
+    "multiclient": "PENDING"
+  },
+  "targeting": {
+    "source": "Foundry native game.user.targets and targetToken hook",
+    "non_owned_token": "T or double right-click",
+    "owned_token": "Target control in token HUD",
+    "multiple_targets": "blocked",
+    "custom_double_click_handler": false,
+    "snapshot_timing": "when the action is declared"
+  },
+  "forge_gate": "BLOCKED — account-wide package replacement requires rollback, H7 full backup, Assets Library/compendia backup, and other-world review",
+  "master_changed": false,
+  "stable_bridge_changed": false,
+  "world_changed": false,
+  "compendia_changed": false,
+  "ci137_changed": false,
+  "installed": false
+}
