@@ -31,9 +31,9 @@ El manifiesto declara conflicto con Bridge estable. El código además detecta e
 
 ## 2. Por qué ahora puede instalarse sin reemplazar el LAB original
 
-El Import Wizard identifica el módulo por el campo `id` de `module.json`. Este candidato tiene un ID nuevo: `meliaz-bridge-lab-d3`. No reutiliza `meliaz-bridge-lab`.
+El Import Wizard identifica el módulo por el campo `id` de `module.json`. D3 usa el ID independiente `meliaz-bridge-lab-d3`; el LAB original conserva `meliaz-bridge-lab`.
 
-Por tanto, el objetivo es **añadir un segundo paquete**, no actualizar ni reemplazar el primero. Antes de confirmar el Wizard, comprobar que el ID de destino mostrado es exactamente `meliaz-bridge-lab-d3`. Si aparece el ID antiguo, cancelar.
+D3.1 ya fue importado como paquete separado en H7. D3.2 **actualiza ese mismo paquete D3** porque conserva su ID. No debe reemplazar el LAB original. Antes de confirmar el Wizard, comprobar ID `meliaz-bridge-lab-d3` y versión `0.24.206-lab.6.25.4-core5-d3.2`. Si aparece `meliaz-bridge-lab`, cancelar.
 
 La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no activa el módulo en todos los mundos. Sólo se activará en H7. H6 permanece intacto: no se abre ni se modifica en este procedimiento.
 
@@ -41,13 +41,13 @@ La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no 
 
 1. Mantener H6 respaldado e intacto.
 2. Crear un respaldo/snapshot reciente de H7 y de los assets que se vayan a tocar.
-3. Confirmar que `meliaz-bridge-lab-d3` no existe ya en la cuenta Forge.
+3. Confirmar que el paquete instalado es `meliaz-bridge-lab-d3` D3.1; no confundirlo con `meliaz-bridge-lab`.
 4. Mantener instalados los paquetes originales; no borrar ni sobrescribir `meliaz-bridge-lab`.
 5. No reinstalar Compendios, CI137 ni paquetes de Armas.
 
 ## 4. Importación del clon
 
-1. Si D3.1 ya está instalado, actualizar ese mismo paquete `meliaz-bridge-lab-d3` a D3.2 mediante el Import Wizard; no seleccionar el LAB original.
+1. Actualizar el paquete existente `meliaz-bridge-lab-d3` a D3.2 mediante el Import Wizard; no seleccionar el LAB original.
 2. Verificar el ID `meliaz-bridge-lab-d3` y la versión `0.24.206-lab.6.25.4-core5-d3.2`.
 3. Si el Wizard propone reemplazar `meliaz-bridge-lab`, cancelar: sería un destino incorrecto.
 4. Abrir exclusivamente H7.
