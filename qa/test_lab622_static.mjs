@@ -10,7 +10,9 @@ assert.match(bridge,/const plan = planKonaResourceChange\(actor\.system\?\.props
 assert.match(bridge,/Hooks\.on\("updateActor", scheduleKonaResourceSheetSync\)/);
 assert.doesNotMatch(bridge,/hiperaOfferAguanteLoss\s*\(/);
 assert.doesNotMatch(bridge,/hiperaAguanteLossPlan\s*\(/);
-assert.match(bridge,/Confirmar desgaste · −1 Peso/);
+assert.match(bridge,/Aplicar desgaste · −1 Peso/);
+assert.match(bridge,/quiebreResult=await resolveRivalQuiebre\(action,rollTotal,message\)/);
+assert.doesNotMatch(bridge,/const targetAguanteControl/);
 assert.match(bridge,/Peso del Rival: \$\{result\.before\} → \$\{result\.after\}/);
 assert.match(marker,/iconButton\(kind,label,null,'N\/A'\)/);
 assert.match(marker,/\.ha-act-side\.is-na/);
@@ -19,4 +21,4 @@ assert.match(marker,/Hooks\.on\('combatRound'/);
 assert.match(marker,/Hooks\.on\('combatTurn'/);
 assert.match(marker,/#ha-meliaz-act-menu button\{[^}]*border:0!important/s);
 assert.match(marker,/#ha-meliaz-round-marker button\{border:0!important/);
-console.log('LAB.6.22 static assertions: 18 PASS');
+console.log('LAB.6.22 static assertions: 20 PASS');
