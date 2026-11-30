@@ -1,63 +1,223 @@
-/* MELIAZ LAB 6.25.4 CORE5 — D3 read-only probe
- * Run as GM and assigned player in an isolated test world.
- * No Actor/Scene/Combat/Item/flag/setting writes; no hooks are registered.
- * Open an active combat and the Actuar menu before running for full UI coverage.
+/* MELIAZ LAB 6.25.4 CORE5 — D3 acceptance recorder v02
+ * Read-only observer. It does not write Foundry documents, flags, settings or Compendia.
+ * Manual results live in this browser tab and export as a JSON evidence record.
+ * Run separately as authority GM, second GM (if used), and player.
  */
 (() => {
-  const MODULE='meliaz-bridge-lab', VERSION='0.24.206-lab.6.25.4-core5';
-  const moduleInfo=id=>{const m=game.modules?.get(id);return {active:Boolean(m?.active),version:m?.version??m?.data?.version??m?.manifest?.version??null};};
-  const system={id:game.system?.id??null,version:game.system?.version??game.system?.data?.version??null};
-  const atLeast=(actual,minimum)=>{const a=String(actual??'').match(/\d+/g)?.map(Number)??[],b=String(minimum).match(/\d+/g)?.map(Number)??[];if(!a.length||!b.length)return false;for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]??0,y=b[i]??0;if(x>y)return true;if(x<y)return false;}return true;};
-  const visible=el=>{if(!el)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0&&r.width>0&&r.height>0;};
-  const group=ui.controls?.controls?.hiperaLvdm??null;
-  const tools=Object.entries(group?.tools??{}).map(([key,t])=>({key,title:t?.title??null,visible:t?.visible??null,hasHandler:typeof t?.onChange==='function'}));
-  const expected=['combate','descanso','kawin','territorio','trokero'];
-  const exactTools=tools.length===expected.length&&expected.every((x,i)=>tools[i]?.key===x);
-  const controlRoot=ui.controls?.element??document;
-  const controlDom=Array.from(controlRoot.querySelectorAll?.('*')??[]).filter(el=>{
-    const s=[el.dataset?.control,el.dataset?.tool,el.title,el.getAttribute?.('aria-label'),el.textContent].filter(Boolean).join(' ');
-    return /hiperaLvdm|Voz del Mundo|Agregar Trokero|Territorio|Descanso/i.test(s);
-  }).slice(0,20).map(el=>({tag:el.tagName,control:el.dataset?.control??null,tool:el.dataset?.tool??null,title:el.title||null,text:String(el.textContent??'').trim().slice(0,70),visible:visible(el)}));
-  const menu=document.querySelector('#ha-meliaz-act-menu');
-  const core=menu?.querySelector('.ha-act-core')??null;
-  const cell=(key)=>menu?.querySelector('.ha-act-resource-'+key)??null;
-  const cellData=key=>{const el=cell(key);return el?{label:el.querySelector('.ha-act-resource-label')?.textContent?.trim()??null,value:el.querySelector('.ha-act-resource-value')?.textContent?.trim()??null,border:getComputedStyle(el).borderWidth,borderStyle:getComputedStyle(el).borderStyle,visible:visible(el)}:null;};
-  const coreStyle=core?getComputedStyle(core):null;
-  const cells={newen:cellData('newen'),aguante:cellData('aguante')};
-  const cellValuesNoDenominators=Object.values(cells).every(x=>x&&x.value&&!x.value.includes('/'));
-  const independentCells=Boolean(cells.newen&&cells.aguante&&cells.newen.label==='Newén'&&cells.aguante.label==='Aguante');
-  const coreNoOuterFrame=Boolean(coreStyle&&(coreStyle.borderStyle==='none'||parseFloat(coreStyle.borderWidth)===0)&&coreStyle.pointerEvents==='none');
-  const sheet=document.querySelector('.ha-kona-sheet.ha-kona-experimental-sheet');
-  const newenStepper=sheet?.querySelector('.ha-step-newen')??null;
-  const aguanteStepper=sheet?.querySelector('.ha-step-aguante')??null;
-  const stepperInfo=el=>el?{buttons:el.querySelectorAll('button[data-ha-resource]').length,deltas:Array.from(el.querySelectorAll('button[data-ha-resource]')).map(b=>b.dataset.haDelta),visible:visible(el)}:null;
-  const descansoSheetButton=sheet?.querySelector('.ha-descanso-button')??null;
-  const marker=document.querySelector('#ha-meliaz-round-marker');
-  const markerHeader=marker?.querySelector('header strong')?.textContent?.trim()??null;
-  const roundLabel=/Ronda\s+\d+/i.test(markerHeader??'');
-  const stable=moduleInfo('meliaz-bridge'),lab=moduleInfo(MODULE),socket=moduleInfo('socketlib');
-  const report={
-    runtime:{foundry:game.version??null,system,world:game.world?.id??null,scene:canvas?.scene?.name??null},
-    user:{id:game.user?.id??null,isGM:game.user?.isGM===true},
-    modules:{stable,lab,socket},
-    requirements:{foundryMinimum:'14.370',foundryPass:atLeast(game.version,'14.370'),systemExpected:'custom-system-builder',systemPass:system.id==='custom-system-builder'&&atLeast(system.version,'6.1.2'),socketlibActive:socket.active},
-    lvdm:{present:Boolean(group),visible:group?.visible??null,exactFiveTools:exactTools,tools,controlDom},
-    actuar:{menuOpen:Boolean(menu),corePresent:Boolean(core),coreVisible:visible(core),cells,independentCells,cellValuesNoDenominators,coreNoOuterFrame,stepperNewen:stepperInfo(newenStepper),stepperAguante:stepperInfo(aguanteStepper),descansoSheetButtonPresent:Boolean(descansoSheetButton)},
-    roundMarker:{present:Boolean(marker),visible:visible(marker),header:markerHeader,roundLabel},
-    targeting:{nativeTargetSetAvailable:Boolean(game.user?.targets&&typeof game.user.targets[Symbol.iterator]==='function'),currentTargetCount:game.user?.targets?.size??null,manualInteractionCheck:'Use Foundry Select Targets / T; verify targetToken updates game.user.targets. No custom double-click handler is installed.'}
+  'use strict';
+  const MODULE='meliaz-bridge-lab', STABLE='meliaz-bridge';
+  const VERSION='0.24.206-lab.6.25.4-core5';
+  const SCHEMA='MELIAZ_D3_ACCEPTANCE_RECORD_v02';
+  const EXPECTED=['combate','descanso','kawin','territorio','trokero'];
+  const CASES=[
+    'ENV-01','ENV-02','ENV-03','ENV-04',
+    'CTRL-01','CTRL-02','CTRL-03','CTRL-04','CTRL-05',
+    'ACT-01','ACT-02','ACT-03','ACT-04','ACT-05',
+    'COM-01','COM-02','COM-03','COM-04','COM-05',
+    'KAW-01','KAW-02','KAW-03','RES-01','RES-02','RES-03',
+    'TRK-01','TRK-02','TRK-03','TRK-04','TRK-05','TRK-06','TRK-07','TRK-08','TRK-09',
+    'TAR-01','MULTI-01','MULTI-02','MULTI-03','MULTI-04','OPS-01','OPS-02'
+  ];
+  const STATUSES=['NOT_RUN','PASS','FAIL','BLOCKED','NOT_APPLICABLE'];
+  const now=()=>new Date().toISOString();
+  const visible=el=>{
+    if(!el)return false;
+    const s=getComputedStyle(el),r=el.getBoundingClientRect();
+    return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0&&r.width>0&&r.height>0;
   };
-  report.status={
-    labVersion:lab.active&&String(lab.version??'')===VERSION?'PASS':'FAIL',
-    stableInactive:!stable.active?'PASS':'FAIL',
-    dependencies:report.requirements.foundryPass&&report.requirements.systemPass&&socket.active?'PASS':'FAIL',
-    lvdm:game.user?.isGM?(group&&group.visible===true&&exactTools?'PASS':'FAIL'):(group?'FAIL_PLAYER_CAN_SEE_GROUP':'PASS_HIDDEN_FOR_PLAYER'),
-    actuar:!menu?'OPEN_ACTUAR_AND_RERUN':(independentCells&&cellValuesNoDenominators&&coreNoOuterFrame?'PASS':'FAIL'),
-    steppers:!sheet?'OPEN_KONA_SHEET_AND_RERUN':(newenStepper?.querySelectorAll('button[data-ha-resource]').length===2&&aguanteStepper?.querySelectorAll('button[data-ha-resource]').length===2?'PASS':'FAIL'),
-    descanso:!sheet?'OPEN_KONA_SHEET_AND_RERUN':(!descansoSheetButton?'PASS':'FAIL'),
-    roundMarker:!game.combat?.started?'START_ISOLATED_COMBAT_AND_RERUN':(marker&&visible(marker)&&roundLabel?'PASS':'FAIL')
+  const moduleInfo=id=>{
+    const m=game.modules?.get(id);
+    return {active:Boolean(m?.active),version:m?.version??m?.data?.version??m?.manifest?.version??null};
   };
-  window.__MELIAZ_D3_LAB6254_CORE5__=report;
-  console.log('MELIAZ LAB 6.25.4 CORE5 · D3 READ-ONLY REPORT',report);
-  console.table(tools);console.table(Object.entries(report.status).map(([test,result])=>({test,result})));
-  return report;
+  const atLeast=(actual,minimum)=>{
+    const a=String(actual??'').match(/\d+/g)??[],b=String(minimum??'').match(/\d+/g)??[];
+    if(!a.length||!b.length)return false;
+    for(let i=0;i<Math.max(a.length,b.length);i++){
+      const x=Number(a[i]??0),y=Number(b[i]??0);
+      if(x>y)return true;if(x<y)return false;
+    }
+    return true;
+  };
+  const activeGMs=()=>Array.from(game.users??[]).filter(u=>u.active&&u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const authority=()=>{
+    const g=activeGMs();
+    return {activeGMCount:g.length,currentUserIsGM:game.user?.isGM===true,
+      currentUserIsAuthority:Boolean(game.user?.isGM&&g[0]?.id===game.user.id),
+      policy:'first_active_GM_sorted_by_user_id'};
+  };
+  const snapshot=label=>({
+    label:String(label||'snapshot'),at:now(),
+    actors:game.actors?.size??null,worldItems:game.items?.size??null,
+    scenes:game.scenes?.size??null,combats:game.combats?.size??null,
+    chatMessages:game.messages?.size??null,
+    activeSceneTokens:canvas?.scene?.tokens?.size??null,
+    controlledTokens:canvas?.tokens?.controlled?.length??null,
+    activeCombat:Boolean(game.combat?.started),activeCombatRound:game.combat?.round??null,
+    currentTargetCount:game.user?.targets?.size??null
+  });
+  const state={
+    schema:SCHEMA,runId:crypto?.randomUUID?.()??('D3-'+Date.now()),createdAt:now(),
+    build:{moduleId:MODULE,moduleVersion:VERSION,
+      sourceBranch:'work/meliaz-lab6254-actuar-lvdm-round-20261130',
+      sourceCommit:'fd28e96651732eed206281d767793549be8321dc',
+      workflowRunId:'46359142832',
+      runtimeZipSha256:'75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7'},
+    role:game.user?.isGM?'GM':'PLAYER',automatic:null,lastProbe:null,
+    manual:Object.fromEntries(CASES.map(id=>[id,{status:'NOT_RUN',note:'',evidence:[],recordedAt:null}])),
+    snapshots:[],worldWriteWatches:[],targetCaptures:[],notes:[]
+  };
+  const activeObservers=new Map();let observerSeq=0;
+
+  function run(){
+    const stable=moduleInfo(STABLE),lab=moduleInfo(MODULE),socket=moduleInfo('socketlib');
+    const system={id:game.system?.id??null,version:game.system?.version??game.system?.data?.version??null};
+    const group=ui.controls?.controls?.hiperaLvdm??null;
+    const tools=Object.entries(group?.tools??{}).map(([key,t])=>({
+      key,visible:t?.visible===true,hasHandler:typeof t?.onChange==='function',titlePresent:Boolean(t?.title)
+    }));
+    const exactFive=tools.length===EXPECTED.length&&EXPECTED.every((x,i)=>tools[i]?.key===x);
+    const allHandlers=tools.length===EXPECTED.length&&tools.every(t=>t.visible&&t.hasHandler&&t.titlePresent);
+    const menu=document.querySelector('#ha-meliaz-act-menu');
+    const core=menu?.querySelector('.ha-act-core');
+    const cell=key=>menu?.querySelector('.ha-act-resource-'+key);
+    const cellInfo=key=>{
+      const el=cell(key);if(!el)return null;
+      const s=getComputedStyle(el),value=el.querySelector('.ha-act-resource-value')?.textContent?.trim()??'';
+      return {label:el.querySelector('.ha-act-resource-label')?.textContent?.trim()??null,
+        valuePresent:Boolean(value),valueHasDenominator:value.includes('/'),
+        borderWidth:s.borderWidth,borderStyle:s.borderStyle,visible:visible(el)};
+    };
+    const cells={newen:cellInfo('newen'),aguante:cellInfo('aguante')};
+    const coreStyle=core?getComputedStyle(core):null;
+    const coreNoOuterFrame=Boolean(coreStyle&&(coreStyle.borderStyle==='none'||parseFloat(coreStyle.borderWidth)===0)&&coreStyle.pointerEvents==='none');
+    const sheet=document.querySelector('.ha-kona-sheet.ha-kona-experimental-sheet');
+    const stepper=key=>{
+      const root=sheet?.querySelector('.ha-step-'+key);
+      const buttons=Array.from(root?.querySelectorAll('button[data-ha-resource]')??[]);
+      return {present:Boolean(root),visible:visible(root),count:buttons.length,
+        deltas:buttons.map(b=>b.dataset.haDelta),
+        correctContract:buttons.length===2&&buttons.every(b=>b.dataset.haResource===key)&&buttons.map(b=>b.dataset.haDelta).sort().join(',')==='-1,1'};
+    };
+    const marker=document.querySelector('#ha-meliaz-round-marker');
+    const header=marker?.querySelector('header strong')?.textContent?.trim()??null;
+    const mstate=game.combat?.getFlag?.(MODULE,'roundMarkerV1')??null;
+    const match=header?.match(/Ronda\s+(\d+)/i);
+    const headerRound=match?Number(match[1]):null;
+    const auth=authority();
+    const report={
+      schema:SCHEMA,capturedAt:now(),
+      runtime:{foundryVersion:game.version??null,system,lab,stable,socketlib:socket,
+        activeSceneTokenCount:canvas?.scene?.tokens?.size??null,
+        activeCombat:Boolean(game.combat?.started),activeCombatRound:game.combat?.round??null},
+      user:{role:game.user?.isGM?'GM':'PLAYER',authority:auth},
+      controls:{groupPresent:Boolean(group),groupVisible:group?.visible===true,
+        exactFiveInOrder:exactFive,allFiveVisibleWithHandlers:allHandlers,tools},
+      actuar:{menuOpen:Boolean(menu),corePresent:Boolean(core),coreVisible:visible(core),coreNoOuterFrame,
+        cells,independentCells:Boolean(cells.newen&&cells.aguante&&cells.newen.label==='Newén'&&cells.aguante.label==='Aguante'),
+        valuesHaveNoDenominators:Boolean(cells.newen&&cells.aguante&&cells.newen.valuePresent&&cells.aguante.valuePresent&&!cells.newen.valueHasDenominator&&!cells.aguante.valueHasDenominator),
+        cellBordersPresent:Boolean(cells.newen&&cells.aguante&&[cells.newen,cells.aguante].every(x=>x.borderStyle!=='none'&&parseFloat(x.borderWidth)>0))},
+      konaSheet:{open:Boolean(sheet),newenStepper:stepper('newen'),aguanteStepper:stepper('aguante'),
+        descansoButtonAbsent:Boolean(sheet&&!sheet.querySelector('.ha-descanso-button'))},
+      roundMarker:{present:Boolean(marker),visible:visible(marker),header,headerRound,
+        stateRound:mstate?.round??null,headerRoundMatchesState:Boolean(mstate&&headerRound!==null&&headerRound===Number(mstate.round)),
+        pendingCount:Array.isArray(mstate?.pending)?mstate.pending.length:null,
+        usedCount:Array.isArray(mstate?.used)?mstate.used.length:null},
+      targeting:{nativeTargetSetAvailable:Boolean(game.user?.targets&&typeof game.user.targets[Symbol.iterator]==='function'),
+        currentTargetCount:game.user?.targets?.size??null,
+        instruction:'Arm target capture, use Foundry Select Targets / T, then stop capture.'},
+      automatic:{}
+    };
+    const a=report.automatic;
+    a.moduleVersion=lab.active&&String(lab.version??'')===VERSION?'PASS':'FAIL';
+    a.stableInactive=!stable.active?'PASS':'FAIL';
+    a.dependencies=atLeast(game.version,'14.370')&&system.id==='custom-system-builder'&&atLeast(system.version,'6.1.2')&&socket.active?'PASS':'FAIL';
+    if(game.user?.isGM){
+      a.lvdmGroup=group&&group.visible===true&&exactFive&&allHandlers?'PASS':'FAIL';
+      a.authority=auth.currentUserIsAuthority?'PASS_AUTHORITY':'INFO_NON_AUTHORITY_GM';
+    }else{
+      a.lvdmGroup=!group?'PASS_HIDDEN_FOR_PLAYER':'FAIL_PLAYER_CAN_SEE_GROUP';
+      a.authority='NOT_APPLICABLE';
+    }
+    a.actuar=!menu?'OPEN_ACTUAR_AND_RERUN':(report.actuar.independentCells&&report.actuar.valuesHaveNoDenominators&&report.actuar.cellBordersPresent&&coreNoOuterFrame?'PASS':'FAIL');
+    a.steppers=!sheet?'OPEN_KONA_SHEET_AND_RERUN':(report.konaSheet.newenStepper.correctContract&&report.konaSheet.aguanteStepper.correctContract?'PASS':'FAIL');
+    a.descansoSheet=!sheet?'OPEN_KONA_SHEET_AND_RERUN':(report.konaSheet.descansoButtonAbsent?'PASS':'FAIL');
+    a.roundMarker=!report.runtime.activeCombat?'START_ISOLATED_COMBAT_AND_RERUN':(report.roundMarker.present&&report.roundMarker.visible&&report.roundMarker.headerRoundMatchesState?'PASS':'FAIL');
+    report.snapshot=snapshot('automatic-probe');
+    state.automatic=report.automatic;state.lastProbe=report;
+    console.group('MELIAZ LAB 6.25.4 CORE5 · D3 acceptance probe v02');
+    console.table(Object.entries(a).map(([test,result])=>({test,result})));
+    console.log(report);console.groupEnd();return report;
+  }
+
+  function record(id,status,note,evidence){
+    if(!CASES.includes(id))throw new Error('Unknown D3 case: '+id);
+    if(!STATUSES.includes(status))throw new Error('Invalid status: '+status);
+    const refs=Array.isArray(evidence)?evidence.map(String):(evidence?[String(evidence)]:[]);
+    if(status==='PASS'&&!refs.length)throw new Error('PASS requires at least one evidence filename/reference.');
+    state.manual[id]={status,note:String(note||''),evidence:refs,recordedAt:now()};
+    console.info('D3 recorded',id,state.manual[id]);return state.manual[id];
+  }
+  function takeSnapshot(label){const x=snapshot(label);state.snapshots.push(x);console.info('D3 snapshot',x);return x;}
+  const WRITE_HOOKS=['createActor','updateActor','deleteActor','createToken','updateToken','deleteToken',
+    'createItem','updateItem','deleteItem','createCombat','updateCombat','deleteCombat',
+    'createCombatant','updateCombatant','deleteCombatant','createScene','updateScene','deleteScene',
+    'createChatMessage','updateChatMessage','deleteChatMessage'];
+  function startWorldWriteWatch(label){
+    if(!globalThis.Hooks||typeof Hooks.on!=='function'||typeof Hooks.off!=='function')throw new Error('Foundry Hooks API unavailable.');
+    const id='world-write-'+(++observerSeq),events=[],callbacks=[];
+    for(const hook of WRITE_HOOKS){const fn=()=>events.push({hook,at:now()});Hooks.on(hook,fn);callbacks.push({hook,fn});}
+    activeObservers.set(id,{type:'worldWrites',label:String(label||id),events,callbacks});return id;
+  }
+  function stopWorldWriteWatch(id){
+    const o=activeObservers.get(id);if(!o||o.type!=='worldWrites')throw new Error('Unknown world-write observer: '+id);
+    for(const x of o.callbacks)Hooks.off(x.hook,x.fn);
+    const result={label:o.label,eventCount:o.events.length,events:o.events.slice()};
+    state.worldWriteWatches.push(result);activeObservers.delete(id);return result;
+  }
+  function startTargetCapture(label){
+    if(!globalThis.Hooks||typeof Hooks.on!=='function'||typeof Hooks.off!=='function')throw new Error('Foundry Hooks API unavailable.');
+    const id='target-events-'+(++observerSeq),events=[];
+    const fn=(user,token,targeted)=>{if(user?.id===game.user?.id)events.push({targeted:Boolean(targeted),tokenPresent:Boolean(token),at:now()});};
+    Hooks.on('targetToken',fn);activeObservers.set(id,{type:'targetEvents',label:String(label||id),events,callbacks:[{hook:'targetToken',fn}]});return id;
+  }
+  function stopTargetCapture(id){
+    const o=activeObservers.get(id);if(!o||o.type!=='targetEvents')throw new Error('Unknown target observer: '+id);
+    for(const x of o.callbacks)Hooks.off(x.hook,x.fn);
+    const result={label:o.label,eventCount:o.events.length,targetedEvents:o.events.filter(x=>x.targeted).length,
+      untargetedEvents:o.events.filter(x=>!x.targeted).length,events:o.events.slice()};
+    state.targetCaptures.push(result);activeObservers.delete(id);return result;
+  }
+  function stopAllObservers(){
+    const stopped=[];
+    for(const [id,o] of Array.from(activeObservers.entries())){
+      for(const x of o.callbacks)Hooks.off(x.hook,x.fn);
+      stopped.push({id,type:o.type,label:o.label,eventCount:o.events.length});activeObservers.delete(id);
+    }
+    return stopped;
+  }
+  function note(value){state.notes.push({at:now(),note:String(value)});}
+  function report(){
+    return JSON.parse(JSON.stringify({...state,
+      activeObservers:Array.from(activeObservers.entries()).map(([id,o])=>({id,type:o.type,label:o.label})),
+      exportedAt:now(),currentRole:game.user?.isGM?'GM':'PLAYER',currentAuthority:authority()}));
+  }
+  function download(filename){
+    const name=String(filename||('D3_LAB6_25_4_CORE5_'+state.role+'_'+state.runId)).replace(/[^a-zA-Z0-9_-]+/g,'_');
+    const blob=new Blob([JSON.stringify(report(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=name+'.json';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),3000);return link.download;
+  }
+  const api={schema:SCHEMA,cases:CASES.slice(),statuses:STATUSES.slice(),run,record,snapshot:takeSnapshot,
+    startWorldWriteWatch,stopWorldWriteWatch,startTargetCapture,stopTargetCapture,stopAllObservers,note,report,download,
+    help:[
+      'Run: __MELIAZ_D3_LAB6254__.run()',
+      'Record: record(\"ACT-01\",\"PASS\",\"Two resource cells visible\",[\"GM_Actuar.png\"])',
+      'Trokero: snapshot(\"BEFORE\"); startWorldWriteWatch(\"Trokero\"); perform preview; stopWorldWriteWatch(id); snapshot(\"AFTER\")',
+      'Target: startTargetCapture(\"Rival\"); use Foundry Select Targets / T; stopTargetCapture(id)',
+      'Export: download(\"D3_LAB6_25_4_CORE5_GM\"). PASS requires evidence.'
+    ]};
+  window.__MELIAZ_D3_LAB6254__=api;
+  console.info('MELIAZ D3 recorder v02 ready. Run __MELIAZ_D3_LAB6254__.run(); no Foundry documents were changed.');
+  return api;
 })();
