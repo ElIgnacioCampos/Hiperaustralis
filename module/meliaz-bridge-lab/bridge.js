@@ -5,11 +5,16 @@ import {createLvdmTools} from "./lvdm-tools.js";
 import {createManifestationFlash} from "./manifestation-flash.js";
 import {planKonaResourceChange} from "./kona-resource-controls.js";
 
-/* MELIAZ LAB D2 — compatibility guard; never run on a world with original module active. */
-if (game.modules?.get("meliaz-bridge")?.active) {
-  console.error("MELIAZ LAB: BLOQUEADO. Desactiva el Bridge original SOLO EN UNA COPIA DEL MUNDO. Ningún hook LAB se ha registrado.");
+/* MELIAZ LAB D3 — no coactivation with stable Bridge or the legacy LAB package. */
+if (game.modules?.get("meliaz-bridge")?.active || game.modules?.get("meliaz-bridge-lab")?.active) {
+  console.error("MELIAZ LAB D3: BLOQUEADO. Desactiva Bridge estable y LAB original; no se registró ningún hook.");
 } else {
-const MODULE_ID = "meliaz-bridge-lab";
+const PACKAGE_ID = "meliaz-bridge-lab-d3";
+const DATA_NAMESPACE = "meliaz-bridge-lab"; // Legacy actor/item/combat/chat flags remain readable.
+const SETTINGS_NAMESPACE = PACKAGE_ID;       // World settings are isolated from the legacy package.
+const SOCKET_NAMESPACE = PACKAGE_ID;          // SocketLib channel belongs to the D3 package.
+const ASSET_MODULE_ID = PACKAGE_ID;            // Runtime assets resolve from the D3 package.
+const MODULE_ID = DATA_NAMESPACE;              // Existing gameplay flags retain their original namespace.
 const WAIT_MS = 10000;
 // Prioridad de ocupación sobre las cuatro zonas nativas ya grabadas en Kona.
 // No altera coordenadas: primero la zona 1, luego 3, 4 y finalmente 2.
@@ -150,10 +155,10 @@ const roundMarker = createRoundMarker({moduleId:MODULE_ID,socket:()=>meliazSocke
     manifest:actor=>Number(actor.system?.props?.manifestacion_activa??0)>0 ? clearManifestacion(actor.uuid) : activateManifestacion(actor.uuid)
   }});
 roundMarker.install();
-const manifestationFlash=createManifestationFlash({moduleId:MODULE_ID});
+const manifestationFlash=createManifestationFlash({moduleId:MODULE_ID,assetModuleId:ASSET_MODULE_ID});
 manifestationFlash.install();
 createCompanionTokens({moduleId:MODULE_ID,getLink:hiperaPetLink}).install();
-const kawin = createKawin({moduleId:MODULE_ID,queueActor:queueKonaActorMutation,escapeHtml:escapeHiperaHtml,restPlan:hiperaDescansoPlan,roundMarker,
+const kawin = createKawin({moduleId:MODULE_ID,settingsNamespace:SETTINGS_NAMESPACE,queueActor:queueKonaActorMutation,escapeHtml:escapeHiperaHtml,restPlan:hiperaDescansoPlan,roundMarker,
   busy:actor=>pendingByActor.has(actor.uuid)||actorIsInActiveCombat(actor)||Array.from(game.combats??[]).some(c=>c.started&&Array.from(c.combatants??[]).some(b=>b.actor?.uuid===actor.uuid))});
 const lvdmTools = createLvdmTools({moduleId:MODULE_ID});
 Hooks.once("init",()=>kawin.register());
@@ -181,8 +186,8 @@ Hooks.on("getSceneControlButtons",controls=>{
 });
 Hooks.once("ready",()=>{
   const stableActive=Boolean(game.modules?.get("meliaz-bridge")?.active);
-  const labActive=Boolean(game.modules?.get(MODULE_ID)?.active);
-  console.info("MELIAZ LAB 6.25.4 · boot",{foundry:game.version,moduleId:MODULE_ID,labActive,stableActive,userIsGM:game.user?.isGM===true,currentScene:globalThis.canvas?.scene?.uuid??null});
+  const labActive=Boolean(game.modules?.get(PACKAGE_ID)?.active);
+  console.info("MELIAZ LAB 6.25.4 · boot",{foundry:game.version,moduleId:PACKAGE_ID,dataNamespace:DATA_NAMESPACE,labActive,stableActive,userIsGM:game.user?.isGM===true,currentScene:globalThis.canvas?.scene?.uuid??null});
   if(game.user?.isGM&&ui.controls?.render){
     ensureHiperaLvdmControls(ui.controls.controls);
     ui.controls.render({force:true});
@@ -233,8 +238,8 @@ function installKonaSheetStyles() {
   // Evita que una instancia previa de MELIAZ conserve CSS obsoleto.
   const existingStyle = document.getElementById("meliaz-kona-styles");
   const bg = foundry?.utils?.getRoute
-    ? foundry.utils.getRoute("modules/meliaz-bridge-lab/assets/placa-hiperaustralis-aprobada.png")
-    : "/modules/meliaz-bridge-lab/assets/placa-hiperaustralis-aprobada.png";
+    ? foundry.utils.getRoute(`modules/${ASSET_MODULE_ID}/assets/placa-hiperaustralis-aprobada.png`)
+    : `/modules/${ASSET_MODULE_ID}/assets/placa-hiperaustralis-aprobada.png`;
 
   const style = existingStyle || document.createElement("style");
   style.id = "meliaz-kona-styles";
@@ -1360,7 +1365,7 @@ function installKonaSheetStyles() {
     .ha-kona-sheet > .ha-gracia-icon-slot img{position:relative;z-index:1;display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain;border:0!important;pointer-events:none}
     .ha-kona-sheet.ha-gracia-icon-ready .ha-field-gracia,.ha-kona-sheet.ha-gracia-icon-ready .ha-roll-gracia{visibility:hidden!important;pointer-events:none!important}
     /* Sólo se tapa el rótulo impreso cuando la imagen original está cargada. Fondo muestreado de la misma placa. */
-    .ha-kona-sheet.ha-kona-experimental-sheet.ha-gracia-icon-ready > .ha-gracia-icon-slot::before{content:"";position:absolute;left:3%;top:9%;width:95%;height:28%;background-image:linear-gradient(rgba(255,248,233,.04),rgba(255,248,233,.04)),url("modules/meliaz-bridge-lab/assets/hoja-kona-experimental-v2.webp");background-size:1315.79% 3353.45%;background-position:93.39% 89.0%;pointer-events:none}
+    .ha-kona-sheet.ha-kona-experimental-sheet.ha-gracia-icon-ready > .ha-gracia-icon-slot::before{content:"";position:absolute;left:3%;top:9%;width:95%;height:28%;background-image:linear-gradient(rgba(255,248,233,.04),rgba(255,248,233,.04)),url("modules/${ASSET_MODULE_ID}/assets/hoja-kona-experimental-v2.webp");background-size:1315.79% 3353.45%;background-position:93.39% 89.0%;pointer-events:none}
     /* Click discreto sobre el rótulo GRACIA, separado del campo editable. */
     .ha-roll-gracia {
       left: 85.4% !important;
@@ -2365,7 +2370,7 @@ async function askRitualScale(maxScale) {
 
 // CORE default: correspondence is contextual, not a universal discount. Optional LAB trial only.
 function hiperaExperimentalCorrespondenceEnabled() {
-  try { return game.settings.get(MODULE_ID, "experimentalRelicDiscount") === true; }
+  try { return game.settings.get(SETTINGS_NAMESPACE, "experimentalRelicDiscount") === true; }
   catch (_) { return false; }
 }
 function hiperaCorrespondenceCost(base, relic) {
@@ -2846,7 +2851,7 @@ function hiperaGraciaAlias(label){
   return normalized==="pewma"||normalized==="pewma rupu" ? "pewma" : key;
 }
 function hiperaGraciaKey(actor){return hiperaGraciaAlias(hiperaGraciaActual(actor));}
-function hiperaGraciaIcon(actor){const key=hiperaGraciaKey(actor);return GRACIA_LABELS[key]?`modules/${MODULE_ID}/assets/gracias/${key}.webp`:null;}
+function hiperaGraciaIcon(actor){const key=hiperaGraciaKey(actor);return GRACIA_LABELS[key]?`modules/${ASSET_MODULE_ID}/assets/gracias/${key}.webp`:null;}
 // LAB.5.7: use the persisted Auspicio, never infer an image from the Oficio.
 // The approved WebP assets will be added separately, without changing the actor.
 function hiperaAuspicioIcon(actor){
@@ -2857,13 +2862,13 @@ function hiperaAuspicioIcon(actor){
   // Read an explicit Ascendiente only if the actor already supplies one.
   const lineage=String(p.ascendiente??"").trim();
   const asc=hiperaAscendienteKey(lineage||label);
-  if(asc)return `modules/${MODULE_ID}/assets/ascendientes/${asc}.webp`;
+  if(asc)return `modules/${ASSET_MODULE_ID}/assets/ascendientes/${asc}.webp`;
   if(lineage)return null;
   const visual=actor?.getFlag?.(MODULE_ID,"manifestationVisualV1");
   const visualKey=typeof visual==="string"?hiperaAscendienteKey(visual):null;
-  if(visualKey)return `modules/${MODULE_ID}/assets/ascendientes/${visualKey}.webp`;
+  if(visualKey)return `modules/${ASSET_MODULE_ID}/assets/ascendientes/${visualKey}.webp`;
   const key=label.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-  return key?`modules/${MODULE_ID}/assets/auspicios/${key}.webp`:null;
+  return key?`modules/${ASSET_MODULE_ID}/assets/auspicios/${key}.webp`:null;
 }
 function hiperaAscendienteKey(label){
   const key=String(label??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -2900,7 +2905,7 @@ function installKonaNativeLanguageIcon(canvas,actor){
   if(data.src){
     const img=document.createElement("img");img.alt="";img.draggable=false;
     img.addEventListener("error",()=>{if(slot.parentElement===canvas){img.remove();const label=document.createElement("span");label.className="ha-native-language-label";label.textContent=data.label;slot.append(label);}},{once:true});
-    slot.append(img);img.src=`modules/${MODULE_ID}/${data.src}`;
+    slot.append(img);img.src=`modules/${ASSET_MODULE_ID}/${data.src}`;
   }else{
     const label=document.createElement("span");label.className="ha-native-language-label";label.textContent=data.label;slot.append(label);
   }
@@ -7860,7 +7865,7 @@ function auditMeliazRelatedModulesV02446() {
   globalThis.MELIAZRelatedModuleAudit = modules;
   console.groupCollapsed("MELIAZ Bridge 0.24.52 · Auditoría de módulos relacionados");
   console.table?.(modules);
-  const externalKonaFixes = modules.filter(module => module.active && module.id !== MODULE_ID &&
+  const externalKonaFixes = modules.filter(module => module.active && module.id !== PACKAGE_ID &&
     /kona|hoja.?fix|fix.?hoja/iu.test(`${module.id} ${module.title}`));
   if (externalKonaFixes.length) {
     console.warn("Hay un módulo KONA/Hoja adicional activo. Puede duplicar estilos de MELIAZ Bridge; no se desactiva automáticamente.", externalKonaFixes);
@@ -8420,9 +8425,9 @@ Hooks.on("createItem", item => {
 
 
 Hooks.once("init", () => {
-  game.settings.register(MODULE_ID, "experimentalRelicDiscount", {name:"LAB · Descuento de Reliquia experimental", hint:"Sólo playtest autorizado: una Reliquia pertinente reduce una parte de Newén. Desactivado por defecto según CORE.", scope:"world", config:true, type:Boolean, default:false});
+  game.settings.register(SETTINGS_NAMESPACE, "experimentalRelicDiscount", {name:"LAB · Descuento de Reliquia experimental", hint:"Sólo playtest autorizado: una Reliquia pertinente reduce una parte de Newén. Desactivado por defecto según CORE.", scope:"world", config:true, type:Boolean, default:false});
   installKonaSheetStyles();
-  const module = game.modules.get(MODULE_ID);
+  const module = game.modules.get(PACKAGE_ID);
 
   module.api = Object.freeze({
     startAction,
@@ -8521,7 +8526,7 @@ function registerSocketLib() {
   }
 
   try {
-    meliazSocket = sl.registerModule(MODULE_ID);
+    meliazSocket = sl.registerModule(SOCKET_NAMESPACE);
     meliazSocket.register("receivePrestarRopa", receivePrestarRopa);
     meliazSocket.register("receiveApinar", receiveApinar);
     meliazSocket.register("applyPesoLoss", applyPesoLossLocal);
@@ -10711,7 +10716,7 @@ Hooks.once("ready", () => {
        The official .ha-kona-sheet retains its approved plate and original positions. */
     .ha-kona-sheet.ha-kona-experimental-sheet {
       background-image: linear-gradient(rgba(255,248,233,.04), rgba(255,248,233,.04)),
-        url("modules/meliaz-bridge-lab/assets/hoja-kona-experimental-v2.webp") !important;
+        url("modules/${ASSET_MODULE_ID}/assets/hoja-kona-experimental-v2.webp") !important;
       background-position: center center !important;
       background-size: 100% 100% !important;
     }
