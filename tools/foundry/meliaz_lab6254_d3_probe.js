@@ -90,6 +90,9 @@
     const coreStyle=core?getComputedStyle(core):null;
     const coreNoOuterFrame=Boolean(coreStyle&&(coreStyle.borderStyle==='none'||parseFloat(coreStyle.borderWidth)===0)&&coreStyle.pointerEvents==='none');
     const sheet=document.querySelector('.ha-kona-sheet.ha-kona-experimental-sheet');
+    const tokenPreview=sheet?.querySelector('.ha-kona-token-preview');
+    const tokenPreviewInfo={present:Boolean(tokenPreview),src:tokenPreview?.getAttribute('src')??null,
+      loaded:Boolean(tokenPreview?.complete&&tokenPreview?.naturalWidth>0),naturalWidth:tokenPreview?.naturalWidth??null};
     const stepper=key=>{
       const root=sheet?.querySelector('.ha-step-'+key);
       const buttons=Array.from(root?.querySelectorAll('button[data-ha-resource]')??[]);
@@ -115,7 +118,7 @@
         cells,independentCells:Boolean(cells.newen&&cells.aguante&&cells.newen.label==='Newén'&&cells.aguante.label==='Aguante'),
         valuesHaveNoDenominators:Boolean(cells.newen&&cells.aguante&&cells.newen.valuePresent&&cells.aguante.valuePresent&&!cells.newen.valueHasDenominator&&!cells.aguante.valueHasDenominator),
         cellBordersPresent:Boolean(cells.newen&&cells.aguante&&[cells.newen,cells.aguante].every(x=>x.borderStyle!=='none'&&parseFloat(x.borderWidth)>0))},
-      konaSheet:{open:Boolean(sheet),newenStepper:stepper('newen'),aguanteStepper:stepper('aguante'),
+      konaSheet:{open:Boolean(sheet),tokenPreview:tokenPreviewInfo,newenStepper:stepper('newen'),aguanteStepper:stepper('aguante'),
         descansoButtonAbsent:Boolean(sheet&&!sheet.querySelector('.ha-descanso-button'))},
       roundMarker:{present:Boolean(marker),visible:visible(marker),header,headerRound,
         stateRound:mstate?.round??null,headerRoundMatchesState:Boolean(mstate&&headerRound!==null&&headerRound===Number(mstate.round)),
