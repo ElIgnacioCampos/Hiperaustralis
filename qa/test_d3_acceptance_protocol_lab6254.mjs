@@ -5,7 +5,7 @@ const matrix=JSON.parse(await readFile(new URL('./D3_LAB6_25_4_CORE5_MATRIX_v01.
 const guide=await readFile(new URL('../docs/GUIA_D3_LAB6_25_4_v02.md',import.meta.url),'utf8');
 assert.equal(matrix.schema,'MELIAZ_D3_ACCEPTANCE_MATRIX_v01');
 assert.equal(matrix.module_id,'meliaz-bridge-lab-d3');
-assert.equal(matrix.module_version,'0.24.206-lab.6.25.4-core5-d3.1');
+assert.equal(matrix.module_version,'0.24.206-lab.6.25.4-core5-d3.2');
 assert.equal(matrix.runtime_zip_sha256,'c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b');
 assert.equal(matrix.source_branch,'work/meliaz-lab6254-d3-clone-20261130');
 assert.equal(matrix.source_commit,'01e52770cbd5ace815b679e7a84866cbe3c07225');
