@@ -20,7 +20,7 @@ assert.match(bridge, /if \(game\.modules\?\.get\("meliaz-bridge"\)\?\.active \|\
 assert.match(bridge, /console\.info\(\"MELIAZ LAB 6\.25\.4 · LVDM controls\"/);
 console.log('PASS LVDM hook registration, stable guard and 6.25.4 diagnostics are present');
 
-assert.equal(manifest.version, '0.24.206-lab.6.25.4-core5-d3.11');
+assert.equal(manifest.version, '0.24.206-lab.6.25.4-core5-d3.12');
 assert.ok(manifest.relationships.conflicts.some(x => x.id === 'meliaz-bridge'));
 console.log('PASS LAB manifest version and stable-module conflict declaration');
 

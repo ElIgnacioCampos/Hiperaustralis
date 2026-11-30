@@ -2934,18 +2934,21 @@ function installKonaNativeLanguageIcon(canvas,actor){
   if(canvas&&actor?.uuid)canvas.dataset.haActorUuid=actor.uuid;
   const data=hiperaNativeLanguage(actor);
   let slot=canvas.querySelector(":scope > .ha-native-language-slot");
-  if(!data){slot?.remove();return;}
-  const signature=hiperaCultureKey(actor?.system?.props?.cultura)+":"+data.label;
+  const languageLabel=data?.label??"Lenguas";
+  const signature=hiperaCultureKey(actor?.system?.props?.cultura)+":"+languageLabel;
   if(slot?.dataset.nativeLanguage===signature)return;
   slot?.remove();
   slot=document.createElement("div");slot.className="ha-native-language-slot";slot.dataset.nativeLanguage=signature;
-  slot.title=`Lengua propia · ${data.label}`;slot.setAttribute("role","img");slot.setAttribute("aria-label",slot.title);
-  if(data.src){
+  slot.title="Lenguas · "+languageLabel;slot.setAttribute("role","button");slot.setAttribute("tabindex","0");slot.setAttribute("aria-label",slot.title);
+  slot.style.setProperty("pointer-events","auto","important");slot.style.setProperty("cursor","pointer","important");
+  const open=event=>{event.preventDefault();event.stopPropagation();void openHiperaLanguageRepertoire(canvas,actor).catch(err=>{console.error("MELIAZ · Lenguas",err);ui.notifications.error("No se pudo abrir Lenguas.");});};
+  slot.addEventListener("click",open);slot.addEventListener("keydown",event=>{if(["Enter"," "].includes(event.key))open(event);});
+  if(data?.src){
     const img=document.createElement("img");img.alt="";img.draggable=false;
     img.addEventListener("error",()=>{if(slot.parentElement===canvas){img.remove();const label=document.createElement("span");label.className="ha-native-language-label";label.textContent=data.label;slot.append(label);}},{once:true});
     slot.append(img);img.src=`modules/${ASSET_MODULE_ID}/${data.src}`;
   }else{
-    const label=document.createElement("span");label.className="ha-native-language-label";label.textContent=data.label;slot.append(label);
+    const label=document.createElement("span");label.className="ha-native-language-label";label.textContent=languageLabel;slot.append(label);
   }
   canvas.append(slot);
 }
@@ -4577,6 +4580,7 @@ function inferHiperaItemKind(item) {
 const KONA_COMPENDIUM_TARGETS = {
   equipo: { label: "Equipo", kinds: ["equipo"], documentNames: ["Item"] },
   territorio: { label: "Territorio", kinds: ["flora", "fauna", "funga", "bioma", "lengua"], documentNames: ["JournalEntry", "Item"] },
+  lenguas: { label: "Lenguas", kinds: ["lengua"], documentNames: ["Item"] },
   reliquias: { label: "Reliquias", kinds: ["reliquia"], documentNames: ["Item"] },
   instrumentos: { label: "Instrumentos", kinds: ["instrumento"], documentNames: ["Item"] },
   rituales: { label: "Rituales", kinds: ["ritual"], documentNames: ["Item"] },
@@ -4606,6 +4610,7 @@ function konaCompendiumIndexKind(entry) {
 async function addKonaCompendiumSource(canvas, actor, target, source) {
   const config = KONA_COMPENDIUM_TARGETS[target];
   if (!canvas || !actor || !config || !source) return false;
+  if (["territorio","lenguas"].includes(target) && inferHiperaItemKind(source)==="lengua") return attachHiperaLanguage(actor,source);
   if (target === "territorio" && hiperaTerritoryIsRecipe(source)) {
     source.sheet?.render?.(true);
     ui.notifications.info("Receta: consulta documental; espacio de aprendizaje pendiente.");
@@ -4987,7 +4992,7 @@ async function openKonaTerritoryPicker(canvas, actor) {
 function konaPickerPacks(packs, target, documentNames) {
   // All inventory pickers share one canonical Item pack. Territory uses its
   // own folder browser and retains its documented legacy Journal fallback.
-  if (!["rituales","equipo","reliquias","arma","defensa","instrumentos"].includes(target)) return [];
+  if (!["rituales","equipo","reliquias","arma","defensa","instrumentos","lenguas"].includes(target)) return [];
   const current=Array.from(packs??[]).find(pack=>pack.collection===KONA_TERRITORY_ITEM_PACK && pack.documentName==="Item" && documentNames.includes(pack.documentName));
   return current ? [current] : [];
 }
@@ -5197,9 +5202,47 @@ function getKonaReliquiaTempleCapacity(actor) {
   return Math.max(1, Math.min(4, Number.isFinite(raw) ? Math.floor(raw) : 1));
 }
 
-// Territorio comparte cuatro slots entre Flora, Fauna, Funga, Bioma y Lenguas.
+// CORE v73: Lenguas no consumen espacios de Territorio.
 function hiperaTerritoryItems(actor) {
-  return [...(actor.items ?? [])].filter(i => ["flora","fauna","funga","bioma","lengua"].includes(inferHiperaItemKind(i)));
+  return [...(actor.items ?? [])].filter(i => ["flora","fauna","funga","bioma"].includes(inferHiperaItemKind(i)));
+}
+function hiperaLanguageItems(actor){return Array.from(actor?.items??[]).filter(i=>inferHiperaItemKind(i)==="lengua");}
+const HIPERA_LANGUAGE_TEMPLATE_ID="HipLenguaTpl0001";
+function hiperaLanguageIdentity(item){
+  const f=hiperaPlainFlags(item)?.["hiperaustralis-lengua-item"],seed=String(f?.seedId??"").trim(),code=String(item?.system?.props?.codigo??"").trim();
+  return /^LEN-\d{2}$/.test(seed)&&seed===code?seed:null;
+}
+function hiperaNativeLanguageIdentity(actor){return ({Mapudungun:"LEN-01",Aymara:"LEN-02",Kunsa:"LEN-03","Nórdico":"LEN-04"})[hiperaNativeLanguage(actor)?.label]??null;}
+function hiperaLanguageSourceAllowed(source){
+  return game.modules?.get?.(COMPENDIOS_MODULE_ID)?.active===true&&source?.documentName==="Item"&&inferHiperaItemKind(source)==="lengua"&&String(source.uuid??"").startsWith("Compendium."+KONA_TERRITORY_ITEM_PACK+".Item.")&&Boolean(hiperaLanguageIdentity(source));
+}
+async function attachHiperaLanguage(actor,source){
+  if(!actor?.isOwner)return false;
+  if(!hiperaLanguageSourceAllowed(source)){ui.notifications.warn("Lenguas: usa el Item canónico de CI137.");return false;}
+  return queueKonaActorMutation(actor,async()=>{
+    if(!actor.isOwner||!hiperaLanguageSourceAllowed(source))return false;
+    const seed=hiperaLanguageIdentity(source);
+    if(seed===hiperaNativeLanguageIdentity(actor)||hiperaLanguageItems(actor).some(i=>hiperaLanguageIdentity(i)===seed)){ui.notifications.info(source.name+" ya es conocida.");return false;}
+    const template=game.items?.get?.(HIPERA_LANGUAGE_TEMPLATE_ID);
+    if(template?.type!=="_equippableItemTemplate"||Number(template.system?.templateSystemUniqueVersion)!==2026113001||source.system?.template!==template.id){ui.notifications.warn("Lenguas: Dirección debe instalar y verificar la plantilla de Lengua del lote 01.");return false;}
+    const yes=await foundry.applications.api.DialogV2.confirm({window:{title:"Aprender "+source.name},content:"<p>Confirma que la Cultura, biografía o aprendizaje del Kona acredita esta lengua.</p>",yes:{label:"Registrar"},no:{label:"Cancelar"},rejectClose:false,modal:true});
+    if(!yes||!actor.isOwner||hiperaLanguageItems(actor).some(i=>hiperaLanguageIdentity(i)===seed)||seed===hiperaNativeLanguageIdentity(actor))return false;
+    const data=source.toObject();delete data._id;delete data.folder;delete data.ownership;delete data._stats;
+    data.flags??={};data.flags[MODULE_ID]??={};data.flags[MODULE_ID].kind="lengua";data.flags[MODULE_ID].canonicalSource=source.uuid;data.system.unique=false;data.system.uniqueId="";
+    const created=await actor.createEmbeddedDocuments("Item",[data]);if(!created?.length)return false;
+    ui.notifications.info(source.name+" registrada en Lenguas.");return true;
+  });
+}
+async function openHiperaLanguageRepertoire(canvas,actor){
+  const native=hiperaNativeLanguage(actor)?.label??"No registrada",items=hiperaLanguageItems(actor),esc=escapeHiperaHtml;
+  const legacy=hiperaLanguagesRead(actor.system?.props,readFlag(actor,MODULE_ID,"lenguasExtraV1"))??[];
+  const content="<p><strong>Lengua propia:</strong> "+esc(native)+"</p>"+(items.length?'<label>Lenguas aprendidas <select name="languageId">'+items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+'</option>').join("")+"</select></label>":"<p>No hay Items de lenguas aprendidas.</p>")+(legacy.length?"<p>Registro anterior conservado: "+esc(legacy.join(" · "))+"</p>":"");
+  const buttons=[];
+  if(items.length)buttons.push({action:"open",label:"Abrir ficha",callback:(_e,b)=>({id:b.form.elements.languageId.value})});
+  if(actor.isOwner)buttons.push({action:"add",label:"Añadir lengua",callback:()=>({add:true})});
+  buttons.push({action:"close",label:"Cerrar",callback:()=>null});
+  const result=await foundry.applications.api.DialogV2.wait({window:{title:"Lenguas"},content,buttons,rejectClose:false,modal:true});
+  if(result?.add&&actor.isOwner)openKonaCompendiumPicker(canvas,actor,"lenguas");else if(result?.id)actor.items?.get?.(result.id)?.sheet?.render?.(true);
 }
 function hiperaTerritoryEntryCount(actor) {
   return hiperaTerritoryItems(actor).length + (readFlag(actor, MODULE_ID, "biomasRefs") ?? []).length;
@@ -6035,10 +6078,7 @@ function installHiperaBiomas(canvas, actor) {
   const render = () => {
     const refs = readFlag(actor, MODULE_ID, 'biomasRefs') ?? [];
     const list = box.querySelector('.ha-biomas-list');
-    const territoryItems = Array.from(actor.items ?? []).filter(item => {
-      const kind = inferHiperaItemKind(item);
-      return kind === 'flora' || kind === 'fauna' || kind === 'funga' || kind === 'bioma' || kind === 'lengua';
-    });
+    const territoryItems = hiperaTerritoryItems(actor);
     const gridEntries = [
       ...territoryItems.map(item => ({ id: item.id, name: item.name, img: item.img || 'icons/svg/item-bag.svg' })),
       ...refs.map(entry => ({ id: `ref:${entry.uuid}`, name: entry.name, img: entry.img || 'icons/svg/book.svg' }))
@@ -6121,7 +6161,8 @@ function installHiperaBiomas(canvas, actor) {
     // DnD de Flora/Fauna/Funga/Lenguas se resuelve ANTES de registrar referencias de Biomas.
     if (hiperaTerritoryIsRecipe(doc)) { doc.sheet?.render?.(true); ui.notifications.info("Receta: consulta documental; espacio de aprendizaje pendiente."); return; }
     const kind = doc?.documentName === 'Item' ? inferHiperaItemKind(doc) : null;
-    if (kind === 'flora' || kind === 'fauna' || kind === 'funga' || kind === 'bioma' || kind === 'lengua') {
+    if (kind === 'lengua') { await attachHiperaLanguage(actor,doc); return; }
+    if (kind === 'flora' || kind === 'fauna' || kind === 'funga' || kind === 'bioma') {
       if (!hiperaTerritoryHasCapacity(actor)) return;
       const seed = hiperaSeedMarker(doc, kind);
       const duplicate = actor.items?.some?.(i => inferHiperaItemKind(i) === kind && hiperaSeedMarker(i, kind) === seed);
@@ -6183,7 +6224,8 @@ function installHiperaItemDrop(canvas, actor) {
 
     // Flora, Fauna, Funga, Lenguas y Biomas son Items documentales de Territorio, no equipo.
     // Suelta sobre la ficha para agregar una copia al Actor sin alterar el compendio.
-    if (kind === "flora" || kind === "fauna" || kind === "funga" || kind === "bioma" || kind === "lengua") {
+    if (kind === "lengua") { event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();await attachHiperaLanguage(actor,source);return; }
+    if (kind === "flora" || kind === "fauna" || kind === "funga" || kind === "bioma") {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
