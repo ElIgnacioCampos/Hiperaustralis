@@ -410,7 +410,7 @@ function konaTokenIconPreviewSrc(actor) {
     actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ??
     actor?.img ?? ""
   ).trim();
-  const match = stored.match(/(?:^|\\/)(PJ-\\d+)\\.webp(?:[?#].*)?$/i);
+  const match = stored.match(/(?:^|\/)(PJ-\d+)\.webp(?:[?#].*)?$/i);
   const byFilename = match ? KONA_TOKEN_ICON_BANK.find(record => record.id.toLowerCase() === match[1].toLowerCase()) : null;
   return byFilename?.src ?? stored;
 }
