@@ -1,4 +1,4 @@
-/* MELIAZ LAB 6.25.4 CORE5 — D3 acceptance recorder v02
+/* MELIAZ LAB 6.25.4 CORE5 — D3 acceptance recorder v03
  * Read-only observer. It does not write Foundry documents, flags, settings or Compendia.
  * Manual results live in this browser tab and export as a JSON evidence record.
  * Run separately as authority GM, second GM (if used), and player.
@@ -6,8 +6,8 @@
 (() => {
   'use strict';
   const MODULE='meliaz-bridge-lab-d3', DATA_NAMESPACE='meliaz-bridge-lab', STABLE='meliaz-bridge';
-  const VERSION='0.24.206-lab.6.25.4-core5-d3.3';
-  const SCHEMA='MELIAZ_D3_ACCEPTANCE_RECORD_v02';
+  const VERSION='0.24.206-lab.6.25.4-core5-d3.4';
+  const SCHEMA='MELIAZ_D3_ACCEPTANCE_RECORD_v03';
   const EXPECTED=['combate','descanso','kawin','territorio','trokero'];
   const CASES=[
     'ENV-01','ENV-02','ENV-03','ENV-04',
@@ -16,7 +16,7 @@
     'COM-01','COM-02','COM-03','COM-04','COM-05',
     'KAW-01','KAW-02','KAW-03','RES-01','RES-02','RES-03',
     'TRK-01','TRK-02','TRK-03','TRK-04','TRK-05','TRK-06','TRK-07','TRK-08','TRK-09',
-    'TAR-01','MULTI-01','MULTI-02','MULTI-03','MULTI-04','OPS-01','OPS-02'
+    'TAR-01','MULTI-01','MULTI-02','MULTI-03','MULTI-04','OPS-01','OPS-02','FLAG-01','FLAG-02','FLAG-03'
   ];
   const STATUSES=['NOT_RUN','PASS','FAIL','BLOCKED','NOT_APPLICABLE'];
   const now=()=>new Date().toISOString();
@@ -59,8 +59,9 @@
     schema:SCHEMA,runId:crypto?.randomUUID?.()??('D3-'+Date.now()),createdAt:now(),
     build:{moduleId:MODULE,moduleVersion:VERSION,
       sourceBranch:'work/meliaz-lab6254-d3-clone-20261130',
-      sourceCommit:'191ddbcdf08be06cc1f51c15852d3d928e0e437d',
-      buildLineage:'D3.3 canonical Compendios dependency and strict pack routing'},
+      sourceCommit:null,
+      previousSourceCommit:'191ddbcdf08be06cc1f51c15852d3d928e0e437d',
+      buildLineage:'D3.4 active-scope flag compatibility plus D3.3 strict CI137 routing'},
     role:game.user?.isGM?'GM':'PLAYER',automatic:null,lastProbe:null,
     manual:Object.fromEntries(CASES.map(id=>[id,{status:'NOT_RUN',note:'',evidence:[],recordedAt:null}])),
     snapshots:[],worldWriteWatches:[],targetCaptures:[],notes:[]
@@ -105,7 +106,9 @@
     };
     const marker=document.querySelector('#ha-meliaz-round-marker');
     const header=marker?.querySelector('header strong')?.textContent?.trim()??null;
-    const mstate=game.combat?.getFlag?.(DATA_NAMESPACE,'roundMarkerV1')??null;
+    const af=game.combat?.flags?.[MODULE], lf=game.combat?.flags?.[DATA_NAMESPACE];
+    const rawState=af&&Object.hasOwn(af,'roundMarkerV1')?af.roundMarkerV1:lf?.roundMarkerV1;
+    const mstate=rawState==='__MELIAZ_D3_FLAG_DELETED_V1__'?null:rawState??null;
     const match=header?.match(/Ronda\s+(\d+)/i);
     const headerRound=match?Number(match[1]):null;
     const auth=authority();

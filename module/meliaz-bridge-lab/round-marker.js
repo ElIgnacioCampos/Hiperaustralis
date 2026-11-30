@@ -1,3 +1,4 @@
+import {readFlag, writeFlag} from "./flag-compat.js";
 /* MELIAZ LAB.4 — marcador, no motor de resolución. */
 export function createRoundMarker({moduleId, socket, getActorName, actions={}}) {
   const FLAG = 'roundMarkerV1';
@@ -10,7 +11,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
   const fail = message => ({ok:false,message});
   const gm = () => Array.from(game.users ?? []).filter(u=>u.active && u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0];
   const authority = () => Boolean(game.user?.isGM && gm()?.id===game.user.id);
-  const stateOf = c => c?.getFlag?.(moduleId,FLAG) ?? null;
+  const stateOf = c => readFlag(c, moduleId, FLAG) ?? null;
   const isKona = a => {
     const p=a?.system?.props;
     return a?.type==='character' && !!p && !!String(p.oficio??'').trim() &&
@@ -128,7 +129,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
       if(typeof p.peso==='boolean'||!number(p.peso)||Number(p.peso)<0)return;
       roster.set(key,{out:!!defeated||Number(p.peso)===0});
     };
-    const targets=new Set(Array.from(game.messages??[]).map(m=>m.getFlag?.(moduleId,'action')).filter(a=>a?.roundMarker?.combatUuid===c.uuid&&a.roundMarker.epoch===s.epoch&&a.targetTokenUuid&&Number(a.pesoBase)>0).map(a=>a.targetTokenUuid));
+    const targets=new Set(Array.from(game.messages??[]).map(m=>readFlag(m, moduleId, 'action')).filter(a=>a?.roundMarker?.combatUuid===c.uuid&&a.roundMarker.epoch===s.epoch&&a.targetTokenUuid&&Number(a.pesoBase)>0).map(a=>a.targetTokenUuid));
     for(const t of Array.from(sceneFor(c)?.tokens??[])){
       if(Number(t.disposition)<0||targets.has(t.uuid))add(t.actor,t.id??t.uuid,t.combatant?.defeated);
     }
@@ -175,11 +176,11 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
   }
   async function persist(c,s,old){
     updateEndAdvice(c,s);
-    if(JSON.stringify(s)!==JSON.stringify(old))await c.setFlag(moduleId,FLAG,s);
+    if(JSON.stringify(s)!==JSON.stringify(old))await writeFlag(c, moduleId, FLAG,s);
     if(s.ended&&s.cleanupPending.length){
       const remain=[];
       for(const uuid of s.cleanupPending){try{if(!await cleanOne(uuid,c))remain.push(uuid)}catch(e){console.error('MELIAZ: cierre Manifestación',uuid,e);remain.push(uuid)}}
-      if(remain.length!==s.cleanupPending.length){s={...s,cleanupPending:remain};await c.setFlag(moduleId,FLAG,s)}
+      if(remain.length!==s.cleanupPending.length){s={...s,cleanupPending:remain};await writeFlag(c, moduleId, FLAG,s)}
     }
     scheduleRender();
     // The GM-only notice is automatic. The marker's manual Terminar combate button
@@ -189,13 +190,13 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
   }
   function permitted(row,userId){const u=game.users?.get?.(userId);return !!u&&!!row&&Boolean(u.isGM||row.actor.testUserPermission?.(u,'OWNER'));}
   function validActionMessage(message,p,ctx){
-    const a=message?.getFlag?.(moduleId,'action');const x=a?.roundMarker;
+    const a=readFlag(message, moduleId, 'action');const x=a?.roundMarker;
     return a?.state==='resolved'&&a.actionId===p.id&&a.actorUuid===p.actorUuid&&a.ownerUserId===p.userId&&
       (message.author?.id??message.user?.id??message.user)===p.userId&&
       x?.combatUuid===ctx.combatUuid&&x.epoch===ctx.epoch&&x.round===ctx.round;
   }
   async function resolveMessage(c,s,message){
-    const a=message?.getFlag?.(moduleId,'action');const ctx=a?.roundMarker;
+    const a=readFlag(message, moduleId, 'action');const ctx=a?.roundMarker;
     if(!isCurrent(s,ctx)||ctx.combatUuid!==c.uuid)return false;
     const p=s.pending.find(v=>v.id===a.actionId);if(!p||!validActionMessage(message,p,ctx))return false;
     // Receipt is idempotent: the reservation is consumed only by the persisted final card.
@@ -257,7 +258,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
         addUsed(s,row.uuid);s.events.push({id:'pass:'+s.epoch+':'+s.round+':'+row.uuid,round:s.round,actor:row.uuid,passed:true});return reply({ok:true});
       }
       if(payload.kind==='grace'){
-        const m=game.messages.get(payload.messageId),g=m?.getFlag?.(moduleId,'gracia');const x=g?.roundMarker;
+        const m=game.messages.get(payload.messageId),g=readFlag(m, moduleId, 'gracia');const x=g?.roundMarker;
         if(!permitted(row,payload.userId)||row.out||!g||g.actorUuid!==row.uuid||(m.author?.id??m.user?.id??m.user)!==payload.userId||!isCurrent(s,x)||x.combatUuid!==c.uuid)return fail('La Gracia no corresponde a esta ronda.');
         if(s.used.includes(row.uuid)||outstanding(s,row.uuid))return fail('El Kona ya actuó o está resolviendo una acción.');
         const id='grace:'+m.id;if(s.events.some(e=>e.id===id))return fail('Gracia ya registrada.');
@@ -301,7 +302,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
       if(!s.ended){
         const pendingIds=new Set(s.pending.map(p=>p.id));
         for(const m of Array.from(game.messages??[])){
-          const a=m.getFlag?.(moduleId,'action');
+          const a=readFlag(m, moduleId, 'action');
           if(pendingIds.has(a?.actionId)&&a?.roundMarker?.combatUuid===c.uuid&&a.state==='resolved')await resolveMessage(c,s,m);
         }
         advance(s,c);
@@ -459,9 +460,9 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
   }
   function eligibleHelp(c,s,row){
     if(row.out||outstanding(s,row.uuid)||!permitted(row,game.user.id))return [];
-    const byId=new Map(Array.from(game.messages??[]).map(m=>[m.getFlag?.(moduleId,'action')?.actionId,m]));
+    const byId=new Map(Array.from(game.messages??[]).map(m=>[readFlag(m, moduleId, 'action')?.actionId,m]));
     return s.pending.filter(p=>p.actorUuid!==row.uuid&&!p.helperUuid&&(!s.used.includes(row.uuid)||actionClosesRound(c,s,p))).map(p=>byId.get(p.id)).filter(m=>{
-      const a=m?.getFlag?.(moduleId,'action');return a?.state==='pending'&&!a.useManifestacion&&!a.petSupport&&a.roundMarker?.combatUuid===c.uuid&&isCurrent(s,a.roundMarker);
+      const a=readFlag(m, moduleId, 'action');return a?.state==='pending'&&!a.useManifestacion&&!a.petSupport&&a.roundMarker?.combatUuid===c.uuid&&isCurrent(s,a.roundMarker);
     });
   }
   async function chooseHelp(c,s,row){
@@ -469,11 +470,11 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
     let chosen=cards[0];
     if(cards.length>1){
       const escape=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const options=cards.map((m,i)=>`<option value="${i}">${escape(rows(c).find(r=>r.uuid===m.getFlag(moduleId,'action').actorUuid)?.name??'Kona')}</option>`).join('');
+      const options=cards.map((m,i)=>`<option value="${i}">${escape(rows(c).find(r=>r.uuid===readFlag(m, moduleId, 'action').actorUuid)?.name??'Kona')}</option>`).join('');
       const i=await foundry.applications.api.DialogV2.wait({window:{title:'Prestar ropa'},content:`<label>Ayudar a <select name="helperTarget">${options}</select></label>`,buttons:[{action:'ok',label:'Prestar ropa',callback:(_e,b)=>Number(b.form.elements.helperTarget.value)},{action:'cancel',label:'Cancelar',callback:()=>null}],rejectClose:false,modal:true});
       if(i===null||i===undefined||!cards[i])return;chosen=cards[i];
     }
-    const result=await actions.help?.(row.actor,chosen.getFlag(moduleId,'action'));
+    const result=await actions.help?.(row.actor,readFlag(chosen, moduleId, 'action'));
     if(!result?.ok)ui.notifications.warn(result?.message??'La colaboración ya no está disponible.');
   }
   function render(){
@@ -601,7 +602,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
       // If Foundry deletes the Combat document, the flag can no longer be written.
       for(const uuid of (s.ended?s.cleanupPending:s.participants))try{await cleanOne(uuid,c)}catch(e){console.error('MELIAZ: revisar Manifestación al cerrar',uuid,e);ui.notifications.warn('Revisa una Manifestación pendiente tras cerrar el combate.')}
     }));
-    Hooks.on('updateChatMessage',guarded(m=>{const x=m.getFlag?.(moduleId,'action');if(x?.state==='resolved'&&x.roundMarker?.combatUuid&&authority())return fromUuid(x.roundMarker.combatUuid).then(c=>reconcile(c))}));
+    Hooks.on('updateChatMessage',guarded(m=>{const x=readFlag(m, moduleId, 'action');if(x?.state==='resolved'&&x.roundMarker?.combatUuid&&authority())return fromUuid(x.roundMarker.combatUuid).then(c=>reconcile(c))}));
     Hooks.on('createItem',scheduleRender);
     Hooks.on('updateItem',scheduleRender);
     Hooks.on('deleteItem',scheduleRender);
@@ -611,7 +612,7 @@ export function createRoundMarker({moduleId, socket, getActorName, actions={}}) 
     Hooks.on('collapseSidebar',scheduleRender);
     Hooks.on('expandSidebar',scheduleRender);
     Hooks.on('renderChatMessageHTML',(m,html)=>{
-      const g=m.getFlag?.(moduleId,'gracia');const x=g?.roundMarker;
+      const g=readFlag(m, moduleId, 'gracia');const x=g?.roundMarker;
       const root=html?.querySelector?html:html?.[0];if(!x||!root?.querySelector||root.querySelector('[data-ha-round-grace]'))return;
       const c=game.combat,s=stateOf(c);if(c?.uuid!==x.combatUuid||!isCurrent(s,x))return;
       const r=rows(c).find(r=>r.uuid===g.actorUuid);

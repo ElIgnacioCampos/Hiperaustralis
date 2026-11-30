@@ -1,3 +1,4 @@
+import {readFlag} from "./flag-compat.js";
 // Visual-only broadcast from a new, visible, successfully created Manifestation message.
 const PEAK_OPACITY=.75, FLASH_MS=1000, BURST_MS=750, PARTICLE_MS=1650, CLEANUP_MS=2500;
 const FLASH_KEYS='ullman|heimlap|schreng|sheba|mama-qocha|thor';
@@ -96,7 +97,7 @@ export function createManifestationFlash({moduleId,assetModuleId=moduleId,doc=do
     // Only relax the check for messages that are explicitly public; never bypass whispers/blind rolls.
     const publicMessage=Array.isArray(message.whisper)&&message.whisper.length===0&&message.blind!==true;
     if(!publicMessage && !(message.visible===true&&message.isContentVisible===true))return false;
-    const m=message.getFlag?.(moduleId,"manifestacion")??message.flags?.[moduleId]?.manifestacion;
+    const m=readFlag(message, moduleId, "manifestacion");
     if(!m||!Number.isInteger(m.grade)||m.grade<1||m.grade>3)return false;
     const src=manifestationFlashSource(m.flashIcon,assetModuleId);
     if(!src||!doc.body)return false;
@@ -132,7 +133,7 @@ export function createManifestationFlash({moduleId,assetModuleId=moduleId,doc=do
     return true;
   }
   function fresh(message){
-    const m=message?.getFlag?.(moduleId,"manifestacion")??message?.flags?.[moduleId]?.manifestacion;
+    const m=readFlag(message, moduleId, "manifestacion");
     const age=Date.now()-Number(m?.createdAt);
     if(Number.isFinite(age)&&age>=-2000&&age<=8000&&Number(m.createdAt)>=initializedAt)return receive(message);
     return false;

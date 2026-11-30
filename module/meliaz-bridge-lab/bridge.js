@@ -1,3 +1,4 @@
+import {readFlag, writeFlag, deleteFlag, updateAction, LEGACY_SCOPE} from "./flag-compat.js";
 import {createRoundMarker} from "./round-marker.js";
 import {createCompanionTokens} from "./companion-tokens.js";
 import {createKawin} from "./kawin.js";
@@ -10,12 +11,12 @@ if (game.modules?.get("meliaz-bridge")?.active || game.modules?.get("meliaz-brid
   console.error("MELIAZ LAB D3: BLOQUEADO. Desactiva Bridge estable y LAB original; no se registró ningún hook.");
 } else {
 const PACKAGE_ID = "meliaz-bridge-lab-d3";
-const DATA_NAMESPACE = "meliaz-bridge-lab"; // Legacy actor/item/combat/chat flags remain readable.
+const DATA_NAMESPACE = PACKAGE_ID; // Active flags; legacy data read via flag-compat.
 const SETTINGS_NAMESPACE = PACKAGE_ID;       // World settings are isolated from the legacy package.
 const SOCKET_NAMESPACE = PACKAGE_ID;          // SocketLib channel belongs to the D3 package.
 const ASSET_MODULE_ID = PACKAGE_ID;            // Runtime assets resolve from the D3 package.
 const COMPENDIOS_MODULE_ID = "hiperaustralis-compendios-prototype"; // Canonical CI137 item pack provider.
-const MODULE_ID = DATA_NAMESPACE;              // Existing gameplay flags retain their original namespace.
+const MODULE_ID = DATA_NAMESPACE;              // All new writes use the active clone scope.
 const WAIT_MS = 10000;
 // Prioridad de ocupación sobre las cuatro zonas nativas ya grabadas en Kona.
 // No altera coordenadas: primero la zona 1, luego 3, 4 y finalmente 2.
@@ -215,7 +216,7 @@ Hooks.on("preUpdateActor",(actor,changes)=>kawin.guard(actor,changes));
 // The already linked portrait supplies identity; no companion actor is mutated.
 const hiperaPetPreparations = new Map();
 function hiperaPetLink(actor) {
-  const link = actor?.getFlag?.(MODULE_ID,"mascotaPortrait");
+  const link = readFlag(actor, MODULE_ID, "mascotaPortrait");
   return link?.uuid && link?.mode === "linked-actor" ? link : null;
 }
 function hiperaPetPrepared(actor) {
@@ -2869,7 +2870,7 @@ function hiperaAuspicioIcon(actor){
   const asc=hiperaAscendienteKey(lineage||label);
   if(asc)return `modules/${ASSET_MODULE_ID}/assets/ascendientes/${asc}.webp`;
   if(lineage)return null;
-  const visual=actor?.getFlag?.(MODULE_ID,"manifestationVisualV1");
+  const visual=readFlag(actor, MODULE_ID, "manifestationVisualV1");
   const visualKey=typeof visual==="string"?hiperaAscendienteKey(visual):null;
   if(visualKey)return `modules/${ASSET_MODULE_ID}/assets/ascendientes/${visualKey}.webp`;
   const key=label.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -3141,8 +3142,8 @@ function installHiperaEquipoSlotIcons(canvas, actor) {
   const equipoKinds = ["arma", "equipo", "defensa"];
   const bySlot = new Map();
   for (const candidate of Array.from(actor.items ?? [])) {
-    const kind = String(candidate.getFlag?.(MODULE_ID, "kind") ?? inferHiperaItemKind(candidate) ?? "").toLowerCase();
-    const slot = Number(candidate.getFlag?.(MODULE_ID, "equipoSlot")) || 0;
+    const kind = String(readFlag(candidate, MODULE_ID, "kind") ?? inferHiperaItemKind(candidate) ?? "").toLowerCase();
+    const slot = Number(readFlag(candidate, MODULE_ID, "equipoSlot")) || 0;
     if (equipoKinds.includes(kind) && slot >= 1 && slot <= 4 && !bySlot.has(slot)) bySlot.set(slot, candidate);
   }
   const occupied = new Set(bySlot.keys());
@@ -3420,13 +3421,13 @@ function installKonaMascotaPortrait(canvas, actor) {
   }
 
   const render = () => {
-    const saved = actor.getFlag?.(MODULE_ID, "mascotaPortrait") ?? null;
+    const saved = readFlag(actor, MODULE_ID, "mascotaPortrait") ?? null;
     slot.replaceChildren();
     if (saved?.img) {
       slot.style.backgroundImage = `url("${String(saved.img).replace(/["\\\\]/g, "")}")`;
       slot.classList.add("has-image");
       slot.setAttribute("aria-label", saved.name ? `Mascota: ${saved.name}` : "Mascota");
-      const locked = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+      const locked = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
       slot.title = saved.name
         ? `${saved.name} · arrastra otra ficha del Bestiario para reemplazarla${locked ? "" : " · clic derecho para retirar"}`
         : `Arrastra una ficha del Bestiario para reemplazar la mascota${locked ? "" : " · clic derecho para retirar"}`;
@@ -3442,7 +3443,7 @@ function installKonaMascotaPortrait(canvas, actor) {
       placeholder.textContent = "mascota";
       slot.appendChild(placeholder);
     }
-    const locked = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+    const locked = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
     slot.classList.toggle("is-locked", locked);
     slot.setAttribute("aria-disabled", locked ? "true" : "false");
     slot.setAttribute("role", "img");
@@ -3466,7 +3467,7 @@ function installKonaMascotaPortrait(canvas, actor) {
   // La mascota no se regenera por clic. Sólo se puede vincular/reemplazar
   // arrastrando una ficha Actor del Bestiario con el candado abierto.
   slot.addEventListener("dragover", event => {
-    const locked = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+    const locked = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
     if (locked) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
@@ -3479,14 +3480,14 @@ function installKonaMascotaPortrait(canvas, actor) {
   if (slot.dataset.meliazMascotaContextBound !== "1") {
     slot.dataset.meliazMascotaContextBound = "1";
     slot.addEventListener("contextmenu", async event => {
-      if (Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"))) return;
-      const saved = actor.getFlag?.(MODULE_ID, "mascotaPortrait") ?? null;
+      if (Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"))) return;
+      const saved = readFlag(actor, MODULE_ID, "mascotaPortrait") ?? null;
       if (!saved) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
       try {
-        await actor.unsetFlag(MODULE_ID, "mascotaPortrait");
+        await deleteFlag(actor, MODULE_ID, "mascotaPortrait");
         render();
         ui.notifications?.info?.("MELIAZ: mascota retirada de la hoja.");
       } catch (err) {
@@ -3501,7 +3502,7 @@ function installKonaMascotaPortrait(canvas, actor) {
     event.stopPropagation();
     slot.classList.remove("is-dragover");
 
-    if (Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"))) return;
+    if (Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"))) return;
 
     let dropped = null;
     const candidates = [];
@@ -3546,7 +3547,7 @@ function installKonaMascotaPortrait(canvas, actor) {
       return;
     }
     try {
-      await actor.setFlag(MODULE_ID, "mascotaPortrait", {
+      await writeFlag(actor, MODULE_ID, "mascotaPortrait", {
         uuid: dropped.uuid,
         name: String(dropped.name || "Mascota"),
         img,
@@ -3561,7 +3562,7 @@ function installKonaMascotaPortrait(canvas, actor) {
 }
 
 function applyKonaCapabilityLock(root, actor) {
-  const locked = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+  const locked = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
 
   root.querySelectorAll(
     ".ha-val-temple input, .ha-val-sentir input, .ha-val-onda input, .ha-val-neque input, .ha-val-picardia input"
@@ -3595,7 +3596,7 @@ function applyKonaDescendienteState(canvas, actor) {
   if (!marker || !actor) return;
 
   const active = isKonaDescendiente(actor);
-  const locked = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+  const locked = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
 
   // Con la creación cerrada, un Kona no-Descendiente no muestra el marcador.
   // Al abrir el candado vuelve a aparecer para permitir edición/revelación posterior.
@@ -3649,7 +3650,7 @@ function actorIsInActiveCombat(actor) {
 function applyKonaExaltarState(canvas, actor) {
   const button = canvas?.querySelector?.("[data-ha-exaltar-sheet]");
   if (!button || !actor) return;
-  const prepared = Boolean(actor.getFlag?.(MODULE_ID, "exaltarPrepared"));
+  const prepared = Boolean(readFlag(actor, MODULE_ID, "exaltarPrepared"));
   const inCombat = actorIsInActiveCombat(actor);
   button.classList.toggle("is-active", prepared);
   button.classList.toggle("is-in-combat", inCombat);
@@ -3705,12 +3706,12 @@ async function hiperaChooseManifestationVisual(actor,canvas){
     ui.notifications.info("MELIAZ: se utiliza el Ascendiente registrado; no se sustituye por una prueba visual.");return;
   }
   const names=["Qay Ullman","Heimlap","Schreng","Sheba","Mama Qocha","Thor"];
-  const existing=actor.getFlag?.(MODULE_ID,"manifestationVisualV1");
+  const existing=readFlag(actor, MODULE_ID, "manifestationVisualV1");
   const options=['<option value="">Sin asignación visual</option>',...names.map(n=>`<option value="${n}"${n===existing?' selected':''}>${n}</option>`)].join("");
   const selected=await foundry.applications.api.DialogV2.prompt({window:{title:"Manifestar · icono de prueba"},content:`<p>Asignación visual LAB; no cambia la Descendencia ni sus reglas.</p><select name="icono">${options}</select>`,ok:{label:"Aplicar",callback:(_event,button)=>button.form.elements.icono.value},rejectClose:false,modal:true});
   if(typeof selected!=="string"||(!names.includes(selected)&&selected!==""))return;
   if(!game.user?.isGM||!isKonaDescendiente(actor)||String(actor.system?.props?.ascendiente??"").trim()||hiperaAscendienteKey(actor.system?.props?.auspicio))return;
-  if(selected)await actor.setFlag(MODULE_ID,"manifestationVisualV1",selected);else await actor.unsetFlag(MODULE_ID,"manifestationVisualV1");
+  if(selected)await writeFlag(actor, MODULE_ID, "manifestationVisualV1",selected);else await deleteFlag(actor, MODULE_ID, "manifestationVisualV1");
   applyKonaManifestState(canvas,actor);roundMarker.refresh();
 }
 
@@ -3721,7 +3722,7 @@ const HIPERA_RITUAL_SAMPLE_NAME = "Lakutun · Legar";
 
 function isHiperaRitualItem(item) {
   if (!item || item.type !== "equippableItem") return false;
-  const flagKind = String(item.getFlag?.(MODULE_ID, "kind") ?? "").trim().toLowerCase();
+  const flagKind = String(readFlag(item, MODULE_ID, "kind") ?? "").trim().toLowerCase();
   const propKind = String(item.system?.props?.hipera_tipo ?? "").trim().toLowerCase();
   return flagKind === "ritual" || propKind === "ritual";
 }
@@ -3729,8 +3730,8 @@ function isHiperaRitualItem(item) {
 function getKonaRitualItems(actor) {
   if (!actor?.items) return [];
   return Array.from(actor.items).filter(isHiperaRitualItem).sort((a, b) => {
-    const sa = Number(a.getFlag?.(MODULE_ID, "ritualSlot")) || 99;
-    const sb = Number(b.getFlag?.(MODULE_ID, "ritualSlot")) || 99;
+    const sa = Number(readFlag(a, MODULE_ID, "ritualSlot")) || 99;
+    const sb = Number(readFlag(b, MODULE_ID, "ritualSlot")) || 99;
     if (sa !== sb) return sa - sb;
     return Number(a.sort ?? 0) - Number(b.sort ?? 0) || String(a.name).localeCompare(String(b.name), "es");
   });
@@ -3742,7 +3743,7 @@ async function repairKonaRitualSlotPersistence(actor) {
   const originalHolder = new Map();
   const assignedById = new Map();
   for (const item of rituals) {
-    const slot = Number(item.getFlag?.(MODULE_ID, "ritualSlot")) || 0;
+    const slot = Number(readFlag(item, MODULE_ID, "ritualSlot")) || 0;
     if (slot >= 1 && slot <= 4 && !originalHolder.has(slot)) {
       originalHolder.set(slot, item);
       assignedById.set(item.id, slot);
@@ -3878,7 +3879,7 @@ function renderKonaItemGrid(grid, items, options = {}) {
   const itemBySlot = new Map();
   if (preserveSlots) {
     for (const item of sourceEntries) {
-      const slot = Number(item.getFlag?.(MODULE_ID, slotField)) || 0;
+      const slot = Number(readFlag(item, MODULE_ID, slotField)) || 0;
       if (slot >= 1 && slot <= capacity && !itemBySlot.has(slot)) itemBySlot.set(slot, item);
     }
   }
@@ -4175,7 +4176,7 @@ function getHiperaRitualTemplate() {
     item?.type === "_equippableItemTemplate" &&
     (
       item.name === HIPERA_RITUAL_TEMPLATE_NAME ||
-      String(item.getFlag?.(MODULE_ID, "kind") ?? "") === "ritual-template"
+      String(readFlag(item, MODULE_ID, "kind") ?? "") === "ritual-template"
     )
   ) ?? null;
 }
@@ -4245,7 +4246,7 @@ async function ensureHiperaRitualTemplate() {
   if (stable && stable.type !== "_equippableItemTemplate") {
     const ours =
       stable.name === HIPERA_RITUAL_TEMPLATE_NAME ||
-      String(stable.getFlag?.(MODULE_ID, "kind") ?? "").startsWith("ritual");
+      String(readFlag(stable, MODULE_ID, "kind") ?? "").startsWith("ritual");
 
     if (ours && game.user?.isGM) {
       await stable.delete({ render: false });
@@ -4277,7 +4278,7 @@ async function ensureHiperaRitualTemplate() {
     item.id !== HIPERA_RITUAL_TEMPLATE_ID &&
     (
       item.name === HIPERA_RITUAL_TEMPLATE_NAME ||
-      String(item.getFlag?.(MODULE_ID, "kind") ?? "") === "ritual-template"
+      String(readFlag(item, MODULE_ID, "kind") ?? "") === "ritual-template"
     )
   ) ?? null;
 
@@ -4349,7 +4350,7 @@ async function applyHiperaTemplateWithoutContentLoss(item, template, kind, versi
   const oldModifiers = hiperaCloneTemplateData(oldSystem.modifiers);
 
   // One-time, persistent recovery point. Never replace an earlier snapshot.
-  const existingBackup = item.getFlag?.(MODULE_ID, "templateContentBackupV1");
+  const existingBackup = readFlag(item, MODULE_ID, "templateContentBackupV1");
   if (!existingBackup) {
     const backup = {
       schema: 1,
@@ -4367,7 +4368,7 @@ async function applyHiperaTemplateWithoutContentLoss(item, template, kind, versi
       uniqueId: String(oldSystem.uniqueId ?? "")
     };
     try {
-      await item.setFlag(MODULE_ID, "templateContentBackupV1", backup);
+      await writeFlag(item, MODULE_ID, "templateContentBackupV1", backup);
     } catch (error) {
       console.error("MELIAZ Bridge: migración cancelada; no se pudo guardar el respaldo de contenido.", item, error);
       return false;
@@ -4505,7 +4506,7 @@ async function repairHiperaRitualItems(actor) {
 function inferHiperaItemKind(item) {
   if (!item || item.type !== "equippableItem") return null;
 
-  const flagKind = String(item.getFlag?.(MODULE_ID, "kind") ?? item.flags?.["meliaz-bridge"]?.kind ?? "").trim().toLowerCase();
+  const flagKind = String(readFlag(item, MODULE_ID, "kind") ?? item.flags?.["meliaz-bridge"]?.kind ?? "").trim().toLowerCase();
   if (["ritual","reliquia","arma","equipo","instrumento","defensa","armadura","flora","fauna","funga","bioma","lengua"].includes(flagKind)) return flagKind;
 
   if (item.flags?.["hiperaustralis-bioma-item"]) return "bioma";
@@ -4527,7 +4528,7 @@ function inferHiperaItemKind(item) {
   if (templateId === HIPERA_ARMA_TEMPLATE_ID) return "arma";
 
   const linked = game.items?.get?.(templateId);
-  const linkedKind = String(linked?.getFlag?.(MODULE_ID, "kind") ?? "").trim().toLowerCase();
+  const linkedKind = String(readFlag(linked, MODULE_ID, "kind") ?? "").trim().toLowerCase();
   if (linkedKind === "ritual-template") return "ritual";
   if (linkedKind === "reliquia-template") return "reliquia";
 
@@ -4549,7 +4550,7 @@ function konaCompendiumPackLabel(pack) {
 }
 
 function konaCompendiumIndexKind(entry) {
-  const direct = String(entry?.flags?.[MODULE_ID]?.kind ?? entry?.flags?.["meliaz-bridge"]?.kind ?? entry?.system?.props?.hipera_tipo ?? "").trim().toLowerCase();
+  const direct = String(readFlag(entry, MODULE_ID, "kind") ?? entry?.flags?.["meliaz-bridge"]?.kind ?? entry?.system?.props?.hipera_tipo ?? "").trim().toLowerCase();
   if (direct) return direct;
   if (entry?.flags?.["hiperaustralis-bioma-item"]) return "bioma";
   if (entry?.flags?.["hiperaustralis-flora-item"]) return "flora";
@@ -4573,7 +4574,7 @@ async function addKonaCompendiumSource(canvas, actor, target, source) {
   }
 
   if (target === "territorio" && source.documentName === "JournalEntry") {
-    const refs = actor.getFlag(MODULE_ID, "biomasRefs") ?? [];
+    const refs = readFlag(actor, MODULE_ID, "biomasRefs") ?? [];
     if (!hiperaTerritoryHasCapacity(actor)) return false;
     const uuid = String(source.uuid ?? "");
     if (!uuid) return false;
@@ -4583,7 +4584,7 @@ async function addKonaCompendiumSource(canvas, actor, target, source) {
     }
     const folderName = String(source.folder?.name ?? "").trim();
     const parentFolderName = String(source.folder?.folder?.name ?? "").trim();
-    await actor.setFlag(MODULE_ID, "biomasRefs", [...refs, {
+    await writeFlag(actor, MODULE_ID, "biomasRefs", [...refs, {
       uuid, name: source.name, img: source.img || "icons/svg/book.svg",
       category: folderName, territory: parentFolderName
     }]);
@@ -4635,7 +4636,7 @@ async function addKonaCompendiumSource(canvas, actor, target, source) {
     data.flags ??= {}; data.flags[MODULE_ID] ??= {};
     data.flags[MODULE_ID].kind = "ritual";
     const occupiedRitualSlots = new Set(getKonaRitualItems(actor)
-      .map(item => Number(item.getFlag?.(MODULE_ID, "ritualSlot")) || 0)
+      .map(item => Number(readFlag(item, MODULE_ID, "ritualSlot")) || 0)
       .filter(slot => slot >= 1 && slot <= 4));
     const ritualSlot = nextKonaPrioritySlot(occupiedRitualSlots);
     if (!ritualSlot) return false;
@@ -4708,7 +4709,7 @@ function hiperaTerritoryRoot(pack) {
   ) ?? null;
 }
 function hiperaTerritoryIsRecipe(source) {
-  const type = String(source?.system?.props?.hipera_tipo ?? source?.getFlag?.(MODULE_ID,"kind") ?? source?.flags?.["meliaz-bridge"]?.kind ?? "").trim().toLocaleLowerCase("es");
+  const type = String(source?.system?.props?.hipera_tipo ?? readFlag(source, MODULE_ID, "kind") ?? source?.flags?.["meliaz-bridge"]?.kind ?? "").trim().toLocaleLowerCase("es");
   if (type === "receta" || source?.flags?.["hiperaustralis-receta-item"]) return true;
   let folder = source?.folder; const seen = new Set();
   while (folder && typeof folder === "object" && !seen.has(folder)) {
@@ -4963,8 +4964,8 @@ function openKonaCompendiumPicker(canvas, actor, target) {
 
   // Pre-check the fixed slots before opening the picker.
   if (target === "equipo" && Array.from(actor.items ?? []).filter(item =>
-    ["arma", "equipo", "defensa"].includes(String(item.getFlag?.(MODULE_ID, "kind") ?? "").toLowerCase()) &&
-    Number(item.getFlag?.(MODULE_ID, "equipoSlot")) > 0
+    ["arma", "equipo", "defensa"].includes(String(readFlag(item, MODULE_ID, "kind") ?? "").toLowerCase()) &&
+    Number(readFlag(item, MODULE_ID, "equipoSlot")) > 0
   ).length >= 4) {
     ui.notifications.warn("Equipo está completo (4 espacios).");
     return;
@@ -5039,7 +5040,7 @@ function openKonaCompendiumPicker(canvas, actor, target) {
               try {
                 index = Array.from(await pack.getIndex({ fields: [
                   "name","img","type","system.props.hipera_tipo","system.template",
-                  `flags.${MODULE_ID}.kind`,"flags.meliaz-bridge.kind",
+                  `flags.${MODULE_ID}.kind`, `flags.${LEGACY_SCOPE}.kind`, "flags.meliaz-bridge.kind",
                   "flags.hiperaustralis-equipo","flags.hiperaustralis-instrumentos",
                   "flags.hiperaustralis-armas","flags.hiperaustralis-defensas"
                 ] }) ?? []);
@@ -5162,7 +5163,7 @@ function hiperaTerritoryItems(actor) {
   return [...(actor.items ?? [])].filter(i => ["flora","fauna","funga","bioma","lengua"].includes(inferHiperaItemKind(i)));
 }
 function hiperaTerritoryEntryCount(actor) {
-  return hiperaTerritoryItems(actor).length + (actor.getFlag(MODULE_ID, "biomasRefs") ?? []).length;
+  return hiperaTerritoryItems(actor).length + (readFlag(actor, MODULE_ID, "biomasRefs") ?? []).length;
 }
 function hiperaTerritoryHasCapacity(actor) {
   if (hiperaTerritoryEntryCount(actor) < HIPERA_KONA_BOX_CAPACITY) return true;
@@ -5269,9 +5270,9 @@ async function embedHiperaItemFromDrop(canvas, actor, event) {
 
   if (kind === "ritual" && isHiperaItemEmbeddedInActor(source, actor)) {
     const occupied = new Set(getKonaRitualItems(actor)
-      .map(item => Number(item.getFlag?.(MODULE_ID, "ritualSlot")) || 0)
+      .map(item => Number(readFlag(item, MODULE_ID, "ritualSlot")) || 0)
       .filter(slot => slot >= 1 && slot <= 4));
-    const oldSlot = Number(source.getFlag?.(MODULE_ID, "ritualSlot")) || 0;
+    const oldSlot = Number(readFlag(source, MODULE_ID, "ritualSlot")) || 0;
     const slot = oldSlot >= 1 && oldSlot <= 4 ? oldSlot : nextKonaPrioritySlot(occupied);
     if (!slot) return false;
     await source.update({
@@ -5296,7 +5297,7 @@ async function embedHiperaItemFromDrop(canvas, actor, event) {
   data.flags[MODULE_ID].kind = kind;
   if (kind === "ritual") {
     const occupied = new Set(getKonaRitualItems(actor)
-      .map(item => Number(item.getFlag?.(MODULE_ID, "ritualSlot")) || 0)
+      .map(item => Number(readFlag(item, MODULE_ID, "ritualSlot")) || 0)
       .filter(slot => slot >= 1 && slot <= 4));
     const slot = nextKonaPrioritySlot(occupied);
     if (!slot) return false;
@@ -5425,11 +5426,11 @@ async function attachHiperaArmaToEquipo(actor, source) {
 
   // No normalizar ni migrar datos al equipar. Los slots legacy se respetan.
   const current = Array.from(actor.items ?? []).filter(item => {
-    const kind = String(item.getFlag?.(MODULE_ID, "kind") ?? inferHiperaItemKind(item) ?? "").toLowerCase();
-    const slot = Number(item.getFlag?.(MODULE_ID, "equipoSlot")) || 0;
+    const kind = String(readFlag(item, MODULE_ID, "kind") ?? inferHiperaItemKind(item) ?? "").toLowerCase();
+    const slot = Number(readFlag(item, MODULE_ID, "equipoSlot")) || 0;
     return ["arma", "equipo", "defensa"].includes(kind) && slot >= 1 && slot <= 4;
   });
-  const existingSlot = Number(source.getFlag?.(MODULE_ID, "equipoSlot")) || 0;
+  const existingSlot = Number(readFlag(source, MODULE_ID, "equipoSlot")) || 0;
   if (isHiperaItemEmbeddedInActor(source, actor) && existingSlot >= 1 && existingSlot <= 4) return true;
   if (current.length >= 4) {
     ui.notifications.warn("Equipo está completo (4 espacios). Retira uno antes de añadir otro.");
@@ -5440,7 +5441,7 @@ async function attachHiperaArmaToEquipo(actor, source) {
       ui.notifications.warn("Equipo está completo (4 espacios). Retira uno antes de añadir otro.");
       return false;
     }
-    const occupied = new Set(current.map(item => Number(item.getFlag?.(MODULE_ID, "equipoSlot")) || 0));
+    const occupied = new Set(current.map(item => Number(readFlag(item, MODULE_ID, "equipoSlot")) || 0));
     const slot = nextKonaPrioritySlot(occupied);
     if (!slot) return false;
     await source.update({
@@ -5452,7 +5453,7 @@ async function attachHiperaArmaToEquipo(actor, source) {
     return true;
   }
 
-  const occupied = new Set(current.map(item => Number(item.getFlag?.(MODULE_ID, "equipoSlot")) || 0));
+  const occupied = new Set(current.map(item => Number(readFlag(item, MODULE_ID, "equipoSlot")) || 0));
   const slot = nextKonaPrioritySlot(occupied);
   if (!slot) return false;
 
@@ -5501,12 +5502,12 @@ function getKonaInstrumentos(actor) {
   if (!actor?.items) return [];
   return Array.from(actor.items).filter(item => {
     if (inferHiperaItemKind(item) !== "instrumento") return false;
-    const current = String(item.getFlag?.(MODULE_ID,"sentirInstrumento") ?? "") === "1";
-    const legacy = String(item.getFlag?.(MODULE_ID,"picardiaInstrumento") ?? "") === "1";
+    const current = String(readFlag(item, MODULE_ID, "sentirInstrumento") ?? "") === "1";
+    const legacy = String(readFlag(item, MODULE_ID, "picardiaInstrumento") ?? "") === "1";
     return current || legacy;
   }).sort((a, b) => {
-    const aSlot = Number(a.getFlag?.(MODULE_ID, "sentirInstrumentoSlot")) || 99;
-    const bSlot = Number(b.getFlag?.(MODULE_ID, "sentirInstrumentoSlot")) || 99;
+    const aSlot = Number(readFlag(a, MODULE_ID, "sentirInstrumentoSlot")) || 99;
+    const bSlot = Number(readFlag(b, MODULE_ID, "sentirInstrumentoSlot")) || 99;
     if (aSlot !== bSlot) return aSlot - bSlot;
     const aSort = Number(a.sort ?? 0), bSort = Number(b.sort ?? 0);
     return aSort - bSort || String(a.name).localeCompare(String(b.name), "es");
@@ -5517,8 +5518,8 @@ async function repairKonaInstrumentoPersistence(actor) {
   if (!actor?.items) return [];
   const candidates = Array.from(actor.items).filter(item => {
     if (inferHiperaItemKind(item) !== "instrumento") return false;
-    return String(item.getFlag?.(MODULE_ID, "sentirInstrumento") ?? "") === "1" ||
-      String(item.getFlag?.(MODULE_ID, "picardiaInstrumento") ?? "") === "1";
+    return String(readFlag(item, MODULE_ID, "sentirInstrumento") ?? "") === "1" ||
+      String(readFlag(item, MODULE_ID, "picardiaInstrumento") ?? "") === "1";
   });
 
   // Reserve pre-existing valid slots before filling gaps, so a missing slot
@@ -5526,14 +5527,14 @@ async function repairKonaInstrumentoPersistence(actor) {
   // If duplicates exist, the first Item in collection order retains the slot.
   const originalHolder = new Map();
   for (const item of candidates) {
-    const slot = Number(item.getFlag?.(MODULE_ID, "sentirInstrumentoSlot")) || 0;
+    const slot = Number(readFlag(item, MODULE_ID, "sentirInstrumentoSlot")) || 0;
     if (slot >= 1 && slot <= 4 && !originalHolder.has(slot)) originalHolder.set(slot, item.id);
   }
   const claimed = new Set(originalHolder.keys());
   const updates = [];
   for (const item of candidates) {
-    const oldSlot = Number(item.getFlag?.(MODULE_ID, "sentirInstrumentoSlot")) || 0;
-    const hasCurrentMarker = String(item.getFlag?.(MODULE_ID, "sentirInstrumento") ?? "") === "1";
+    const oldSlot = Number(readFlag(item, MODULE_ID, "sentirInstrumentoSlot")) || 0;
+    const hasCurrentMarker = String(readFlag(item, MODULE_ID, "sentirInstrumento") ?? "") === "1";
     const ownsOriginalSlot = oldSlot >= 1 && oldSlot <= 4 && originalHolder.get(oldSlot) === item.id;
     const slot = ownsOriginalSlot ? oldSlot : nextKonaPrioritySlot(claimed);
     if (!slot) continue; // Preserve overflow Items; they remain embedded.
@@ -5556,7 +5557,7 @@ async function attachHiperaInstrumentoToSentir(actor, source) {
     if (alreadyAssigned) return true;
     const current = getKonaInstrumentos(actor);
     if (!hiperaBoxHasCapacity(actor, current.length, "Música / Instrumentos")) return false;
-    const used = new Set(current.map(item => Number(item.getFlag?.(MODULE_ID, "sentirInstrumentoSlot")) || 0));
+    const used = new Set(current.map(item => Number(readFlag(item, MODULE_ID, "sentirInstrumentoSlot")) || 0));
     const slot = nextKonaPrioritySlot(used);
     if (!slot) return false;
     await source.update({
@@ -5581,7 +5582,7 @@ async function attachHiperaInstrumentoToSentir(actor, source) {
   data.flags[MODULE_ID].kind = "instrumento";
   data.flags[MODULE_ID].sentirInstrumento = "1";
   const occupiedSlots = new Set(getKonaInstrumentos(actor)
-    .map(item => Number(item.getFlag?.(MODULE_ID, "sentirInstrumentoSlot")) || 0)
+    .map(item => Number(readFlag(item, MODULE_ID, "sentirInstrumentoSlot")) || 0)
     .filter(slot => slot >= 1 && slot <= 4));
   data.flags[MODULE_ID].sentirInstrumentoSlot = nextKonaPrioritySlot(occupiedSlots);
   // Keep the legacy assignment marker as an audit trail when cloning an old item.
@@ -5737,7 +5738,7 @@ function isHiperaArmorOficio(actor) {
 
 function getHiperaNequeLoadoutItem(actor, slot) {
   return actor?.items?.find?.(item =>
-    String(item.getFlag?.(MODULE_ID,"nequeSlot") ?? "") === String(slot)
+    String(readFlag(item, MODULE_ID, "nequeSlot") ?? "") === String(slot)
   ) ?? null;
 }
 
@@ -5931,8 +5932,8 @@ function installHiperaNequeLoadout(canvas, actor) {
     if (equipoTarget && canvas.contains(equipoTarget)) {
       const slot = Number(equipoTarget.dataset.haEquipoSlot);
       const item = actor.items?.find?.(candidate =>
-        ["arma", "equipo", "defensa"].includes(String(candidate.getFlag?.(MODULE_ID, "kind") ?? "").toLowerCase()) &&
-        Number(candidate.getFlag?.(MODULE_ID, "equipoSlot")) === slot
+        ["arma", "equipo", "defensa"].includes(String(readFlag(candidate, MODULE_ID, "kind") ?? "").toLowerCase()) &&
+        Number(readFlag(candidate, MODULE_ID, "equipoSlot")) === slot
       );
       if (!item && !equipoCell) return;
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
@@ -5961,8 +5962,8 @@ function installHiperaNequeLoadout(canvas, actor) {
       const key = naturaleza.dataset.haBiomasEntry ?? "";
       if (key.startsWith("ref:")) {
         const uuid = key.slice(4);
-        const current = actor.getFlag(MODULE_ID, "biomasRefs") ?? [];
-        await actor.setFlag(MODULE_ID, "biomasRefs", current.filter(entry => entry.uuid !== uuid));
+        const current = readFlag(actor, MODULE_ID, "biomasRefs") ?? [];
+        await writeFlag(actor, MODULE_ID, "biomasRefs", current.filter(entry => entry.uuid !== uuid));
       } else if (key && actor.items?.get?.(key)) {
         await actor.deleteEmbeddedDocuments("Item", [key]);
       }
@@ -5997,7 +5998,7 @@ function installHiperaBiomas(canvas, actor) {
   // Territory + is routed by the shared canvas capture listener, exactly once.
 
   const render = () => {
-    const refs = actor.getFlag(MODULE_ID, 'biomasRefs') ?? [];
+    const refs = readFlag(actor, MODULE_ID, 'biomasRefs') ?? [];
     const list = box.querySelector('.ha-biomas-list');
     const territoryItems = Array.from(actor.items ?? []).filter(item => {
       const kind = inferHiperaItemKind(item);
@@ -6105,11 +6106,11 @@ function installHiperaBiomas(canvas, actor) {
     }
     const name = String(doc.name ?? '').trim();
     if (!name) return;
-    const current = actor.getFlag(MODULE_ID, 'biomasRefs') ?? [];
+    const current = readFlag(actor, MODULE_ID, 'biomasRefs') ?? [];
     if (!hiperaTerritoryHasCapacity(actor)) return;
     const key = uuid || doc.uuid;
     if (current.some(x=>x.uuid===key)) return;
-    await actor.setFlag(MODULE_ID, 'biomasRefs', [...current, {uuid:key,name}]);
+    await writeFlag(actor, MODULE_ID, 'biomasRefs', [...current, {uuid:key,name}]);
     render();
   }, true);
 }
@@ -6310,7 +6311,7 @@ const HIPERA_ARMA_TEMPLATE_ID = "HipArmaTpl000001";
 
 function isHiperaReliquiaItem(item) {
   if (!item || item.type !== "equippableItem") return false;
-  const flagKind = String(item.getFlag?.(MODULE_ID, "kind") ?? "").trim().toLowerCase();
+  const flagKind = String(readFlag(item, MODULE_ID, "kind") ?? "").trim().toLowerCase();
   const propKind = String(item.system?.props?.hipera_tipo ?? "").trim().toLowerCase();
   return flagKind === "reliquia" || propKind === "reliquia";
 }
@@ -6416,7 +6417,7 @@ function getHiperaReliquiaTemplate() {
     item?.type === "_equippableItemTemplate" &&
     (
       item.name === HIPERA_RELIQUIA_TEMPLATE_NAME ||
-      String(item.getFlag?.(MODULE_ID, "kind") ?? "") === "reliquia-template"
+      String(readFlag(item, MODULE_ID, "kind") ?? "") === "reliquia-template"
     )
   ) ?? null;
 }
@@ -6483,7 +6484,7 @@ async function ensureHiperaReliquiaTemplate() {
   if (stable && stable.type !== "_equippableItemTemplate") {
     const ours =
       stable.name === HIPERA_RELIQUIA_TEMPLATE_NAME ||
-      String(stable.getFlag?.(MODULE_ID, "kind") ?? "").startsWith("reliquia");
+      String(readFlag(stable, MODULE_ID, "kind") ?? "").startsWith("reliquia");
 
     if (ours && game.user?.isGM) {
       await stable.delete({render: false});
@@ -6632,19 +6633,19 @@ function installKonaReliquiaItems(canvas, actor) {
 const konaDescendienteFlagInit = new Map();
 
 function isKonaDescendiente(actor) {
-  const persisted = actor?.getFlag?.(MODULE_ID, "descendiente");
+  const persisted = readFlag(actor, MODULE_ID, "descendiente");
   if (typeof persisted === "boolean") return persisted;
   return Boolean(Number(actor?.system?.props?.descendiente ?? 0));
 }
 
 function ensureKonaDescendienteFlag(actor) {
   if (!actor?.uuid) return Promise.resolve(false);
-  const persisted = actor.getFlag?.(MODULE_ID, "descendiente");
+  const persisted = readFlag(actor, MODULE_ID, "descendiente");
   if (typeof persisted === "boolean") return Promise.resolve(persisted);
   if (konaDescendienteFlagInit.has(actor.uuid)) return konaDescendienteFlagInit.get(actor.uuid);
 
   const legacyValue = Boolean(Number(actor.system?.props?.descendiente ?? 0));
-  const migration = Promise.resolve(actor.setFlag(MODULE_ID, "descendiente", legacyValue))
+  const migration = Promise.resolve(writeFlag(actor, MODULE_ID, "descendiente", legacyValue))
     .then(() => legacyValue)
     .catch(error => {
       konaDescendienteFlagInit.delete(actor.uuid);
@@ -6674,7 +6675,7 @@ function hiperaKizuamunKey(actor,canvas) {
 function applyKonaKizuamunLock(canvas,actor) {
   const input=hiperaKizuamunInput(canvas);
   if(!input || !hiperaKizuamunKey(actor,canvas)) return;
-  input.readOnly=!actor.isOwner || (Boolean(actor.getFlag?.(MODULE_ID,"capacidadesLocked")) && !kawin.active(actor));
+  input.readOnly=!actor.isOwner || (Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked")) && !kawin.active(actor));
   input.title=input.readOnly ? "Kizuamün · revisar en Kawín" : "Tu misión en la vida";
   input.setAttribute("data-tooltip",input.title);
 }
@@ -6692,8 +6693,8 @@ async function hiperaKawinRepairArmor(actor,canvas) {
     const applied=await queueKonaActorMutation(actor,async()=>{
       const current=getHiperaNequeLoadoutItem(actor,"armadura");
       if(!hiperaKawinAllowed(actor)||current?.id!==armor.id||!hiperaArmorInutilizada(actor,current))return false;
-      if(current.getFlag?.(MODULE_ID,"armaduraInutilizada"))await current.unsetFlag(MODULE_ID,"armaduraInutilizada");
-      if(actor.getFlag?.(MODULE_ID,"armaduraAveriada"))await actor.unsetFlag(MODULE_ID,"armaduraAveriada");
+      if(readFlag(current, MODULE_ID, "armaduraInutilizada"))await deleteFlag(current, MODULE_ID, "armaduraInutilizada");
+      if(readFlag(actor, MODULE_ID, "armaduraAveriada"))await deleteFlag(actor, MODULE_ID, "armaduraAveriada");
       return !hiperaArmorInutilizada(actor,current);
     });
     if(applied){renderHiperaNequeLoadout(canvas,actor);ui.notifications.info("Armadura reparada.");}
@@ -6704,7 +6705,7 @@ async function hiperaKawinRepairArmor(actor,canvas) {
 function installKonaKawin(canvas,actor) {
   canvas.querySelector(".ha-kawin-button")?.remove();
   if(!kawin.isKona(actor))return;
-  const locked=Boolean(actor.getFlag?.(MODULE_ID,"capacidadesLocked"));
+  const locked=Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
   const active=kawin.active(actor), editable=actor.isOwner&&(!locked||active);
   canvas.classList.toggle("ha-kawin-active",active);
   applyKonaKizuamunLock(canvas,actor);
@@ -6826,7 +6827,7 @@ function installKonaSheetControls(application, html) {
         return;
       }
 
-      const current = Boolean(actor.getFlag?.(MODULE_ID, "exaltarPrepared"));
+      const current = Boolean(readFlag(actor, MODULE_ID, "exaltarPrepared"));
       const newen = Number(actor.system?.props?.newen ?? 0);
       if (!current && (!Number.isFinite(newen) || newen < 1)) {
         ui.notifications.warn("MELIAZ: no tienes Newen para preparar Exaltar.");
@@ -6846,10 +6847,10 @@ function installKonaSheetControls(application, html) {
         }
 
         if (current) {
-          await actor.unsetFlag(MODULE_ID, "exaltarPrepared");
+          await deleteFlag(actor, MODULE_ID, "exaltarPrepared");
           ui.notifications.info("MELIAZ: Exaltar cancelado.");
         } else {
-          await actor.setFlag(MODULE_ID, "exaltarPrepared", true);
+          await writeFlag(actor, MODULE_ID, "exaltarPrepared", true);
           ui.notifications.info("MELIAZ: Exaltar preparado · +1 a la próxima acción ordinaria.");
         }
         applyKonaExaltarState(canvas, actor);
@@ -6899,7 +6900,7 @@ function installKonaSheetControls(application, html) {
     // Stop CSB bubble listeners from persisting a stale form snapshot afterward.
     event.stopPropagation();
     event.stopImmediatePropagation();
-    const locked = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+    const locked = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
     if (!actor.isOwner || (locked && !(propKey === "auspicio" && isKonaDescendiente(actor) && game.user?.isGM))) { event.preventDefault(); return; }
 
     const value = String(select.value ?? "").trim();
@@ -6982,7 +6983,7 @@ function installKonaSheetControls(application, html) {
       event.stopPropagation();
       event.stopImmediatePropagation();
 
-      const current = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+      const current = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
 
       await queueKonaActorMutation(actor, async () => {
         await actor.update(
@@ -7001,7 +7002,7 @@ function installKonaSheetControls(application, html) {
       event.stopPropagation();
       event.stopImmediatePropagation();
 
-      const locked = Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked"));
+      const locked = Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked"));
       if (locked) return;
 
       // Finish legacy migration before toggling to avoid a late default flag overwriting the click.
@@ -7026,12 +7027,12 @@ function installKonaSheetControls(application, html) {
           console.warn("MELIAZ Bridge: no se pudo actualizar la copia CSB de Descendiente.", error);
         }
         // Write the canonical flag last, outside CSB's template-managed system.props.
-        await actor.setFlag(MODULE_ID, "descendiente", nextDescendiente);
+        await writeFlag(actor, MODULE_ID, "descendiente", nextDescendiente);
       });
       setKonaCsbInputValue(canvas, "auspicio", auspicio, false);
       applyKonaDescendienteState(canvas, actor);
       applyKonaManifestState(canvas, actor);
-      syncKonaCreationChoices(canvas, actor, Boolean(actor.getFlag?.(MODULE_ID, "capacidadesLocked")));
+      syncKonaCreationChoices(canvas, actor, Boolean(readFlag(actor, MODULE_ID, "capacidadesLocked")));
       return;
     }
 
@@ -7046,7 +7047,7 @@ function installKonaSheetControls(application, html) {
         return;
       }
 
-      const current = Boolean(actor.getFlag?.(MODULE_ID, "exaltarPrepared"));
+      const current = Boolean(readFlag(actor, MODULE_ID, "exaltarPrepared"));
       const newen = Number(actor.system?.props?.newen ?? 0);
       if (!current && (!Number.isFinite(newen) || newen < 1)) {
         ui.notifications.warn("MELIAZ: no tienes Newen para preparar Exaltar.");
@@ -7063,10 +7064,10 @@ function installKonaSheetControls(application, html) {
       }
 
       if (current) {
-        await actor.unsetFlag(MODULE_ID, "exaltarPrepared");
+        await deleteFlag(actor, MODULE_ID, "exaltarPrepared");
         ui.notifications.info("MELIAZ: Exaltar cancelado.");
       } else {
-        await actor.setFlag(MODULE_ID, "exaltarPrepared", true);
+        await writeFlag(actor, MODULE_ID, "exaltarPrepared", true);
         ui.notifications.info("MELIAZ: Exaltar preparado · +1 a la próxima acción ordinaria.");
       }
       applyKonaExaltarState(canvas, actor);
@@ -7088,8 +7089,8 @@ function installKonaSheetControls(application, html) {
         if (active > 0) {
           await clearManifestacion(actor.uuid);
         } else {
-          if (actor.getFlag?.(MODULE_ID, "exaltarPrepared")) {
-            await actor.unsetFlag(MODULE_ID, "exaltarPrepared");
+          if (readFlag(actor, MODULE_ID, "exaltarPrepared")) {
+            await deleteFlag(actor, MODULE_ID, "exaltarPrepared");
             applyKonaExaltarState(canvas, actor);
           }
           await activateManifestacion(actor.uuid);
@@ -7650,7 +7651,7 @@ async function cleanLegacyHiperaGameplayActor(actor) {
     if (flagName === "hiperaustralis" || flagName.startsWith("hiperaustralis-")) {
       const sanitizedFlag = sanitizeHiperaTree(flags[flagName], true);
       buildHiperaTreeUpdateChanges(`flags.${flagName}`, flags[flagName], sanitizedFlag, changes);
-    } else if (flagName === MODULE_ID && flags[flagName]?.mascotaPortrait) {
+    } else if (flagName === MODULE_ID && readFlag(actor, MODULE_ID, "mascotaPortrait")) {
       const portrait = flags[flagName].mascotaPortrait;
       const cleanedPortrait = sanitizeHiperaTree(portrait, true);
       buildHiperaTreeUpdateChanges(`flags.${MODULE_ID}.mascotaPortrait`, portrait, cleanedPortrait, changes);
@@ -7689,7 +7690,7 @@ async function sanitizeHiperaDocument(document, basePath = "") {
     const cleanFlag = sanitizeHiperaTree(flag, true);
     buildHiperaTreeUpdateChanges(`flags.${flagName}`, flag, cleanFlag, changes);
   }
-  if (document.flags?.[MODULE_ID]?.mascotaPortrait) {
+  if (document.flags?.[MODULE_ID]?.mascotaPortrait && readFlag(document, MODULE_ID, "mascotaPortrait")) {
     const portrait = document.flags[MODULE_ID].mascotaPortrait;
     buildHiperaTreeUpdateChanges(`flags.${MODULE_ID}.mascotaPortrait`, portrait, sanitizeHiperaTree(portrait, true), changes);
   }
@@ -8377,7 +8378,7 @@ Hooks.on("renderActorSheet", (application, html) => {
 Hooks.on("preCreateItem", (item, data) => {
   if (item?.type !== "equippableItem") return;
 
-  const rawKind = String(data?.flags?.[MODULE_ID]?.kind ?? "").trim().toLowerCase();
+  const rawKind = String(readFlag(data, MODULE_ID, "kind") ?? "").trim().toLowerCase();
   const rawPropKind = String(data?.system?.props?.hipera_tipo ?? "").trim().toLowerCase();
   const ritualish = rawKind === "ritual" || rawPropKind === "ritual" || item.name === HIPERA_RITUAL_SAMPLE_NAME;
   const reliquiaish = rawKind === "reliquia" || rawPropKind === "reliquia";
@@ -9091,15 +9092,15 @@ function hiperaIntercambioWeapon(item) {
   return item ? {id:item.id,name:String(item.name ?? ""),quiebre:String(item.system?.props?.quiebre ?? "").trim()} : null;
 }
 function hiperaRivalDefenses(actor){
-  return Array.from(actor?.items??[]).filter(item=>inferHiperaItemKind(item)==="defensa"&&!item.getFlag?.(MODULE_ID,"rivalDefenseBroken"));
+  return Array.from(actor?.items??[]).filter(item=>inferHiperaItemKind(item)==="defensa"&&!readFlag(item, MODULE_ID, "rivalDefenseBroken"));
 }
 async function applyRivalDefenseBreakLocal(actorUuid,itemId){
   const actor=await fromUuid(actorUuid);
   if(!actor||actor.documentName!=="Actor")return {ok:false,message:"No se encontró el Rival."};
   const item=actor.items?.get?.(itemId);
   if(!item||inferHiperaItemKind(item)!=="defensa")return {ok:false,message:"La Defensa ya no está disponible."};
-  if(item.getFlag?.(MODULE_ID,"rivalDefenseBroken"))return {ok:false,message:"Esa Defensa ya está rota."};
-  await item.setFlag(MODULE_ID,"rivalDefenseBroken",true);
+  if(readFlag(item, MODULE_ID, "rivalDefenseBroken"))return {ok:false,message:"Esa Defensa ya está rota."};
+  await writeFlag(item, MODULE_ID, "rivalDefenseBroken",true);
   return {ok:true,actorUuid,itemId,itemName:String(item.name??"Defensa"),actorName:getActorDisplayName(actor)};
 }
 async function resolveRivalQuiebreGM(actorUuid){
@@ -9141,7 +9142,7 @@ function hiperaIntercambioLine(context) {
     (context.weapon ? " · " + escapeHiperaHtml(context.weapon.name) : "") + "</p>";
 }
 function hiperaArmorInutilizada(actor, item) {
-  return Boolean(item && (item.getFlag?.(MODULE_ID,"armaduraInutilizada") || actor.getFlag?.(MODULE_ID,"armaduraAveriada")));
+  return Boolean(item && (readFlag(item, MODULE_ID, "armaduraInutilizada") || readFlag(actor, MODULE_ID, "armaduraAveriada")));
 }
 async function hiperaOfferArmor(action, face, message) {
   if (face !== 1 || !action?.intercambio || !message || action.state !== "resolving" || action.ownerUserId !== game.user.id || action.armorDecision) return null;
@@ -9162,7 +9163,7 @@ async function hiperaOfferArmor(action, face, message) {
     action.armorDecision="not-applied"; return null;
   }
   try {
-    await current.setFlag(MODULE_ID,"armaduraInutilizada",true);
+    await writeFlag(current, MODULE_ID, "armaduraInutilizada",true);
   } catch(err) {
     action.armorDecision="error";
     ui.notifications.error("MELIAZ: no se confirmó la inutilización. No dar la Herida por evitada.");
@@ -9207,10 +9208,10 @@ function hiperaLanguagesPlan(text) {
   return update;
 }
 function hiperaLanguagesSnapshot(actor) {
-  return JSON.stringify({native:Array.from({length:4},(_,i)=>actor.system?.props?.["lengua_"+(i+1)]??""),extra:actor.getFlag?.(MODULE_ID,"lenguasExtraV1")??[]});
+  return JSON.stringify({native:Array.from({length:4},(_,i)=>actor.system?.props?.["lengua_"+(i+1)]??""),extra:readFlag(actor, MODULE_ID, "lenguasExtraV1")??[]});
 }
 async function hiperaLanguagesDialog(actor,canvas) {
-  const current=hiperaLanguagesRead(actor.system?.props,actor.getFlag?.(MODULE_ID,"lenguasExtraV1"));
+  const current=hiperaLanguagesRead(actor.system?.props,readFlag(actor, MODULE_ID, "lenguasExtraV1"));
   if(!current){ui.notifications.warn("MELIAZ: revisar datos de Lenguas; no se han modificado.");return;}
   const snapshot=hiperaLanguagesSnapshot(actor),editable=Boolean(actor.isOwner);
   let result;
@@ -9287,7 +9288,7 @@ function hiperaCodePlan(raw,props,index,request){
 }
 async function hiperaCodeDialog(actor,index,canvas){
   if(!actor?.isOwner)return;
-  const raw=actor.getFlag(MODULE_ID,"codigosV1"),slots=hiperaCodeRead(raw),props=actor.system?.props,cap=hiperaCodeCap(props);
+  const raw=readFlag(actor, MODULE_ID, "codigosV1"),slots=hiperaCodeRead(raw),props=actor.system?.props,cap=hiperaCodeCap(props);
   if(!slots||!cap){ui.notifications.warn("MELIAZ: revisar datos de Códigos.");return;}
   const current=slots[index],families=hiperaCodeFamilies(props);
   const options=families.map(f=>'<option value="'+escapeHiperaHtml(f)+'">'+escapeHiperaHtml(f)+'</option>').join("");
@@ -9306,11 +9307,11 @@ async function hiperaCodeDialog(actor,index,canvas){
   await queueKonaActorMutation(actor,async()=>{
     if(!actor.isOwner)return;
     if(request.mode==="replace"&&!kawin.active(actor)){ui.notifications.warn("Cierra el registro: la sustitución de Códigos requiere Kawín activo.");return;}
-    const latest=actor.getFlag(MODULE_ID,"codigosV1");
+    const latest=readFlag(actor, MODULE_ID, "codigosV1");
     if(JSON.stringify(hiperaCodeRead(latest))!==JSON.stringify(slots)){ui.notifications.warn("MELIAZ: Códigos cambiaron; reabre el registro.");return;}
     const result=hiperaCodePlan(latest,actor.system?.props,index,{...request,id:foundry.utils.randomID()});
     if(!result.ok){ui.notifications.warn(result.error);return;}
-    await actor.setFlag(MODULE_ID,"codigosV1",result.slots);
+    await writeFlag(actor, MODULE_ID, "codigosV1",result.slots);
     installHiperaCodes(canvas,actor);
   });
 }
@@ -9319,7 +9320,7 @@ function hiperaNextCodeSlot(slots,cap){
 }
 function installHiperaCodes(canvas,actor){
   if(!canvas?.classList.contains("ha-kona-experimental-sheet"))return;
-  const slots=hiperaCodeRead(actor.getFlag?.(MODULE_ID,"codigosV1")),cap=hiperaCodeCap(actor.system?.props);
+  const slots=hiperaCodeRead(readFlag(actor, MODULE_ID, "codigosV1")),cap=hiperaCodeCap(actor.system?.props);
   const used=slots?.filter(Boolean).length??0;
   const next=hiperaNextCodeSlot(slots,cap);
   for(let i=0;i<4;i++){
@@ -9424,7 +9425,7 @@ async function startAction(actorUuid, capKey, intercambio = null) {
   let selfExaltar = false;
   let selfExaltarNewenBefore = null;
   let selfExaltarNewenAfter = null;
-  const exaltarPrepared = Boolean(actor.getFlag?.(MODULE_ID, "exaltarPrepared"));
+  const exaltarPrepared = Boolean(readFlag(actor, MODULE_ID, "exaltarPrepared"));
 
   if (!useManifestacion && exaltarPrepared) {
     const newen = Number(actor.system?.props?.newen ?? 0);
@@ -9433,7 +9434,7 @@ async function startAction(actorUuid, capKey, intercambio = null) {
       selfExaltarNewenBefore = newen;
       selfExaltarNewenAfter = newen - 1;
     } else {
-      try { await actor.unsetFlag(MODULE_ID, "exaltarPrepared"); } catch (err) {}
+      try { await deleteFlag(actor, MODULE_ID, "exaltarPrepared"); } catch (err) {}
       ui.notifications.warn("MELIAZ: Exaltar preparado fue cancelado porque ya no queda Newen.");
     }
   }
@@ -9569,7 +9570,7 @@ async function startAction(actorUuid, capKey, intercambio = null) {
   if (selfExaltar) {
     try {
       await actor.update({ "system.props.newen": selfExaltarNewenAfter });
-      await actor.unsetFlag(MODULE_ID, "exaltarPrepared");
+      await deleteFlag(actor, MODULE_ID, "exaltarPrepared");
       if (actor?.sheet?.rendered) actor.sheet.render(false);
     } catch (err) {
       console.error("MELIAZ Bridge: no pude consumir Exaltar preparado.", err);
@@ -9724,17 +9725,17 @@ async function handleDocumentClick(event) {
     const exchangeMessageId = pesoButton.dataset.exchangeMessage;
     if (exchangeMessageId) {
       const msg = game.messages.get(exchangeMessageId);
-      const state = msg?.getFlag(MODULE_ID,"action");
+      const state = readFlag(msg, MODULE_ID, "action");
       if (!state?.intercambio || state.ownerUserId !== game.user.id || state.targetActorUuid !== actorUuid ||
           state.intercambioResult?.loss !== 1 || state.pesoClaimed || pesoButton.disabled) return;
       pesoButton.disabled = true;
-      await msg.update({[`flags.${MODULE_ID}.action.pesoClaimed`]:true});
+      await updateAction(msg, MODULE_ID, {[`flags.${MODULE_ID}.action.pesoClaimed`]:true});
       const result = await requestPesoLoss(actorUuid,1);
       if (result?.ok) {
         const receipt=`Peso del Rival: ${result.before} → ${result.after}${Number(result.after)===0 ? " · Incapacitado" : ""}`;
         const card=String(msg.content??"").replace(/<button\b[^>]*data-exchange-message="[^"]+"[^>]*>[\s\S]*?<\/button>/,`<strong>${receipt}</strong>`);
-        const copied=String(msg.getFlag(MODULE_ID,"copyText")??"");
-        await msg.update({content:card,[`flags.${MODULE_ID}.copyText`]:copied+"\n"+receipt,[`flags.${MODULE_ID}.action.pesoApplied`]:{before:result.before,after:result.after}});
+        const copied=String(readFlag(msg, MODULE_ID, "copyText")??"");
+        await updateAction(msg, MODULE_ID, {content:card,[`flags.${MODULE_ID}.copyText`]:copied+"\n"+receipt,[`flags.${MODULE_ID}.action.pesoApplied`]:{before:result.before,after:result.after}});
         pesoButton.textContent=receipt;
       } else {
         ui.notifications.warn("MELIAZ: aplicación no confirmada. Revisar con Voz del Mundo antes de repetir.");
@@ -9761,7 +9762,7 @@ async function handleDocumentClick(event) {
 
     const messageId = copyButton.dataset.messageId;
     const message = messageId ? game.messages.get(messageId) : null;
-    const copyText = message?.getFlag(MODULE_ID, "copyText");
+    const copyText = readFlag(message, MODULE_ID, "copyText");
 
     if (!copyText) {
       ui.notifications.warn("MELIAZ: no encuentro texto limpio para copiar.");
@@ -9887,7 +9888,7 @@ function getPendingMessagesForRival(rival) {
   const rivalActorId = rival?.id ?? null;
 
   return (game.messages?.contents ?? []).filter(message => {
-    const data = message.getFlag?.(MODULE_ID, "action");
+    const data = readFlag(message, MODULE_ID, "action");
     if (data?.state !== "pending") return false;
 
     const sameUuid = Boolean(rivalActorUuid && data?.targetActorUuid === rivalActorUuid);
@@ -9936,7 +9937,7 @@ async function refreshPendingActionMessage(action) {
         <p><em>Sin intervención, se resuelve en 10 segundos.</em></p>
       `;
 
-  await message.update({
+  await updateAction(message, MODULE_ID, {
     content: `
       <div>
         <h3>${action.intercambio ? "MELIAZ · RESOLVER INTERCAMBIO" : "MELIAZ · PRUEBA DE AZAR"} ${action.useManifestacion ? "CON MANIFESTACIÓN" : "PENDIENTE"}</h3>
@@ -10110,7 +10111,7 @@ async function hiperaOfferTorcer(action, naturalFace, message) {
   if (!actor?.isOwner || !hiperaCanTorcer(naturalFace,Number(actor.system?.props?.newen),action)) return naturalFace;
   const outcome = action.intercambio ? hiperaIntercambioOutcome(naturalFace).label : (naturalFace === 1 ? "DESASTRE" : "FALLO");
   const destination = action.intercambio ? "EMPATE" : "FALLO";
-  await message.update({content:"<div><h3>"+(action.intercambio?"MELIAZ · RESOLVER INTERCAMBIO · RESULTADO NATURAL":"MELIAZ · PRUEBA DE AZAR · RESULTADO NATURAL")+"</h3><p>Azar: "+naturalFace+" · "+outcome+"</p><p>Decisión de Torcer pendiente. No aplicar consecuencias todavía.</p></div>",
+  await updateAction(message, MODULE_ID, {content:"<div><h3>"+(action.intercambio?"MELIAZ · RESOLVER INTERCAMBIO · RESULTADO NATURAL":"MELIAZ · PRUEBA DE AZAR · RESULTADO NATURAL")+"</h3><p>Azar: "+naturalFace+" · "+outcome+"</p><p>Decisión de Torcer pendiente. No aplicar consecuencias todavía.</p></div>",
     [`flags.${MODULE_ID}.action.naturalRollTotal`]:naturalFace, [`flags.${MODULE_ID}.action.state`]:"torcer-pending"});
   let yes = false;
   try {
@@ -10119,9 +10120,9 @@ async function hiperaOfferTorcer(action, naturalFace, message) {
       yes:{label:"TORCER"},no:{label:"Conservar resultado"},rejectClose:false,modal:true});
   } catch (err) { console.warn("MELIAZ: Torcer cancelado",err); }
   const before=Number(actor.system?.props?.newen);
-  if (!yes || !actor.isOwner || !hiperaCanTorcer(naturalFace,before,action) || message.getFlag?.(MODULE_ID,"action")?.torcerClaimed) return naturalFace;
+  if (!yes || !actor.isOwner || !hiperaCanTorcer(naturalFace,before,action) || readFlag(message, MODULE_ID, "action")?.torcerClaimed) return naturalFace;
   // Keep a distinct record: Prestar ropa remains a separate intervention.
-  await message.update({[`flags.${MODULE_ID}.action.torcerClaimed`]:true});
+  await updateAction(message, MODULE_ID, {[`flags.${MODULE_ID}.action.torcerClaimed`]:true});
   try { await actor.update({"system.props.newen":before-1}); }
   catch (err) { ui.notifications.error("MELIAZ: no se confirmó el gasto de Torcer. Revisar Newén."); throw err; }
   action.torcer={naturalFace,finalFace:2,newenBefore:before,newenAfter:before-1};
@@ -10290,7 +10291,7 @@ async function resolveAction(action, { alreadyClaimed = false } = {}) {
       armorResult ? armorResult.name + " · Inutilizada. Herida evitada; desgaste no evitado." : null
     ].filter(Boolean).join("\n");
 
-    await message.update({
+    await updateAction(message, MODULE_ID, {
       content: `
         <div>
           <h3>${action.intercambio ? "MELIAZ · RESOLVER INTERCAMBIO" : "MELIAZ · PRUEBA DE AZAR"}</h3>

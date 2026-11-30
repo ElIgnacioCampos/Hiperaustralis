@@ -1,13 +1,14 @@
+import {readFlag, D3_SCOPE} from "./flag-compat.js";
 /* MELIAZ LAB D3 — no coactivation with stable Bridge or the legacy LAB package. */
 if (game.modules?.get("meliaz-bridge")?.active || game.modules?.get("meliaz-bridge-lab")?.active) {
   console.error("MELIAZ LAB D3: BLOQUEADO. Desactiva Bridge estable y LAB original; no se registró ningún hook.");
 } else {
 /*
  * Hiperaustralis · MELIAZ Bridge — Kona full-body token icon bank (D3 clone)
- * Data flags retain the legacy namespace; image files belong to the D3 package.
+ * Data reads retain legacy compatibility; writes and assets belong to D3.
  * 52 source PNGs are preserved; 40 derived WebP images are currently registered in the active bank.
  */
-const KONA_TOKEN_ICON_MODULE_ID = "meliaz-bridge-lab";
+const KONA_TOKEN_ICON_MODULE_ID = D3_SCOPE;
 const KONA_TOKEN_ICON_PACKAGE_ID = "meliaz-bridge-lab-d3";
 const KONA_TOKEN_ICON_EXCLUDED_IDS = Object.freeze([]); // La selección activa se define por los 40 registros del banco; los 52 PNG originales se conservan.
 const KONA_TOKEN_ICON_BANK = Object.freeze([
@@ -301,8 +302,8 @@ function konaTokenIconIsGenerationLocked(actor) {
   // El candado canónico de la hoja controla capacidades y generación Kona.
   // La bandera específica antigua se conserva solo como compatibilidad de lectura.
   return Boolean(
-    actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, "capacidadesLocked") ||
-    actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_LOCK)
+    readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, "capacidadesLocked") ||
+    readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_LOCK)
   );
 }
 
@@ -377,7 +378,7 @@ function konaTokenIconChooseInitial(actor) {
 }
 
 function konaTokenIconChooseReroll(actor) {
-  const currentId = actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
+  const currentId = readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
   const officeKey = konaTokenIconActorOffice(actor);
   const officePool = officeKey
     ? KONA_TOKEN_ICON_BANK.filter(record => record.officeKey === officeKey && record.id !== currentId)
@@ -403,11 +404,11 @@ function konaTokenIconPrototypeSrc(actor) {
 // Read-only compatibility resolver for actors whose saved portrait/token path
 // still points to the parent package. Never writes Actor data during sheet render.
 function konaTokenIconPreviewSrc(actor) {
-  const selectedId = actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
+  const selectedId = readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
   const selected = KONA_TOKEN_ICON_BANK.find(record => record.id === selectedId);
   if (selected) return selected.src;
   const stored = String(
-    actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ??
+    readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ??
     actor?.img ?? ""
   ).trim();
   const match = stored.match(/(?:^|\/)(PJ-\d+)\.webp(?:[?#].*)?$/i);
@@ -443,8 +444,8 @@ async function konaTokenIconApply(actor, record, { tokenDoc = null, mode = "cult
   };
   const actorImg = String(actor?.img ?? actor?._source?.img ?? "").trim();
   const prototypeSrc = konaTokenIconPrototypeSrc(actor);
-  const previousPath = String(actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ?? "");
-  const previousId = actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
+  const previousPath = String(readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ?? "");
+  const previousId = readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
   const needsActorUpdate = actorImg !== record.src || prototypeSrc !== record.src || previousPath !== record.src || previousId !== record.id;
   if (needsActorUpdate) await actor.update(update, { render: false });
 
@@ -469,8 +470,8 @@ async function konaTokenIconApply(actor, record, { tokenDoc = null, mode = "cult
 
 async function konaTokenIconEnsure(actor, tokenDoc = null) {
   if (!game.user?.isGM || !konaTokenIconIsKonaPJ(actor)) return false;
-  const previousPath = String(actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ?? "");
-  const previousId = actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
+  const previousPath = String(readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ?? "");
+  const previousId = readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
   if (previousPath) {
     const selected = KONA_TOKEN_ICON_BANK.find(record => record.id === previousId);
     if (!selected) return false;
@@ -480,7 +481,7 @@ async function konaTokenIconEnsure(actor, tokenDoc = null) {
     if (actorImg === selected.src && protoSrc === selected.src && (!tokenDoc || tokenSrc === selected.src)) return true;
     return konaTokenIconApply(actor, selected, {
       tokenDoc,
-      mode: actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, "konaTokenIconMode") ?? "culture-office",
+      mode: readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, "konaTokenIconMode") ?? "culture-office",
       forceSync: true
     });
   }
@@ -493,8 +494,8 @@ async function konaTokenIconReconcileActor(actor) {
   if (konaTokenIconIsGenerationLocked(actor)) return;
   const selected = konaTokenIconChooseInitial(actor);
   if (!selected) return;
-  const currentId = actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
-  const currentPath = String(actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ?? "");
+  const currentId = readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
+  const currentPath = String(readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ?? "");
   const actorImg = String(actor?.img ?? actor?._source?.img ?? "").trim();
   const prototypeSrc = konaTokenIconPrototypeSrc(actor);
   if (selected.id === currentId && selected.src === currentPath && actorImg === selected.src && prototypeSrc === selected.src) return;
@@ -652,7 +653,7 @@ function konaTokenIconInstallSheetRefresh(application, html) {
       // Si está activo, no hacer nada ni mostrar una notificación.
       if (konaTokenIconIsGenerationLocked(actor)) return;
       try {
-        const currentId = actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
+        const currentId = readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
         const record = currentId ? konaTokenIconChooseReroll(actor) : konaTokenIconChooseInitial(actor);
         const applied = await konaTokenIconApply(actor, record, { mode: currentId ? "sheet-reroll" : "sheet-initial" });
         if (applied) { image.src = record.src; ui.notifications?.info?.("MELIAZ: token actualizado y sincronizado."); }
@@ -665,7 +666,7 @@ function konaTokenIconInstallSheetRefresh(application, html) {
 
   const current = konaTokenIconPreviewSrc(actor);
   const previewImage = display.querySelector(".ha-kona-token-preview");
-  const isLocked = Boolean(actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_LOCK));
+  const isLocked = Boolean(readFlag(actor, KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_LOCK));
   if (previewImage) {
     previewImage.classList.toggle("ha-kona-token-locked", isLocked);
     previewImage.title = isLocked ? "Token bloqueado: desbloquea la selección automática para cambiarlo" : "Pasa el cursor y haz clic para elegir otro token Kona";

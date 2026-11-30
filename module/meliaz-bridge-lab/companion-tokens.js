@@ -1,10 +1,11 @@
+import {readFlag, D3_SCOPE, DELETED} from "./flag-compat.js";
 /* LAB companion tokens: presentation only, no new combat action or resource. */
 export function createCompanionTokens({moduleId, getLink}) {
   const FLAG='companionTokenV1', SOURCE='companionSourceV1', queues=new Map();
   const pathBudgetMs=1500; // bounded search, no polling or teleport fallback
   const values=c=>Array.from(c??[]);
   const activeGM=()=>globalThis.game?.user?.isGM && values(game.users).filter(u=>u.active&&u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0]?.id===game.user.id;
-  const tag=t=>t?.getFlag?.(moduleId,FLAG);
+  const tag=t=>readFlag(t, moduleId, FLAG);
   const isKona=a=>{const p=a?.system?.props;return a?.type==='character'&&p&&String(p.oficio??'').trim()&&['temple','picardia','neque'].every(k=>p[k]!==null&&p[k]!==''&&Number.isFinite(Number(p[k])))&&Number.isFinite(Number(p.sentir??p.onda))&&values(game.users).some(u=>!u.isGM&&a.testUserPermission?.(u,'OWNER'))&&!['HipRivalTpl00001','HipCriatTpl00001','HipAnimalTpl00001','HipObstTpl00001','HipCreatureTpl01','HipObstacTpl0001'].includes(a.system?.template);};
   const isSource=a=>a?.documentName==='Actor'&&['HipCriatTpl00001','HipAnimalTpl00001','HipCreatureTpl01'].includes(a.system?.template)&&!isKona(a);
   const managed=(scene,id)=>values(scene?.tokens).filter(t=>tag(t)?.ownerTokenId===id);
@@ -61,10 +62,10 @@ export function createCompanionTokens({moduleId, getLink}) {
     const src=await fromUuid(uuid);if(!isSource(src))return null;
     if(!src.pack&&game.actors?.get?.(src.id)===src)return src;
     if(!src.pack)return null; // never turn a synthetic token into a base actor
-    const existing=values(game.actors).find(a=>a.getFlag?.(moduleId,SOURCE)?.uuid===uuid&&isSource(a));
+    const existing=values(game.actors).find(a=>readFlag(a, moduleId, SOURCE)?.uuid===uuid&&isSource(a));
     if(existing)return existing;
     const data=src.toObject();delete data._id;delete data._stats;data.folder=null;data.ownership={default:0};
-    data.flags??={};data.flags[moduleId]??={};delete data.flags[moduleId].mascotaPortrait;
+    data.flags??={};data.flags[moduleId]??={};if(moduleId===D3_SCOPE)data.flags[moduleId].mascotaPortrait=DELETED;else delete data.flags[moduleId].mascotaPortrait;
     data.flags[moduleId][SOURCE]={uuid};
     return CONFIG.Actor.documentClass.create(data);
   }

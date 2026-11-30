@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 PACKAGE_ID = "meliaz-bridge-lab-d3"
-VERSION = "0.24.206-lab.6.25.4-core5-d3.3"
+VERSION = "0.24.206-lab.6.25.4-core5-d3.4"
 PARENT_ID = "meliaz-bridge-lab"
 PARENT_VERSION = "0.24.206-lab.6.25.4-core5"
 
@@ -53,6 +53,8 @@ def main():
         "d3_namespace_contract": {
             "package_id": PACKAGE_ID,
             "legacy_data_namespace": PARENT_ID,
+            "active_data_namespace": PACKAGE_ID,
+            "legacy_data_access": "raw-read-only-with-active-precedence-and-tombstones",
             "world_settings_namespace": PACKAGE_ID,
             "socketlib_namespace": PACKAGE_ID,
             "asset_namespace": PACKAGE_ID,

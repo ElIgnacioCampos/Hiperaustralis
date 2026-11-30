@@ -1,3 +1,4 @@
+import {readFlag} from "./flag-compat.js";
 /* LAB.6.1 — phase controlled by LVDM, not a sheet button. */
 export const KAWIN_TEXT = `<h3>Kawín</h3><p>Los Kona se reúnen para reponer fuerzas y compartir experiencias.</p><p>Cuenta qué perdiste y qué hallaste. Habla de los Cariños que cultivaste o se quebraron, de tu Arraigo y de si alguna proeza aumentó tu Porte heroico.</p><p>Revisa tu Kizuamün, aquello que íntimamente aspiras a realizar. Las aventuras depuran el capricho para revelar la voluntad verdadera. ¿Persigues aún lo mismo?</p><p>Tus compañeros preguntan, contradicen y completan tu relato. La Voz del Mundo valida los cambios que entre todos reconocen.</p><p>Al concluir el Kawín, recuperas todo tu Newén y Aguante.</p><p><em>El Kawín cosecha lo aprendido.</em></p>`;
 const CARI_KEYS = [1,2,3,4].map(i=>`carino_${i}`);
@@ -107,7 +108,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
         if(!isKona(a))throw Error('Kona no disponible: '+uuid);
         const result=await queueActor(a,async()=>{
           if(!current())throw Error('Descanso interrumpido');
-          const receipt=a.getFlag(moduleId,REST_RECEIPT);
+          const receipt=readFlag(a, moduleId, REST_RECEIPT);
           if(receipt?.id===s.id)return receipt.plan;
           const plan=restPlan(a.system?.props);
           if(busy(a)||!plan)throw Error('Descanso interrumpido: '+uuid);
@@ -118,7 +119,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
       }
       if(!current())throw Error('Descanso interrumpido');
       // If the chat write committed but the session close failed, do not repeat the message.
-      if(!Array.from(game.messages??[]).some(m=>m.getFlag?.(moduleId,'restSessionId')===s.id))
+      if(!Array.from(game.messages??[]).some(m=>readFlag(m, moduleId, 'restSessionId')===s.id))
         await ChatMessage.create({content:'<h3>Descanso</h3>'+results.join(''),flags:{[moduleId]:{restSessionId:s.id}}});
       if(!current())throw Error('Descanso interrumpido');
       await game.settings.set(settingsNamespace,REST_KEY,{phase:'closed',participants:[],last:s.id});
@@ -139,7 +140,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
         if(!await foundry.applications.api.DialogV2.confirm({window:{title:'Cerrar combate'},content:'<p>Concluir el combate y sus Manifestaciones activas.</p>',yes:{label:'Cerrar combate'},no:{label:'Cancelar'},rejectClose:false,modal:true}))return;
         if(!authority()||game.combat?.uuid!==current.uuid||state().phase!=='closed')return;
         await roundMarker.reconcile(current);await roundMarker.manual(current,'end');
-        const marker=current.getFlag(moduleId,'roundMarkerV1');
+        const marker=readFlag(current, moduleId, 'roundMarkerV1');
         if(!marker?.ended||marker.cleanupPending?.length){ui.notifications.warn('El combate sigue abierto: revisa las acciones o Manifestaciones pendientes.');return;}
         await current.delete();return;
       }
@@ -205,7 +206,7 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
         await game.settings.set(settingsNamespace,KEY,{...s,phase:'closing'});
       }
       for(const a of actors)await queueActor(a,async()=>{
-        if(a.getFlag(moduleId,RECEIPT)===s.id)return;
+        if(readFlag(a, moduleId, RECEIPT)===s.id)return;
         const plan=kawinRecovery(a.system?.props);
         if(!authority()||state().id!==s.id||state().phase!=='closing'||busy(a)||!plan)throw Error('Cierre de Kawín interrumpido');
         await a.update({...plan,[`flags.${moduleId}.${RECEIPT}`]:s.id});
@@ -215,6 +216,6 @@ export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor
     }catch(e){console.error('MELIAZ: Kawín',e);ui.notifications.error('Kawín: operación incompleta. Revisa el estado antes de continuar.');}
     finally{running=false;refresh();}
   }
-  function guard(actor,changes){if(!isKona(actor))return;const err=kawinEditError(actor,changes,{locked:!!actor.getFlag(moduleId,'capacidadesLocked'),active:active(actor),gm:!!game.user?.isGM});if(err){ui.notifications.warn(err);return false;}}
+  function guard(actor,changes){if(!isKona(actor))return;const err=kawinEditError(actor,changes,{locked:!!readFlag(actor, moduleId, 'capacidadesLocked'),active:active(actor),gm:!!game.user?.isGM});if(err){ui.notifications.warn(err);return false;}}
   return {register,controls,active,isKona,guard,toggle,state,refresh,rest,restLocked,restState,combat,bindTracker};
 }
