@@ -58,7 +58,7 @@ for(const [type,tokenId] of [[1,"PJ-027"],[2,"PJ-026"],[3,"PJ-025"],[4,"PJ-028"]
 console.log("PASS four Tierra del Fuego specialties map to candidate tokens; no Actor/Token/stock/transfer");
 for(const prof of TROKERO_DATA.perfiles.filter(x=>x.territorio==="07")){
  for(const token of [prof.token_candidato,prof.token_alternativo_situado].filter(Boolean)){
-  const rel=token.ruta_modulo.replace("modules/meliaz-bridge-lab/","");
+  const rel=token.ruta_modulo.replace("modules/meliaz-bridge-lab-d3/","");
   const bytes=await readFile(new URL(`../module/meliaz-bridge-lab/${rel}`,import.meta.url));
   assert.equal(createHash("sha256").update(bytes).digest("hex"),token.sha256,token.id);
  }
@@ -137,7 +137,7 @@ globalThis.canvas.tokens.controlled=[{actor:{uuid:"Actor.A",name:"A",hasPlayerOw
 const warnsBeforeMulti=warnCall;await lvdm.addTrokero();assert.equal(lvdm.getEncountersForScene(sceneA).length,countBeforeInvalid);assert.ok(warnCall>warnsBeforeMulti);
 console.log("PASS multiple selected tokens are rejected rather than choosing an arbitrary objective");
 
-assert.equal(manifest.version,"0.24.206-lab.6.25.4-core5");assert.equal(manifest.compatibility.minimum,"14.370");
+assert.equal(manifest.version,"0.24.206-lab.6.25.4-core5-d3.1");assert.equal(manifest.compatibility.minimum,"14.370");
 assert.ok(manifest.relationships.conflicts.some(x=>x.id==="meliaz-bridge"));
 console.log("PASS module identity, Foundry minimum and stable Bridge conflict retained");
 console.log("TOTAL 16 PASS · local Node checks; Foundry D3 pending");
