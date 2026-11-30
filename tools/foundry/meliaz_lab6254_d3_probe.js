@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const MODULE='meliaz-bridge-lab-d3', DATA_NAMESPACE='meliaz-bridge-lab', STABLE='meliaz-bridge';
-  const VERSION='0.24.206-lab.6.25.4-core5-d3.2';
+  const VERSION='0.24.206-lab.6.25.4-core5-d3.3';
   const SCHEMA='MELIAZ_D3_ACCEPTANCE_RECORD_v02';
   const EXPECTED=['combate','descanso','kawin','territorio','trokero'];
   const CASES=[
@@ -60,7 +60,7 @@
     build:{moduleId:MODULE,moduleVersion:VERSION,
       sourceBranch:'work/meliaz-lab6254-d3-clone-20261130',
       sourceCommit:'aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0',
-      buildLineage:'D3.2 read-only legacy Kona preview compatibility'},
+      buildLineage:'D3.3 canonical Compendios dependency and strict pack routing'},
     role:game.user?.isGM?'GM':'PLAYER',automatic:null,lastProbe:null,
     manual:Object.fromEntries(CASES.map(id=>[id,{status:'NOT_RUN',note:'',evidence:[],recordedAt:null}])),
     snapshots:[],worldWriteWatches:[],targetCaptures:[],notes:[]
