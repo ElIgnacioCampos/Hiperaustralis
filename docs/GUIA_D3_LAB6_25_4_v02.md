@@ -31,7 +31,7 @@ El Import Wizard identifica el módulo por el campo `id` de `module.json`. Este 
 
 Por tanto, el objetivo es **añadir un segundo paquete**, no actualizar ni reemplazar el primero. Antes de confirmar el Wizard, comprobar que el ID de destino mostrado es exactamente `meliaz-bridge-lab-d3`. Si aparece el ID antiguo, cancelar.
 
-La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no activa el módulo en todos los mundos. Sólo se activará en H7. H6 no se abre ni se modifica en este procedimiento.
+La disponibilidad del nuevo paquete puede ser global en la cuenta Forge; eso no activa el módulo en todos los mundos. Sólo se activará en H7. H6 permanece intacto: no se abre ni se modifica en este procedimiento.
 
 ## 3. Preparación de H7
 
