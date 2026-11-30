@@ -10200,10 +10200,10 @@ async function requestPesoLoss(actorUuid, amount = 1) {
   return result;
 }
 
-// CORE 27-11: Torcer el Azar, mitigation only (1 → 2) for ordinary Kona actions.
+// Author correction 30-11: Torcer 1 → 2 in ordinary PA and individual RC, before consequences.
 function hiperaCanTorcer(face, newen, action) {
   return face === 1 && Number.isInteger(newen) && newen >= 1 && Boolean(action) &&
-    !action.intercambio && ["temple","sentir","picardia","neque"].includes(action.capKey) &&
+    ["temple","sentir","picardia","neque"].includes(action.capKey) &&
     (action.resolutionKind == null || action.resolutionKind === "ordinary") && !action.torcer;
 }
 async function hiperaOfferTorcer(action, naturalFace, message) {

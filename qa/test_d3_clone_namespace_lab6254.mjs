@@ -51,7 +51,9 @@ for (const [name,code] of Object.entries({bridge,icons,kawin,flash,companion,mar
  assert.doesNotMatch(code,/\.(?:getFlag|setFlag|unsetFlag)\b/,name+' must use the central adapter');
  assert.match(code,/from "\.\/flag-compat\.js"/);
 }
-assert.equal((bridge.match(/updateAction\(/g)||[]).length,6);
+// D3.7 adds two compatible chat writes: wear-pending and aguanteClaimed.
+assert.equal((bridge.match(/updateAction\(/g)||[]).length,8);
+assert.match(bridge,/updateAction\(message,MODULE_ID,\{\[`flags\.\$\{MODULE_ID\}\.action\.aguanteClaimed`\]:true\}\)/);
 const compat=await read('flag-compat.js');
 assert.match(compat,/const LEGACY_SCOPE = "meliaz-bridge-lab"/);
 assert.match(compat,/const D3_SCOPE = "meliaz-bridge-lab-d3"/);

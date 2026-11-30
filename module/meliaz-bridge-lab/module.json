@@ -50,5 +50,5 @@
   "manifestPlusVersion": null,
   "type": "module",
   "media": [],
-  "changelog": "D3.7: PA/Contienda explícitas, Reacción individual, desgaste confirmado de Aguante, rótulos CORE v69; conserva D3.6 y V4. QA real pendiente."
+  "changelog": "D3.7: PA/Contienda explícitas, Reacción individual, desgaste confirmado de Aguante, Torcer individual PA/RC, rótulos CORE v69; conserva D3.6 y V4. QA real pendiente."
 }

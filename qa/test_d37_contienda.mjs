@@ -11,7 +11,7 @@ assert(!can('kona',3,3));assert(!can('kona',2,3));assert(can('kona',4,3));assert
 assert.equal(out(1).label,'REVÉS');assert.equal(out(2).loss,0);assert.equal(out(3).loss,1);assert.equal(out(4).loss,0);assert.equal(out(4).label,'QUIEBRE');
 vm.runInContext(part('function hiperaCanTorcer','async function hiperaOfferTorcer'),ctx);
 const torcer=vm.runInContext('hiperaCanTorcer',ctx);
-assert(torcer(1,2,{capKey:'neque'}));assert(!torcer(1,2,{capKey:'neque',intercambio:{initiator:'kona'}}));assert(!torcer(1,2,{capKey:'neque',intercambio:{initiator:'rival'}}));assert(!torcer(2,2,{capKey:'neque'}));
+assert(torcer(1,2,{capKey:'neque'}));assert(torcer(1,2,{capKey:'neque',intercambio:{initiator:'kona'}}));assert(torcer(1,2,{capKey:'neque',intercambio:{initiator:'rival'}}));assert(!torcer(1,0,{capKey:'neque',intercambio:{initiator:'rival'}}));assert(!torcer(1,2,{capKey:'neque',torcer:{finalFace:2}}));assert(!torcer(1,2,{capKey:'neque',resolutionKind:'gracia'}));assert(!torcer(2,2,{capKey:'neque'}));
 let yes=true,updates=0,refresh=0;
 const actor={uuid:'Actor.test',isOwner:true,system:{props:{aguante:2,neque:3}},async update(p,opts){assert.equal(opts.render,false);this.system.props.aguante=p['system.props.aguante'];updates++}};
 const msg={state:{actionId:'a',actorUuid:actor.uuid,ownerUserId:'u'}};
@@ -25,10 +25,12 @@ yes=true;a=action();let res=await wear(a,1,msg);assert.equal(res.before,2);asser
 assert.equal((await wear(action(),1,msg)).status,'review');assert.equal(updates,1);
 msg.state.aguanteClaimed=false;res=await wear(action(),1,msg);assert.equal(res.after,0);assert.equal(updates,2);
 assert.match(b,/const aguanteResult\s*=\s*await hiperaOfferKonaWear\(action,rollTotal,message\)/);
+assert.ok(b.indexOf('rollTotal = await hiperaOfferTorcer(action,naturalRollTotal,message)') < b.indexOf('const aguanteResult=await hiperaOfferKonaWear(action,rollTotal,message)'));
+assert.equal(await wear(action(),2,msg),null);
 assert.match(b,/action.targetActorUuid && action.intercambio && exchangeResult\?\.loss === 1/);
 assert.doesNotMatch(b,/QUIEBRE → IMPACTO/);
 assert.match(b,/4: "PRODIGIO"/);
 assert.match(b,/capacity:\(actor,key\)=>chooseKonaResolution\(actor,key\)/);
 assert.match(r,/if\(!p.reactive\)addUsed\(s,p.actorUuid\)/);
 assert.match(r,/button\('Reacción',/);
-console.log('PASS D3.7 individual RC, no automatic wear, one confirmed deduction, no repeat, Torcer individual prohibited, explicit routes and reaction marker. Simulated QA only.');
+console.log('PASS D3.7 individual RC, no automatic wear, one confirmed deduction, no repeat, Torcer individual PA/RC enabled, explicit routes and reaction marker. Simulated QA only.');
