@@ -13,7 +13,7 @@ assert.match(String(matrix.previous_workflow_run_id),/^\d+$/);
 assert.equal(matrix.status,'READY_FOR_H7_D3_3_RETEST__FOUNDRY_NOT_ACCEPTED');
 assert.match(matrix.source_commit,/^[a-f0-9]{40}$/);
 assert.match(matrix.runtime_zip_sha256,/^[a-f0-9]{64}$/);
-assert.match(String(matrix.workflow_run_id),/^\\d+$/);
+assert.match(String(matrix.workflow_run_id),/^\d+$/);
 assert.equal(matrix.build_artifact.module_version,'0.24.206-lab.6.25.4-core5-d3.3');
 assert.equal(matrix.build_artifact.runtime_zip_bytes,8350724);
 assert.equal(matrix.build_artifact.github_actions_artifact_id,15353528655);
