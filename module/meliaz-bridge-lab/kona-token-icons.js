@@ -400,6 +400,21 @@ function konaTokenIconPrototypeSrc(actor) {
   return String(actor?.prototypeToken?.texture?.src ?? "").trim();
 }
 
+// Read-only compatibility resolver for actors whose saved portrait/token path
+// still points to the parent package. Never writes Actor data during sheet render.
+function konaTokenIconPreviewSrc(actor) {
+  const selectedId = actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_ID);
+  const selected = KONA_TOKEN_ICON_BANK.find(record => record.id === selectedId);
+  if (selected) return selected.src;
+  const stored = String(
+    actor?.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ??
+    actor?.img ?? ""
+  ).trim();
+  const match = stored.match(/(?:^|\\/)(PJ-\\d+)\\.webp(?:[?#].*)?$/i);
+  const byFilename = match ? KONA_TOKEN_ICON_BANK.find(record => record.id.toLowerCase() === match[1].toLowerCase()) : null;
+  return byFilename?.src ?? stored;
+}
+
 function konaTokenIconChanged(changes, path) {
   if (!changes || typeof changes !== "object") return false;
   if (Object.prototype.hasOwnProperty.call(changes, path)) return true;
@@ -648,7 +663,7 @@ function konaTokenIconInstallSheetRefresh(application, html) {
     image.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") changeToken(event); });
   }
 
-  const current = String(actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_PATH) ?? actor.img ?? "").trim();
+  const current = konaTokenIconPreviewSrc(actor);
   const previewImage = display.querySelector(".ha-kona-token-preview");
   const isLocked = Boolean(actor.getFlag?.(KONA_TOKEN_ICON_MODULE_ID, KONA_TOKEN_ICON_FLAG_LOCK));
   if (previewImage) {
