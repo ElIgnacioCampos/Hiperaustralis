@@ -1,8 +1,8 @@
 {
   "id": "meliaz-bridge-lab-d3",
   "title": "Hiperaustralis · MELIAZ Bridge LAB D3 · 6.25.4 CORE5",
-  "description": "Clon D3 independiente de LAB 6.25.4 CORE5. Paquete, configuración, SocketLib y assets propios; conserva flags de juego heredados bajo meliaz-bridge-lab. No activar junto a Bridge estable ni al LAB original.",
-  "version": "0.24.206-lab.6.25.4-core5-d3.2",
+  "description": "Clon D3 independiente de LAB 6.25.4 CORE5. Declara Compendios CI137 como dependencia obligatoria; mantiene flags heredados, pero no usa rutas legadas para sustituir el paquete vigente.",
+  "version": "0.24.206-lab.6.25.4-core5-d3.3",
   "authors": [
     {
       "name": "Hiperaustralis RPG"
@@ -21,6 +21,10 @@
       {
         "id": "socketlib",
         "type": "module"
+      },
+      {
+        "id": "hiperaustralis-compendios-prototype",
+        "type": "module"
       }
     ],
     "systems": [
@@ -36,11 +40,15 @@
       {
         "id": "meliaz-bridge",
         "type": "module"
+      },
+      {
+        "id": "meliaz-bridge-lab",
+        "type": "module"
       }
     ]
   },
   "manifestPlusVersion": null,
   "type": "module",
   "media": [],
-  "changelog": "D3.2: resolución de rutas heredadas de iconos Kona en la vista previa, sin escrituras de Actor durante el render. Identidad, settings, SocketLib y assets independientes."
+  "changelog": "D3.3: dependencia obligatoria de Compendios CI137; selector de Territorio deja de sustituir silenciosamente el pack vigente por world.territorio legado; diagnóstico de arranque."
 }
