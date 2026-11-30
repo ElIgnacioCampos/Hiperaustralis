@@ -136,7 +136,7 @@
         "User reported Actuar/Combate interfaces did not persist or update",
         "Latest screenshot shows incomplete/legacy item content; earlier Module Management screenshot showed Compendios unchecked"
       ],
-      "interpretation": "D3.3 fixes the confirmed Compendios dependency/routing defect. Actuar/Combate remain a separate Foundry runtime acceptance track; screenshot alone does not establish a code defect."
+      "interpretation": "D3.3 corrige el defecto confirmado de dependencia/ruteo de Compendios. Actuar/Combate siguen pendientes de aceptación en Foundry; la captura por sí sola no demuestra un defecto de código en esas interfaces."
     },
     "previous_source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
     "previous_workflow_run_id": 46367562888,
