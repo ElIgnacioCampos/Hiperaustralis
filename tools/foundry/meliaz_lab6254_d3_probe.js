@@ -69,6 +69,9 @@
 
   function run(){
     const stable=moduleInfo(STABLE),legacy=moduleInfo(DATA_NAMESPACE),lab=moduleInfo(MODULE),socket=moduleInfo('socketlib');
+    const compendios=moduleInfo('hiperaustralis-compendios-prototype');
+    const itemPack=game.packs?.get?.('hiperaustralis-compendios-prototype.ha-proto-items');
+    const compendiosReady=Boolean(compendios.active&&itemPack?.documentName==='Item');
     const system={id:game.system?.id??null,version:game.system?.version??game.system?.data?.version??null};
     const group=ui.controls?.controls?.hiperaLvdm??null;
     const tools=Object.entries(group?.tools??{}).map(([key,t])=>({
@@ -109,6 +112,7 @@
     const report={
       schema:SCHEMA,capturedAt:now(),
       runtime:{foundryVersion:game.version??null,system,lab,legacyLab:legacy,stable,socketlib:socket,
+        compendios:{...compendios,canonicalItemPack:'hiperaustralis-compendios-prototype.ha-proto-items',packAvailable:Boolean(itemPack),documentName:itemPack?.documentName??null,ready:compendiosReady},
         activeSceneTokenCount:canvas?.scene?.tokens?.size??null,
         activeCombat:Boolean(game.combat?.started),activeCombatRound:game.combat?.round??null},
       user:{role:game.user?.isGM?'GM':'PLAYER',authority:auth},
@@ -133,7 +137,8 @@
     a.moduleVersion=lab.active&&String(lab.version??'')===VERSION?'PASS':'FAIL';
     a.stableInactive=!stable.active?'PASS':'FAIL';
     a.legacyLabInactive=!legacy.active?'PASS':'FAIL';
-    a.dependencies=atLeast(game.version,'14.370')&&system.id==='custom-system-builder'&&atLeast(system.version,'6.1.2')&&socket.active?'PASS':'FAIL';
+    a.dependencies=atLeast(game.version,'14.370')&&system.id==='custom-system-builder'&&atLeast(system.version,'6.1.2')&&socket.active&&compendiosReady?'PASS':'FAIL';
+    a.compendiosCanonicalPack=compendiosReady?'PASS':'FAIL';
     if(game.user?.isGM){
       a.lvdmGroup=group&&group.visible===true&&exactFive&&allHandlers?'PASS':'FAIL';
       a.authority=auth.currentUserIsAuthority?'PASS_AUTHORITY':'INFO_NON_AUTHORITY_GM';
