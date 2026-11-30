@@ -41,7 +41,7 @@ vm.runInContext(anchors,cctx);const ensure=vm.runInContext('ensureKonaCodeAnchor
 const first=ensure(canvas);assert.equal(first.length,4);assert.equal(nodes.length,4);assert.equal(ensure(canvas)[0],first[0]);assert.equal(nodes.length,4);
 nodes.push({...makeAnchor(),className:first[0].className,parentElement:canvas});ensure(canvas);assert.equal(nodes.length,4);
 assert.match(b,/const wrapper=anchors\[i\]/);
-assert.match(b,/const rects=anchors\.map\(anchor=>anchor\.getBoundingClientRect\(\)\)/);
+assert.doesNotMatch(part('function installHiperaCodes(', '\nfunction hiperaPickerNameKey('),/const rects=anchors\.map/); // D3.10 fixed slots
 assert.match(b,/if \(!canvas\.classList\.contains\("ha-kona-neque-ready"\)\) return true/);
 assert.match(b,/if \(konaBridgeMountIncomplete\(initialCanvas\)\)/);
 assert.match(b,/:not\(\.ha-code-anchor\) \{display:none!important/);
