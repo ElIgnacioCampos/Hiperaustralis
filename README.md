@@ -1,3 +1,5 @@
+# Hiperaustralis — Prototipo de compendios nativos (CI137)
+
 ## Ruteo vigente del candidato — V46 (2026-11-30)
 
 - **Destino de esta entrega:** `hiperaustralis-compendios-prototype` → `ha-proto-items`.
@@ -10,8 +12,6 @@
 - [Manifiesto de ruteo V46](manifests/ci137-v46-family-routing-20261130.json) · [Checkpoint V46](docs/CI137_V46_RUTEO_LIMPIO_CHECKPOINT_2026-11-30.md).
 - **Forge no importado:** D3 visual pendiente. Antes del Wizard, respaldo H7, compendios externos, Assets Library y otros mundos; preservar H6.
 - Esta rama de trabajo no modifica `main`, MELIAZ Bridge, el mundo Foundry, `hiperaustralis-rituales` ni el Estado Maestro.
-
-# Hiperaustralis — Prototipo de compendios nativos (CI137)
 
 ## Base histórica CI137 — no es el candidato de ruteo actual
 - [Checkpoint único CI137](docs/CI137_CHECKPOINT_UNICO_ACTUAL_2026-11-22.md) — fuente de continuidad técnica.
