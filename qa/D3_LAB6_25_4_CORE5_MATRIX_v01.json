@@ -3,10 +3,10 @@
   "module_id": "meliaz-bridge-lab-d3",
   "module_version": "0.24.206-lab.6.25.4-core5-d3.2",
   "source_branch": "work/meliaz-lab6254-d3-clone-20261130",
-  "source_commit": "01e52770cbd5ace815b679e7a84866cbe3c07225",
-  "workflow_run_id": "46363264405",
-  "runtime_zip_sha256": "c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b",
-  "status": "READY_FOR_H7_D3_TEST_WORLD__CLONE_NOT_INSTALLED__FOUNDRY_D3_NOT_RUN",
+  "source_commit": "aa931917ff5c3c66ac90fd0e6b84f223b9eee5f0",
+  "workflow_run_id": "46367227065",
+  "runtime_zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
+  "status": "READY_FOR_H7_D3_2_RETEST__D3_1_RUNTIME_ISSUES_OBSERVED__NOT_ACCEPTED",
   "promotion_allowed": false,
   "cases": [
     {
@@ -340,15 +340,33 @@
   ],
   "build_artifact": {
     "runtime_zip": "MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.2_NO_INSTALL.zip",
-    "runtime_zip_bytes": 8350252,
-    "runtime_zip_sha256": "c8b507ce5c51af0ddd0a23675b40c4e234c537992701dacb0bb95d83d3a0f38b",
-    "github_actions_run_id": 46363264405,
-    "github_actions_artifact_id": 15351422229,
+    "runtime_zip_bytes": 8350486,
+    "runtime_zip_sha256": "640e1c37ab4dcb5a6637c7bda2d7df821559190a89b60b975a73c3ae0da10abb",
+    "github_actions_run_id": 46367227065,
+    "github_actions_artifact_id": 15352503615,
     "crc": "PASS",
     "module_files": 84,
     "javascript_files": 10,
     "asset_files": 73,
     "compendia_included": false,
     "deployed": false
+  },
+  "runtime_environment": {
+    "world": "H7 / hipera-7",
+    "foundry": "14.370",
+    "custom_system_builder": "6.1.2",
+    "socketlib": "1.1.4",
+    "source": "último preflight conocido; confirmar por probe en esta sesión"
+  },
+  "prior_runtime_observation": {
+    "candidate_version": "0.24.206-lab.6.25.4-core5-d3.1",
+    "date": "2026-11-30",
+    "result": "RETEST_REQUIRED",
+    "user_report": [
+      "D3 se activó como paquete separado; LAB original y Bridge estable permanecieron desactivados",
+      "La hoja Kona cargó su fondo, pero la vista previa del token mostró imagen rota",
+      "El usuario reportó que no se mantenían/actualizaban las interfaces Actuar y Combate"
+    ],
+    "interpretation": "La importación/activación quedó acreditada; la aceptación funcional no. D3.2 corrige sólo la resolución visual de rutas heredadas del icono Kona. Actuar/Combate siguen pendientes de diagnóstico en combate activo con Kona PJ asignado a jugador."
   }
 }
