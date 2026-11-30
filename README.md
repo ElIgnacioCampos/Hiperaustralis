@@ -1,5 +1,17 @@
 # Hiperaustralis — Prototipo de compendios nativos (CI137)
 
+## AVISO — V46 INVALIDADO · NO IMPORTAR
+
+El candidato V46 de esta rama fue invalidado tras cotejarlo con el ruteo CI137 de GitHub. Su ZIP redujo el pack de Objetos de 227 a 35 Items y excluyó 192 documentos sin autorización. No debe instalarse ni usarse como base.
+
+El ruteo de fuente CI137 define un único módulo `hiperaustralis-compendios-prototype`, tres packs existentes y un solo pack de Items (`ha-proto-items`) con nueve carpetas; el manifiesto de selección contiene 136 Items y **sí incluye los ocho Rituales**. El candidato V45, por otra parte, registra 227 Items y 66 carpetas y preserva el resto del pack. Estas dos capas todavía requieren reconciliación de versión y fuente exacta antes de construir otro candidato.
+
+- [Pipeline de selección y carpetas](tools/foundry/ci137_pipeline.py)
+- [Manifiesto CI137 de 136 Items](manifests/ci137-selected-source-137-historical-ids.json)
+- [Guard de un solo módulo y tres packs](tools/foundry/assert_single_compendium.py)
+- [Checkpoint V45](docs/CI137_V45_FORGE_WIZARD_CHECKPOINT_2026-11-30.md)
+- [Registro de invalidación V46](docs/CI137_V46_INVALIDACION_NO_IMPORTAR_2026-11-30.md)
+
 ## Ruteo vigente del candidato — V46 (2026-11-30)
 
 - **Destino de esta entrega:** `hiperaustralis-compendios-prototype` → `ha-proto-items`.
