@@ -61,6 +61,8 @@ La importación del paquete nuevo no equivale a promoverlo a estable. No cambiar
 
 El protocolo de 41 casos está en `qa/D3_LAB6_25_4_CORE5_MATRIX_v01.json`; el registrador de sólo lectura está en `tools/foundry/meliaz_lab6254_d3_probe.js`.
 
+**Condición de visibilidad:** el marcador/Actuar sólo aparece con un combate iniciado y Kona PJ elegibles. El Actor debe ser `character`, tener capacidades válidas y al menos un propietario que no sea GM. El grupo LVDM (Combate, Descanso, Kawín, Territorio y Trokero) pertenece a Scene Controls para GM, no a la hoja. El diálogo Actuar es transitorio y no permanece abierto tras recargar; el panel de combate se reconstruye desde el flag del documento Combat.
+
 1. Entrar como GM en H7 y abrir F12 → Console.
 2. Pegar el contenido del probe y ejecutar `__MELIAZ_D3_LAB6254__.run()`.
 3. Abrir Actuar y hoja Kona; repetir el probe. El reporte incluye `konaSheet.tokenPreview` (ruta, carga y ancho natural) para distinguir ruta incorrecta de fallo de render.
