@@ -1,0 +1,25 @@
+{
+  "schema": "CI137_V45_FORGE_WIZARD_QA_v01",
+  "module_id": "hiperaustralis-compendios-prototype",
+  "module_version": "0.1.7-ci137qa.13.2",
+  "zip_sha256": "92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a",
+  "foundry_cli": "3.0.5",
+  "items": 227,
+  "folders": 66,
+  "target_ids": [
+    "HADEF04Casco0001",
+    "uM1FCC5l7Lbx8sRa",
+    "ThGITBgBJNBwJ6o2",
+    "bMbwzRsasVa6zxAM"
+  ],
+  "other_documents_semantically_identical": true,
+  "other_packs_unchanged": true,
+  "assets_unchanged_from_v44": true,
+  "image_references_resolved": 216,
+  "missing_image_references": 0,
+  "readback": "PASS",
+  "d3_visual": "PENDING",
+  "installed": false,
+  "state_master_changed": false,
+  "bridge_changed": false
+}
