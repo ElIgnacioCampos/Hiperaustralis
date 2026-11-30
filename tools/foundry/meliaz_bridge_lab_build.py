@@ -17,11 +17,11 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "module/meliaz-bridge"
 CANON = "meliaz-bridge"
-LAB = "meliaz-bridge-lab"
-VERSION = "0.24.204-lab.0"
+LAB = "meliaz-bridge-lab-d3"
+VERSION = "0.24.206-lab.6.25.4-core5-d3.1"
 SOURCE_JS = ("bridge.js", "kona-token-icons.js")
 EXPECTED_COUNTS = {"bridge.js": 4, "kona-token-icons.js": 41}
-LAB_SOURCE_VERSION = "0.24.206-lab.6.25.4-core5"
+LAB_SOURCE_VERSION = "0.24.206-lab.6.25.4-core5-d3.1"
 
 
 def gate(ok, why):
@@ -49,7 +49,8 @@ if (game.modules?.get("{CANON}")?.active) {{
 
 
 def build(output, report):
-    """Legacy path: derive the minimal LAB from the pinned stable source."""
+    """Disabled on the D3 clone branch: only the pinned CORE5 source-dir build is allowed."""
+    gate(False, "D3 clone branch forbids derivation from stable; build only from the versioned CORE5 source directory")
     gate(SOURCE.is_dir() and not output.exists(), "source missing or output already exists")
     baseline = json.loads((SOURCE / "module.json").read_text(encoding="utf-8"))
     gate(baseline["id"] == CANON and baseline["version"] == "0.24.203",
