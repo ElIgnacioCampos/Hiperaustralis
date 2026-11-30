@@ -16,7 +16,7 @@ let yes=true,updates=0,refresh=0;
 const actor={uuid:'Actor.test',isOwner:true,system:{props:{aguante:2,neque:3}},async update(p,opts){assert.equal(opts.render,false);this.system.props.aguante=p['system.props.aguante'];updates++}};
 const msg={state:{actionId:'a',actorUuid:actor.uuid,ownerUserId:'u'}};
 const action=()=>({actor,actorUuid:actor.uuid,actionId:'a',ownerUserId:'u',state:'resolving',intercambio:{initiator:'kona'}});
-const c=vm.createContext({game:{user:{id:'u'}},MODULE_ID:'test',escapeHiperaHtml:String,getActorDisplayName:()=> 'Kona',readFlag:m=>m.state,updateAction:async(m,scope,ch)=>{if(ch['flags.test.action.aguanteClaimed'])m.state.aguanteClaimed=true;},foundry:{applications:{api:{DialogV2:{confirm:async()=>yes}}}},queueKonaActorMutation:async(a,task)=>task(),planKonaResourceChange:p=>({current:Number(p.aguante),next:Math.max(0,Number(p.aguante)-1)}),roundMarker:{refresh(){refresh++}},ui:{notifications:{warn(){}}},console});
+const c=vm.createContext({game:{user:{id:'u'}},MODULE_ID:'test',escapeHiperaHtml:String,getActorDisplayName:()=> 'Kona',readFlag:m=>m.state,updateAction:async(m,scope,ch)=>{if(ch['flags.test.action.aguanteClaimed'])m.state.aguanteClaimed=true;},foundry:{applications:{api:{DialogV2:{confirm:async()=>yes}}}},hiperaConfirmKonaWear:async()=>yes,queueKonaActorMutation:async(a,task)=>task(),planKonaResourceChange:p=>({current:Number(p.aguante),next:Math.max(0,Number(p.aguante)-1)}),roundMarker:{refresh(){refresh++}},ui:{notifications:{warn(){}}},console});
 vm.runInContext(part('async function hiperaOfferKonaWear','async function resolveAction'),c);
 const wear=vm.runInContext('hiperaOfferKonaWear',c);
 let a=action();assert.equal(await wear(a,2,msg),null);assert.equal(await wear({...a,intercambio:null},1,msg),null);
@@ -27,7 +27,8 @@ msg.state.aguanteClaimed=false;res=await wear(action(),1,msg);assert.equal(res.a
 assert.match(b,/const aguanteResult\s*=\s*await hiperaOfferKonaWear\(action,rollTotal,message\)/);
 assert.ok(b.indexOf('rollTotal = await hiperaOfferTorcer(action,naturalRollTotal,message)') < b.indexOf('const aguanteResult=await hiperaOfferKonaWear(action,rollTotal,message)'));
 assert.equal(await wear(action(),2,msg),null);
-assert.match(b,/action.targetActorUuid && action.intercambio && exchangeResult\?\.loss === 1/);
+assert.doesNotMatch(b,/const targetAguanteControl/);
+assert.match(b,/quiebreResult=await resolveRivalQuiebre\(action,rollTotal,message\)/);
 assert.doesNotMatch(b,/QUIEBRE → IMPACTO/);
 assert.match(b,/4: "PRODIGIO"/);
 assert.match(b,/capacity:\(actor,key\)=>chooseKonaResolution\(actor,key\)/);

@@ -134,7 +134,7 @@ const roundMarker = createRoundMarker({moduleId:MODULE_ID,socket:()=>meliazSocke
   actions:{
     capacity:(actor,key)=>chooseKonaResolution(actor,key),
     reaction:actor=>chooseKonaReaction(actor),
-    attack:actor=>startAction(actor.uuid,"neque",{initiator:"kona",weapon:hiperaIntercambioWeapon(getHiperaNequeLoadoutItem(actor,"arma"))}),
+    attack:actor=>chooseKonaResolution(actor,"neque"),
     attackAvailable:actor=>Boolean(getHiperaNequeLoadoutItem(actor,"arma")),
     weaponName:actor=>getHiperaNequeLoadoutItem(actor,"arma")?.name,
     weaponIcon:actor=>getHiperaNequeLoadoutItem(actor,"arma")?.img ?? null,
@@ -5952,7 +5952,7 @@ function installHiperaNequeLoadout(canvas, actor) {
       const id = String(loadoutRow.dataset.haNequeItemId ?? "");
       const item = id ? actor.items?.get?.(id) : null;
       if (item && loadoutRow.dataset.haNequeRow === "arma" && !event.shiftKey) {
-        await startAction(actor.uuid, "neque", {initiator:"kona", weapon:hiperaIntercambioWeapon(item)});
+        await chooseKonaResolution(actor,"neque",item);
       } else if (item) item.sheet?.render?.(true);
       return;
     }
@@ -7249,10 +7249,8 @@ function bindKonaCapabilityClicks(application, html) {
     event.stopImmediatePropagation();
 
     try {
-      // LAB entry: Alt+capability = reactive; Shift+Ñeque = combat without weapon.
-      const intercambio = event.altKey ? {initiator:"rival",weapon:hiperaIntercambioWeapon(getHiperaNequeLoadoutItem(actor,"arma"))} :
-        (event.shiftKey && capKey === "neque" ? {initiator:"kona",weapon:hiperaIntercambioWeapon(getHiperaNequeLoadoutItem(actor,"arma"))} : null);
-      if(intercambio)await startAction(actor.uuid,capKey,intercambio);
+      // D3.8: the active Contienda selects RC, not a PA/RC dialog.
+      if(event.altKey&&roundMarker.locked(actor))await startAction(actor.uuid,capKey,konaContiendaContext(actor,"rival"));
       else await chooseKonaResolution(actor,capKey);
     } catch (err) {
       console.error("MELIAZ Bridge: error desde Hoja Kona.", err);
@@ -8587,6 +8585,7 @@ function registerSocketLib() {
     meliazSocket.register("receiveApinar", receiveApinar);
     meliazSocket.register("applyPesoLoss", applyPesoLossLocal);
     meliazSocket.register("resolveRivalQuiebre", resolveRivalQuiebreGM);
+    meliazSocket.register("confirmKonaWear", hiperaConfirmKonaWearGM);
     roundMarker.register(meliazSocket);
     console.log("MELIAZ Bridge 0.15.1-select-layout-v2 · LAB 6.25.4 · SocketLib registrado.");
     return true;
@@ -8992,9 +8991,10 @@ function getSingleTargetSnapshot() {
   const rawPeso = targetActor?.system?.props?.peso;
   const pesoBase = Number(rawPeso);
   const validPeso = Number.isInteger(pesoBase) && pesoBase >= 1;
+  const defeated=game.combat?.started&&Boolean(hiperaRivalCombatant(game.combat,token.document??token)?.defeated);
 
   return {
-    status: validPeso ? "rival" : "noPeso",
+    status: defeated ? "incapacitado" : validPeso ? "rival" : "noPeso",
     tokenUuid: token.document?.uuid ?? token.uuid ?? null,
     actorUuid: targetActor?.uuid ?? null,
     actorId: targetActor?.id ?? token.document?.actorId ?? null,
@@ -9134,7 +9134,7 @@ function hiperaIntercambioOutcome(face) {
   return ({
     1: {label:"REVÉS",loss:0,wound:false,note:"El Rival se impone. Aguante sólo si se confirma desgaste; Herida según Puede Herir y alcance del medio."},
     2: {label:"EMPATE",loss:0,wound:false,note:"Ninguna parte se impone."},
-    3: {label:"IMPACTO",loss:1,wound:false,note:"El Kona se impone. Confirma el desgaste del Rival sólo si la intención lo produce."},
+    3: {label:"IMPACTO",loss:1,wound:false,note:"El Kona se impone. El desgaste se aplica si corresponde y no hay Armadura efectiva."},
     4: {label:"QUIEBRE",loss:0,wound:false,breakDefense:true,note:"Si intención y medios neutralizan al Rival ordinario desprotegido, queda Incapacitado; Herida según medios. Sin descuento automático de Peso."}
   })[face] ?? null;
 }
@@ -9153,40 +9153,109 @@ async function applyRivalDefenseBreakLocal(actorUuid,itemId){
   await writeFlag(item, MODULE_ID, "rivalDefenseBroken",true);
   return {ok:true,actorUuid,itemId,itemName:String(item.name??"Defensa"),actorName:getActorDisplayName(actor)};
 }
-async function resolveRivalQuiebreGM(actorUuid,face=4){
-  if(![3,4].includes(face))return {ok:false,reason:"Resultado no válido."};
-  const actor=await fromUuid(actorUuid);
-  if(!actor||actor.documentName!=="Actor")return {ok:false,reason:"No se identificó el Rival."};
-  const defenses=hiperaRivalDefenses(actor);
-  if(!defenses.length)return {ok:true,unprotected:true};
-  const escape=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const options=defenses.map((item,i)=>`<option value="${escape(item.id)}">${escape(item.name)}</option>`).join('');
-  let choice=null;
-  try{
-    choice=await foundry.applications.api.DialogV2.wait({
-      window:{title:`MELIAZ · ${face===4?"Quiebre":"Impacto"} · ${getActorDisplayName(actor)}`},
-      content:`<p>¿Una Defensa intercepta efectivamente el medio empleado?</p><label>Defensa aplicable <select name="defenseItemId">${options}</select></label><p>${face===4?"Quiebre: inutiliza la protección, sin pérdida de Peso, Herida ni incapacitación.":"Impacto: la protección efectiva impide el desgaste."}</p>`,
-      buttons:[
-        {action:"break",label:face===4?"Inutilizar Armadura":"Protección efectiva",callback:(_e,b)=>({kind:"break",itemId:String(b.form.elements.defenseItemId.value)})},
-        {action:"impact",label:"Sin Defensa aplicable",callback:()=>({kind:"impact"})},
-        {action:"cancel",label:"Cancelar",callback:()=>null}
-      ],rejectClose:false,modal:true
-    });
-  }catch(err){console.warn("MELIAZ: adjudicación de Quiebre cancelada",err);}
-  if(!choice)return {ok:false,reason:"Protección no adjudicada; resolver consecuencias con Dirección."};
-  if(choice.kind==="impact")return {ok:true,unprotected:true};
-  if(face===3){const item=hiperaRivalDefenses(actor).find(i=>i.id===choice.itemId);return item?{ok:true,protected:true,defenseName:item.name}:{ok:false,reason:"La protección cambió; revisar."};}
-  const result=await applyRivalDefenseBreakLocal(actorUuid,choice.itemId);
-  if(!result.ok)return {ok:false,reason:result.message};
-  return {ok:true,brokenDefense:result.itemName,actorName:result.actorName,itemId:result.itemId};
+// Resolve a single exact token, never a homonymous world Actor or a different encounter.
+function hiperaRivalCombatant(combat,token){
+  if(!combat||!token)return null;
+  return Array.from(combat.combatants??[]).find(c=>(c.tokenId??c.token?.id)===token.id&&
+    (c.sceneId??c.token?.parent?.id??combat.scene?.id)===token.parent?.id)??null;
 }
-async function resolveRivalQuiebre(actorUuid,face=4){
-  if(!actorUuid)return {ok:false,reason:"No hay Rival objetivo."};
-  if(game.user?.isGM)return resolveRivalQuiebreGM(actorUuid,face);
+async function hiperaRivalContext(messageId){
+  const message=game.messages.get(messageId),state=readFlag(message,MODULE_ID,"action");
+  if(!message||state?.state!=="rival-pending"||!state.intercambio||![3,4].includes(state.rollTotal)||
+    state.rivalClaimed||(message.author?.id??message.user?.id??message.user)!==state.ownerUserId)return null;
+  const ctx=state.roundMarker;
+  const combat=ctx?.combatUuid?await fromUuid(ctx.combatUuid):null;
+  const marker=readFlag(combat,MODULE_ID,"roundMarkerV1");
+  if(!combat?.started||!marker||marker.ended||marker.epoch!==ctx.epoch||marker.round!==ctx.round||
+    !marker.pending?.some(p=>p.id===state.actionId&&p.actorUuid===state.actorUuid&&p.userId===state.ownerUserId))return null;
+  const token=state.targetTokenUuid?await fromUuid(state.targetTokenUuid):null;
+  const actor=token?.actor;
+  const sceneId=typeof combat.scene==="string"?combat.scene:combat.scene?.id;
+  const knownScenes=new Set([sceneId,...Array.from(combat.combatants??[]).map(c=>c.sceneId??c.token?.parent?.id)].filter(Boolean));
+  if(token?.documentName!=="Token"||!token.parent?.id||!knownScenes.has(token.parent.id)||actor?.uuid!==state.targetActorUuid||
+    actor?.documentName!=="Actor"||!Number.isInteger(Number(actor.system?.props?.peso))||Number(actor.system.props.peso)<=0||
+    hiperaRivalCombatant(combat,token)?.defeated)return null;
+  return {message,state,combat,token,actor};
+}
+async function hiperaMarkRivalIncapacitated(combat,token){
+  let c=hiperaRivalCombatant(combat,token);
+  if(!c){
+    const created=await combat.createEmbeddedDocuments("Combatant",[{tokenId:token.id,sceneId:token.parent.id,actorId:token.actorId??token.actor?.id,hidden:!!token.hidden,defeated:true}]);
+    c=created?.[0]??hiperaRivalCombatant(combat,token);
+  }
+  if(!c)throw Error("No se pudo identificar combatiente Rival");
+  if(!c.defeated)await c.update({defeated:true});
+  if(!c.defeated)throw Error("Incapacitación no confirmada");
+  return true;
+}
+async function resolveRivalQuiebreGM(messageId){
+  if(!game.user?.isGM)return {ok:false,reason:"Dirección debe adjudicar el resultado."};
+  const initial=await hiperaRivalContext(messageId);
+  if(!initial)return {ok:false,reason:"No se confirmó el Rival activo o la resolución pendiente."};
+  return queueKonaActorMutation(initial.actor,async()=>{
+    let current=await hiperaRivalContext(messageId);
+    if(!current)return {ok:false,reason:"La resolución o el Rival cambió."};
+    const {message,state,actor,token,combat}=current;
+    const face=state.rollTotal, name=getActorDisplayName(actor);
+    const defenses=hiperaRivalDefenses(actor);
+    const options=defenses.map(item=>`<option value="${escapeHiperaHtml(item.id)}">${escapeHiperaHtml(item.name)}</option>`).join("");
+    const buttons=face===3
+      ? [{action:"wear",label:"Aplicar desgaste · −1 Peso",callback:()=>({kind:"wear"})},
+         {action:"none",label:"Sin desgaste",callback:()=>({kind:"none"})},
+         {action:"protected",label:"Armadura efectiva",callback:()=>({kind:"protected"})}]
+      : [{action:"incap",label:"Incapacitar",callback:()=>({kind:"incap"})},
+         {action:"wound",label:"Herir e incapacitar",callback:()=>({kind:"wound"})},
+         {action:"unbreakable",label:"Inquebrantable · −1 Peso",callback:()=>({kind:"unbreakable"})},
+         {action:"none",label:"Sin neutralización ni desgaste",callback:()=>({kind:"none"})}];
+    if(face===4&&defenses.length)buttons.push({action:"break",label:"Inutilizar Armadura",callback:(_e,b)=>({kind:"break",itemId:String(b.form.elements.defenseItemId.value)})});
+    if(face===4)buttons.push({action:"special",label:"Protección natural / facultad especial · adjudicar",callback:()=>({kind:"special"})});
+    buttons.push({action:"cancel",label:"Cancelar",callback:()=>null});
+    let choice;
+    try{choice=await foundry.applications.api.DialogV2.wait({
+      window:{title:`MELIAZ · ${face===4?"Quiebre":"Impacto"} · ${name}`},
+      content:`<p><strong>${escapeHiperaHtml(name)}</strong> · Peso ${Number(actor.system.props.peso)}.</p><p>${face===3?"Confirma desgaste sólo si la intención y los medios lo producen y no hay Armadura efectiva.":"Si la Armadura intercepta, inutilízala. Inquebrantable sólo si consta en la ficha. Un Rival ordinario neutralizado queda Incapacitado sin modificar Peso."}</p>${face===4&&defenses.length?`<label>Armadura aplicable <select name="defenseItemId">${options}</select></label>`:""}`,
+      buttons,rejectClose:false,modal:true
+    });}catch(err){console.warn("MELIAZ: consecuencia Rival no adjudicada",err);}
+    if(!choice)return {ok:false,reason:"Consecuencia no adjudicada; revisar con Dirección."};
+    current=await hiperaRivalContext(messageId);
+    if(!current||current.actor.uuid!==actor.uuid||current.token.uuid!==token.uuid)return {ok:false,reason:"El Rival o la resolución cambiaron."};
+    const allowed=face===3?["wear","none","protected"]:["incap","wound","unbreakable","none","break","special"];
+    if(!allowed.includes(choice.kind))return {ok:false,reason:"Consecuencia incompatible con el resultado."};
+    const selected=choice.kind==="break"?hiperaRivalDefenses(actor).find(i=>i.id===choice.itemId):null;
+    if(choice.kind==="break"&&!selected)return {ok:false,reason:"La Armadura seleccionada ya no está disponible."};
+    try{
+      // Persist the claim before any mutation; never repeat an uncertain partial application.
+      await updateAction(message,MODULE_ID,{[`flags.${MODULE_ID}.action.rivalClaimed`]:true});
+      if(choice.kind==="none")return {ok:true,actorName:name,kind:"none",note:"Sin desgaste ni neutralización confirmados."};
+      if(choice.kind==="protected")return {ok:true,actorName:name,kind:"protected",note:"Armadura efectiva: no pierde Peso."};
+      if(choice.kind==="special")return {ok:false,reason:"Protección natural o facultad especial: adjudicación manual pendiente."};
+      if(choice.kind==="break"){
+        const result=await applyRivalDefenseBreakLocal(actor.uuid,selected.id);
+        if(!result.ok||!readFlag(selected,MODULE_ID,"rivalDefenseBroken"))throw Error("Armadura no confirmada");
+        return {ok:true,actorName:name,kind:"break",brokenDefense:result.itemName,note:"Armadura efectiva inutilizada; sin pérdida de Peso, Herida ni incapacitación."};
+      }
+      if(choice.kind==="wear"||choice.kind==="unbreakable"){
+        const result=await applyPesoLossLocal(actor.uuid,1);
+        if(!result.ok||Number(actor.system.props.peso)!==result.after)throw Error("Peso no confirmado");
+        if(result.after===0)await hiperaMarkRivalIncapacitated(combat,token);
+        roundMarker.refresh();
+        return {ok:true,actorName:name,kind:choice.kind,before:result.before,after:result.after,incapacitated:result.after===0,note:`${choice.kind==="unbreakable"?"Inquebrantable · Quiebre resuelto como Impacto · ":""}${name}: Peso ${result.before} → ${result.after}${result.after===0?" · Incapacitado":""}`};
+      }
+      await hiperaMarkRivalIncapacitated(combat,token);
+      roundMarker.refresh();
+      return {ok:true,actorName:name,kind:choice.kind,incapacitated:true,wound:choice.kind==="wound",note:`${name}: ${choice.kind==="wound"?"Herida · ":""}Incapacitado · Peso conservado (${Number(actor.system.props.peso)}).`};
+    }catch(err){console.error("MELIAZ: consecuencia Rival no confirmada",err);return {ok:false,reason:"Aplicación no confirmada; revisar Peso, Armadura o combatiente antes de repetir."};}
+  });
+}
+async function resolveRivalQuiebre(action,face,message){
+  if(!message||!action?.intercambio||![3,4].includes(face)||action.ownerUserId!==game.user.id)return {ok:false,reason:"Resolución sin identidad confirmada."};
+  await updateAction(message,MODULE_ID,{content:`<div><h3>MELIAZ · RESOLVER CONTIENDA</h3><p>${escapeHiperaHtml(action.targetName)} · ${face} · ${face===4?"QUIEBRE":"IMPACTO"}</p><p>Consecuencia pendiente de Dirección.</p></div>`,
+    [`flags.${MODULE_ID}.action.state`]:"rival-pending",[`flags.${MODULE_ID}.action.rollTotal`]:face});
+  if(game.user?.isGM)return resolveRivalQuiebreGM(message.id);
   if(!meliazSocket)registerSocketLib();
-  if(!meliazSocket)return {ok:false,reason:"No se pudo consultar al GM; consecuencias pendientes."};
-  try{return await meliazSocket.executeAsGM("resolveRivalQuiebre",actorUuid,face);}
-  catch(err){console.error("MELIAZ: Armadura por SocketLib",err);return {ok:false,reason:"Protección no confirmada; consecuencias pendientes."};}
+  if(!meliazSocket)return {ok:false,reason:"No se pudo consultar a Dirección."};
+  try{return await meliazSocket.executeAsGM("resolveRivalQuiebre",message.id);}
+  catch(err){console.error("MELIAZ: consecuencia Rival por SocketLib",err);return {ok:false,reason:"Consecuencia no confirmada; revisar con Dirección."};}
 }
 
 function hiperaIntercambioLine(context) {
@@ -9456,22 +9525,15 @@ function hiperaPickerIndexCandidates(index,kinds,query,kindOf){
 function konaContiendaContext(actor,initiator){
   return {initiator,weapon:hiperaIntercambioWeapon(getHiperaNequeLoadoutItem(actor,"arma"))};
 }
-async function chooseKonaResolution(actor,key){
-  if(!roundMarker.locked(actor))return startAction(actor.uuid,key);
-  const choice=await foundry.applications.api.DialogV2.wait({
-    window:{title:"MELIAZ · "+CAP_LABELS[key]},
-    content:"<p>Declara la intención: PA no bélica o Contienda física. Contienda requiere un Rival activo marcado.</p>",
-    buttons:[
-      {action:"pa",label:"Prueba de Azar",callback:()=>"pa"},
-      {action:"rc",label:"Resolver Contienda",callback:()=>"rc"},
-      {action:"cancel",label:"Cancelar",callback:()=>null}
-    ],rejectClose:false,modal:true
-  });
-  if(choice==="pa")return startAction(actor.uuid,key);
-  if(choice==="rc")return startAction(actor.uuid,key,konaContiendaContext(actor,"kona"));
-  return false;
+async function chooseKonaResolution(actor,key,weapon=null){
+  if(!game.combat?.started)return startAction(actor.uuid,key);
+  if(!roundMarker.locked(actor)){ui.notifications.warn("MELIAZ: este Kona no pertenece a una Contienda activa. Cierra o revisa el marcador.");return false;}
+  const context=konaContiendaContext(actor,"kona");
+  if(weapon)context.weapon=hiperaIntercambioWeapon(weapon);
+  return startAction(actor.uuid,key,context);
 }
 async function chooseKonaReaction(actor){
+  if(!roundMarker.locked(actor)){ui.notifications.warn("MELIAZ: Reacción requiere una Contienda activa.");return false;}
   const target=getSingleTargetSnapshot();
   if(target.status!=="rival"){ui.notifications.warn("MELIAZ: marca al Rival que inicia la agresión.");return false;}
   const key=await foundry.applications.api.DialogV2.wait({
@@ -9497,6 +9559,10 @@ async function startAction(actorUuid, capKey, intercambio = null) {
     ui.notifications.error("MELIAZ: no pude encontrar el Actor.");
     return;
   }
+  if(game.combat?.started){
+    if(!roundMarker.locked(actor)){ui.notifications.warn("MELIAZ: revisa la participación del Kona en la Contienda.");return;}
+    intercambio??=konaContiendaContext(actor,"kona");
+  }else if(intercambio){ui.notifications.warn("MELIAZ: la Contienda no está activa.");return;}
   const rawAguante=actor.system?.props?.aguante;
   if(rawAguante!=null&&rawAguante!==""&&Number.isFinite(Number(rawAguante))&&Number(rawAguante)<=0){ui.notifications.warn("MELIAZ: sin Aguante, el Kona está Incapacitado.");return;}
   const rawNewen=actor.system?.props?.newen;
@@ -10230,6 +10296,28 @@ async function hiperaOfferTorcer(action, naturalFace, message) {
   return 2;
 }
 
+// Direction confirms the named affected Kona; owner applies the confirmed mutation locally.
+async function hiperaConfirmKonaWearGM(messageId){
+  if(!game.user?.isGM)return false;
+  const message=game.messages.get(messageId),state=readFlag(message,MODULE_ID,"action");
+  if(state?.state!=="wear-pending"||state.rollTotal!==1||!state.intercambio||state.aguanteClaimed||
+    (message.author?.id??message.user?.id??message.user)!==state.ownerUserId)return false;
+  const actor=await fromUuid(state.actorUuid);
+  if(!actor||actor.documentName!=="Actor")return false;
+  const rival=await fromUuid(state.targetActorUuid);
+  const name=getActorDisplayName(actor);
+  return foundry.applications.api.DialogV2.confirm({
+    window:{title:"MELIAZ · Revés · "+name+" · Aguante"},
+    content:`<p><strong>${escapeHiperaHtml(name)}</strong> · Aguante ${escapeHiperaHtml(actor.system?.props?.aguante??"—")}${rival?" · Rival: "+escapeHiperaHtml(getActorDisplayName(rival)):""}.</p><p>¿La intención del Rival produjo desgaste en este Kona? Si aplica una absorción especial de Newén según su ficha, no confirmes desgaste ordinario. La Armadura no evita el desgaste.</p>`,
+    yes:{label:"Confirmar desgaste · −1 Aguante"},no:{label:"Sin desgaste ordinario"},rejectClose:false,modal:true
+  });
+}
+async function hiperaConfirmKonaWear(message){
+  if(game.user?.isGM)return hiperaConfirmKonaWearGM(message.id);
+  if(!meliazSocket)registerSocketLib();
+  if(!meliazSocket)throw Error("Dirección no disponible");
+  return meliazSocket.executeAsGM("confirmKonaWear",message.id);
+}
 // Individual Revés: settle wear before the final card and round receipt.
 async function hiperaOfferKonaWear(action,face,message){
   if(face!==1||!action?.intercambio||!message||action.state!=="resolving"||action.ownerUserId!==game.user.id||action.aguanteDecision)return null;
@@ -10238,12 +10326,8 @@ async function hiperaOfferKonaWear(action,face,message){
   action.aguanteDecision="pending";
   try{
     await updateAction(message,MODULE_ID,{content:"<div><h3>MELIAZ · RESOLVER CONTIENDA</h3><p>"+escapeHiperaHtml(getActorDisplayName(actor))+" · 1 · REVÉS</p><p>Confirmación de desgaste pendiente.</p></div>",
-      [`flags.${MODULE_ID}.action.state`]:"wear-pending"});
-    const yes=await foundry.applications.api.DialogV2.confirm({
-      window:{title:"MELIAZ · Revés · Aguante"},
-      content:"<p>¿La intención del Rival produjo desgaste en el Kona?</p><p>Si corresponde, resta una parte de Aguante. La Armadura no lo evita. No se lanza otro dado.</p>",
-      yes:{label:"Confirmar desgaste · −1 Aguante"},no:{label:"Sin desgaste"},rejectClose:false,modal:true
-    });
+      [`flags.${MODULE_ID}.action.state`]:"wear-pending",[`flags.${MODULE_ID}.action.rollTotal`]:face});
+    const yes=await hiperaConfirmKonaWear(message);
     if(!yes){action.aguanteDecision="no";return {status:"not-confirmed"};}
     return await queueKonaActorMutation(actor,async()=>{
       const state=readFlag(message,MODULE_ID,"action");
@@ -10254,7 +10338,7 @@ async function hiperaOfferKonaWear(action,face,message){
       if(plan.next!==plan.current)await actor.update({"system.props.aguante":plan.next},{render:false});
       if(Number(actor.system?.props?.aguante)!==plan.next)throw Error("Aguante no confirmado");
       action.aguanteDecision="applied";roundMarker.refresh();
-      return {status:"applied",before:plan.current,after:plan.next};
+      return {status:"applied",actorName:getActorDisplayName(actor),before:plan.current,after:plan.next};
     });
   }catch(err){
     console.error("MELIAZ: desgaste de Aguante no confirmado",err);
@@ -10330,20 +10414,15 @@ async function resolveAction(action, { alreadyClaimed = false } = {}) {
 
   let quiebreResult=null;
   if(action.intercambio&&[3,4].includes(rollTotal)){
-    quiebreResult=await resolveRivalQuiebre(action.targetActorUuid,rollTotal);
-    if(!quiebreResult?.ok){
-      exchangeResult={...hiperaIntercambioOutcome(rollTotal),loss:0,note:quiebreResult?.reason??"Consecuencias pendientes de Dirección."};
-    }else if(quiebreResult.brokenDefense){
-      exchangeResult={...hiperaIntercambioOutcome(4),loss:0,wound:false,note:"Armadura efectiva inutilizada; sin pérdida de Peso, Herida ni incapacitación por este Quiebre."};
-    }else if(quiebreResult.protected){
-      exchangeResult={...hiperaIntercambioOutcome(3),loss:0,note:"La Armadura efectiva impide el desgaste."};
-    }else exchangeResult=hiperaIntercambioOutcome(rollTotal);
+    quiebreResult=await resolveRivalQuiebre(action,rollTotal,message);
+    exchangeResult={...hiperaIntercambioOutcome(rollTotal),loss:0,wound:!!quiebreResult?.wound,
+      note:quiebreResult?.ok?quiebreResult.note:quiebreResult?.reason??"Consecuencia pendiente de Dirección."};
     resultLine=`Azar: ${naturalRollTotal} · ${exchangeResult.label}`;
   }
   const armorResult=await hiperaOfferArmor(action,rollTotal,message);
   const aguanteResult=await hiperaOfferKonaWear(action,rollTotal,message);
   const aguanteReceipt=aguanteResult?.status==="applied"
-    ? `Aguante: ${aguanteResult.before} → ${aguanteResult.after}${aguanteResult.after===0?" · Incapacitado":""}`
+    ? `${aguanteResult.actorName??getActorDisplayName(action.actor)} · Aguante: ${aguanteResult.before} → ${aguanteResult.after}${aguanteResult.after===0?" · Incapacitado":""}`
     : aguanteResult?.status==="review"?"Desgaste no confirmado; revisar con Dirección."
     : aguanteResult?.status==="not-confirmed"?"Sin desgaste confirmado.":null;
   if (message) {
@@ -10401,19 +10480,6 @@ async function resolveAction(action, { alreadyClaimed = false } = {}) {
       ? `<p><strong>Objetivo:</strong> ${action.targetName}</p>`
       : "";
 
-    const targetAguanteControl = action.targetActorUuid && action.intercambio && exchangeResult?.loss === 1
-      ? `
-          <p>
-            <button
-              type="button"
-              data-meliaz-lose-peso="1"
-              data-actor-uuid="${action.targetActorUuid}"
-              data-exchange-message="${action.intercambio ? action.messageId : ""}">
-              Confirmar desgaste · −1 Peso
-            </button>
-          </p>
-        `
-      : "";
     const pesoHtml = action.intercambio
       ? `<strong>Peso del Rival:</strong> ${peso}`
       : action.apinarBonus ? `<strong>Peso:</strong> ${action.pesoBase} → ${peso} · <strong>Apiñar:</strong> +1` : `<strong>Peso:</strong> ${peso}`;
@@ -10447,7 +10513,6 @@ async function resolveAction(action, { alreadyClaimed = false } = {}) {
           ${quiebreResult?.brokenDefense ? "<p><strong>Defensa rota:</strong> "+escapeHiperaHtml(quiebreResult.brokenDefense)+"</p>" : ""}
           ${armorResult ? "<p><strong>Armadura Inutilizada:</strong> "+escapeHiperaHtml(armorResult.name)+" · Herida evitada. Desgaste no evitado.</p>" : ""}
           ${aguanteReceipt ? "<p><strong>"+escapeHiperaHtml(aguanteReceipt)+"</strong></p>" : ""}
-          ${targetAguanteControl}
           <div class="meliaz-copy-row">
             <button
               type="button"

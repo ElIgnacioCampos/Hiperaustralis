@@ -8,7 +8,7 @@ const [manifestText,bridge,icons,kawin,flash,companion,marker,trokero]=await Pro
 ]);
 const manifest=JSON.parse(manifestText);
 assert.equal(manifest.id,'meliaz-bridge-lab-d3');
-assert.equal(manifest.version,'0.24.206-lab.6.25.4-core5-d3.7');
+assert.equal(manifest.version,'0.24.206-lab.6.25.4-core5-d3.8');
 assert.ok(manifest.relationships.conflicts.some(x=>x.id==='meliaz-bridge'));
 assert.ok(manifest.relationships.requires.some(x=>x.id==='socketlib'));
 console.log('PASS independent Foundry package ID/version and stable Bridge conflict');
@@ -52,7 +52,9 @@ for (const [name,code] of Object.entries({bridge,icons,kawin,flash,companion,mar
  assert.match(code,/from "\.\/flag-compat\.js"/);
 }
 // D3.7 adds two compatible chat writes: wear-pending and aguanteClaimed.
-assert.equal((bridge.match(/updateAction\(/g)||[]).length,8);
+// D3.8 also persists the Rival pending result and its unique claim through the adapter.
+assert.equal((bridge.match(/updateAction\(/g)||[]).length,10);
+assert.match(bridge,/updateAction\(message,MODULE_ID,\{\[`flags\.\$\{MODULE_ID\}\.action\.rivalClaimed`\]:true\}\)/);
 assert.match(bridge,/updateAction\(message,MODULE_ID,\{\[`flags\.\$\{MODULE_ID\}\.action\.aguanteClaimed`\]:true\}\)/);
 const compat=await read('flag-compat.js');
 assert.match(compat,/const LEGACY_SCOPE = "meliaz-bridge-lab"/);

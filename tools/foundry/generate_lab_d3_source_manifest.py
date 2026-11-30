@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 PACKAGE_ID = "meliaz-bridge-lab-d3"
-VERSION = "0.24.206-lab.6.25.4-core5-d3.7"
+VERSION = "0.24.206-lab.6.25.4-core5-d3.8"
 PARENT_ID = "meliaz-bridge-lab"
 PARENT_VERSION = "0.24.206-lab.6.25.4-core5"
 
