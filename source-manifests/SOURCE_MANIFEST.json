@@ -417,8 +417,8 @@
     },
     {
       "path": "bridge.js",
-      "bytes": 524830,
-      "sha256": "7bd7100be725b5ee0e4a64bcd4107fcba114ed47a9421a605d429242eb32992c"
+      "bytes": 524821,
+      "sha256": "5a8474aae7007a4519f11c9b3b2b33935c32d5ef9ca2c521a17645a2d40f2c69"
     },
     {
       "path": "companion-tokens.js",
@@ -457,8 +457,8 @@
     },
     {
       "path": "module.json",
-      "bytes": 1283,
-      "sha256": "55b0b08de4a2b581282c4e186539bf403e3765e4a84ea5363f51c990f614155e"
+      "bytes": 1308,
+      "sha256": "73b35d48b1a8a00cefcd9350b4ff2b2611721710c6443668ca9707741a396867"
     },
     {
       "path": "round-marker.js",
