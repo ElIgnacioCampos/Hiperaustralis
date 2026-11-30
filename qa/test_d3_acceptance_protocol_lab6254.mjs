@@ -9,7 +9,7 @@ assert.equal(matrix.module_version,'0.24.206-lab.6.25.4-core5-d3.2');
 assert.match(matrix.runtime_zip_sha256,/^[a-f0-9]{64}$/);
 assert.equal(matrix.source_branch,'work/meliaz-lab6254-d3-clone-20261130');
 assert.match(matrix.source_commit,/^[a-f0-9]{40}$/);
-assert.match(String(matrix.workflow_run_id),/^\\d+$/);
+assert.match(String(matrix.workflow_run_id),/^\d+$/);
 assert.equal(matrix.status,'READY_FOR_H7_D3_TEST_WORLD__CLONE_NOT_INSTALLED__FOUNDRY_D3_NOT_RUN');
 assert.equal(matrix.promotion_allowed,false);
 assert.equal(matrix.cases.length,41);
