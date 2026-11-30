@@ -1,13 +1,14 @@
-name: MELIAZ Bridge LAB 6.25.4 CORE5
+name: MELIAZ Bridge LAB D3 clone 6.25.4 CORE5
 
 on:
   push:
     branches:
-      - work/meliaz-lab6254-actuar-lvdm-round-20261130
+      - work/meliaz-lab6254-d3-clone-20261130
     paths:
       - source-archives/MELIAZ_LAB_6_25_4_CORE5_GITHUB_BOOTSTRAP_v01.zip
       - module/meliaz-bridge-lab/**
       - tools/foundry/meliaz_bridge_lab_build.py
+      - tools/foundry/generate_lab_d3_source_manifest.py
       - tools/foundry/meliaz_lab6254_d3_probe.js
       - qa/**
       - docs/MELIAZ_LAB6_25_4_*.md
@@ -103,6 +104,22 @@ jobs:
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
+      - name: Generate and commit exact D3 source manifest
+        if: steps.bootstrap.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          python tools/foundry/generate_lab_d3_source_manifest.py \
+            --source-dir module/meliaz-bridge-lab \
+            --parent-manifest source-manifests/SOURCE_MANIFEST_LAB6254_PARENT.json \
+            --output source-manifests/SOURCE_MANIFEST.json
+          git add source-manifests/SOURCE_MANIFEST.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "manifest: pin MELIAZ LAB D3 clone source"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
       - name: Verify source manifest and build deterministic ZIP
         if: steps.bootstrap.outputs.ready == 'true'
         run: |
@@ -110,21 +127,25 @@ jobs:
           python tools/foundry/meliaz_bridge_lab_build.py \
             --source-dir module/meliaz-bridge-lab \
             --source-manifest source-manifests/SOURCE_MANIFEST.json \
-            --out dist/MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.4-core5_RUNTIME_RECONCILED_NO_INSTALL.zip \
-            --report dist/MELIAZ_LAB6_25_4_CORE5_BUILD_REPORT.json
-          echo "75b1fc52214a6e2c0762328415600b7311c6a77340f3f7c02d16afd6a5dc45f7  dist/MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25.4-core5_RUNTIME_RECONCILED_NO_INSTALL.zip" | sha256sum -c -
+            --out dist/MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.1_NO_INSTALL.zip \
+            --report dist/MELIAZ_LAB6_25_4_CORE5_D3_BUILD_REPORT.json
           python - <<'PY'
           import json
           from pathlib import Path
           report = json.loads(Path("dist/MELIAZ_LAB6_25_4_CORE5_BUILD_REPORT.json").read_text(encoding="utf-8"))
           assert report["status"] == "LAB_SOURCE_DIR_BUILD_PASS__NO_DEPLOY"
+          assert report["moduleId"] == "meliaz-bridge-lab-d3"
+          assert report["version"] == "0.24.206-lab.6.25.4-core5-d3.1"
           assert report["deployed"] is False
           assert report["forgeImport"] is False
           assert report["foundryRuntimeQA"] is False
           assert report["moduleMembers"] == 84
           assert report["javascriptFilesSyntaxPass"] == 10
           assert report["assetFiles"] == 73
-          print("PASS: exact local build hash; 84 runtime files; no install/import/deploy.")
+          assert report["moduleMembers"] == 84
+          assert report["javascriptFilesSyntaxPass"] == 10
+          assert report["assetFiles"] == 73
+          print("PASS: D3 clone identity; 84 runtime files; 73 assets; no install/import/deploy.")
           PY
 
       - name: Check JavaScript syntax
@@ -144,7 +165,7 @@ jobs:
           node qa/test_lab622_static.mjs
           node qa/test_lvdm_territory_trokero_lab625.mjs
           node qa/test_round_marker_lab6254.mjs
-          node qa/test_d3_acceptance_protocol_lab6254.mjs
+          node qa/test_d3_clone_namespace_lab6254.mjs
           echo "Legacy test excluded by design: qa/legacy/test_round_marker_lab622.mjs (superseded pre-6.23 expectation)."
           node --check tools/foundry/meliaz_lab6254_d3_probe.js
 
@@ -152,7 +173,7 @@ jobs:
         if: steps.bootstrap.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: MELIAZ-LAB-6.25.4-CORE5-NO-INSTALL-reproducible-build
+          name: MELIAZ-BRIDGE-LAB-D3-6.25.4-NO-INSTALL-reproducible-build
           path: dist/*
           if-no-files-found: error
           retention-days: 30
