@@ -127,7 +127,7 @@ jobs:
           python tools/foundry/meliaz_bridge_lab_build.py \
             --source-dir module/meliaz-bridge-lab \
             --source-manifest source-manifests/SOURCE_MANIFEST.json \
-            --out dist/MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.1_NO_INSTALL.zip \
+            --out dist/MELIAZ_BRIDGE_LAB_D3_0.24.206-lab.6.25.4-core5-d3.2_NO_INSTALL.zip \
             --report dist/MELIAZ_LAB6_25_4_CORE5_D3_BUILD_REPORT.json
           python - <<'PY'
           import json
@@ -135,7 +135,7 @@ jobs:
           report = json.loads(Path("dist/MELIAZ_LAB6_25_4_CORE5_D3_BUILD_REPORT.json").read_text(encoding="utf-8"))
           assert report["status"] == "LAB_SOURCE_DIR_BUILD_PASS__NO_DEPLOY"
           assert report["moduleId"] == "meliaz-bridge-lab-d3"
-          assert report["version"] == "0.24.206-lab.6.25.4-core5-d3.1"
+          assert report["version"] == "0.24.206-lab.6.25.4-core5-d3.2"
           assert report["deployed"] is False
           assert report["forgeImport"] is False
           assert report["foundryRuntimeQA"] is False
