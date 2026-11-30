@@ -1,8 +1,8 @@
 {
-  "id": "meliaz-bridge-lab",
-  "title": "Hiperaustralis · MELIAZ Bridge LAB 6.25.4 CORE5 (Forge Wizard)",
-  "description": "LAB 6.25.4 CORE5: Actuar muestra dos celdas independientes Newén/Aguante sin marco exterior ni denominadores; steppers con delegación en captura; Descanso sólo en LVDM; barra LVDM de cinco controles con registro reforzado; marcador indica ronda; selección de Rival usa controles nativos de Foundry. Sin cambios iconográficos.",
-  "version": "0.24.206-lab.6.25.4-core5",
+  "id": "meliaz-bridge-lab-d3",
+  "title": "Hiperaustralis · MELIAZ Bridge LAB D3 · 6.25.4 CORE5",
+  "description": "Clon D3 independiente de LAB 6.25.4 CORE5. Paquete, configuración, SocketLib y assets propios; conserva flags de juego heredados bajo meliaz-bridge-lab. No activar junto a Bridge estable ni al LAB original.",
+  "version": "0.24.206-lab.6.25.4-core5-d3.1",
   "authors": [
     {
       "name": "Hiperaustralis RPG"
@@ -42,5 +42,5 @@
   "manifestPlusVersion": null,
   "type": "module",
   "media": [],
-  "changelog": "LAB 6.25.4 CORE5: integra layout Actuar 6.25.2, corrige registro/orden de LVDM, muestra ronda en marcador y explica selección nativa de Rival. No altera assets ni iconografía."
+  "changelog": "D3 clone 1: separación de identidad de paquete, flags heredados, settings, SocketLib y rutas de assets. Sin cambios mecánicos deliberados."
 }
