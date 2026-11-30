@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const MODULE='meliaz-bridge-lab-d3', DATA_NAMESPACE='meliaz-bridge-lab', STABLE='meliaz-bridge';
-  const VERSION='0.24.206-lab.6.25.4-core5-d3.1';
+  const VERSION='0.24.206-lab.6.25.4-core5-d3.2';
   const SCHEMA='MELIAZ_D3_ACCEPTANCE_RECORD_v02';
   const EXPECTED=['combate','descanso','kawin','territorio','trokero'];
   const CASES=[
