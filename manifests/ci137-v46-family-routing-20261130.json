@@ -31,52 +31,69 @@
       "count": 20,
       "destinationModule": "hiperaustralis-compendios-prototype",
       "destinationPack": "ha-proto-items",
-      "status": "INCLUDED"
+      "status": "INCLUDED_IN_V45"
     },
     {
       "family": "Defensas",
       "count": 15,
       "destinationModule": "hiperaustralis-compendios-prototype",
       "destinationPack": "ha-proto-items",
-      "status": "INCLUDED"
+      "status": "INCLUDED_IN_V45"
     },
     {
-      "family": "Rituales",
-      "count": 8,
-      "destinationModule": "hiperaustralis-rituales",
-      "status": "EXCLUDED_FROM_V46__KEEP_SEPARATE",
-      "separateVersionUpdate": "PENDING_EXACT_CURRENT_MODULE_PACKAGE_RECOVERY",
-      "historicalAssetTransport": "NOT_APPROVED"
+      "family": "Equipo común",
+      "count": 0,
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED_IN_V45"
     },
     {
       "family": "Equipo cultural",
       "count": 40,
-      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED_IN_V45"
     },
     {
       "family": "Instrumentos musicales",
       "count": 21,
-      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED_IN_V45"
     },
     {
       "family": "Parafernalia",
       "count": 22,
-      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED_IN_V45"
     },
     {
       "family": "Reliquias",
       "count": 17,
-      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED_IN_V45"
+    },
+    {
+      "family": "Rituales",
+      "count": 8,
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED_IN_V45"
     },
     {
       "family": "Territorio",
       "count": 84,
-      "status": "EXCLUDED_FROM_V46__NO_ROUTE_CHANGE"
+      "destinationModule": "hiperaustralis-compendios-prototype",
+      "destinationPack": "ha-proto-items",
+      "status": "INCLUDED_IN_V45"
     }
   ],
   "excludedFromV46": {
     "items": 192,
-    "note": "No destination is inferred for the 184 non-ritual Items; their source/routing remains untouched. The 8 Rituales retain their separate historical module route."
+    "assets": 215,
+    "note": "Omitted by V46 without authorization. No reassignment is made; the correct V45 destination for all 227 Items is ha-proto-items."
   },
   "preservation": {
     "ha-proto-actors": {
@@ -123,7 +140,14 @@
     "exactlyThreeExistingPacks": true,
     "zipCrc": "PASS",
     "ritualItemsInV46": 0,
-    "ritualAssetsInV46": 0
+    "ritualAssetsInV46": 0,
+    "v45ExactZipCrc": "PASS",
+    "v45FoundryCliReadback": "PASS",
+    "v45Items": 227,
+    "v45Folders": 66,
+    "v45D3": "PENDING",
+    "v45ForgeInstalled": false,
+    "v46": "INVALIDATED_DO_NOT_IMPORT"
   },
   "forge": {
     "wizardImport": "NOT_PERFORMED",
@@ -136,7 +160,8 @@
     ],
     "preserve": [
       "H6"
-    ]
+    ],
+    "v46Import": "FORBIDDEN"
   },
   "protectedSurfaces": {
     "main": "UNCHANGED",
@@ -323,7 +348,7 @@
     }
   ],
   "invalidatedAt": "2026-11-30",
-  "invalidatedReason": "V46 filtered the V45 Objects pack from 227 Items to 35 without authorization. GitHub CI137 source routing defines 136 selected Items across nine folders, including eight Rituals, in the single existing ha-proto-items pack. The V45 artifact and the source branch are themselves unreconciled (227 Items/66 folders vs source manifest 136 Items; source module.json still QA5).",
+  "invalidatedReason": "V46 filtered the exact V45 Objects pack from 227 Items to 35 and omitted 192 documents/215 assets without authorization. The exact V45 readback confirms the current route: all 227 Items are in ha-proto-items, including the eight Rituals.",
   "authoritativeRoutingReview": {
     "moduleId": "hiperaustralis-compendios-prototype",
     "packs": [
@@ -352,5 +377,105 @@
       "tools/foundry/assert_single_compendium.py"
     ],
     "reconciliationRequired": "V45 artifact reports 227 Items/66 folders while source selection manifest reports 136 Items/9 folders; source module.json remains QA5. Resolve before V47."
+  },
+  "authoritativeV45Readback": {
+    "artifact": "HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V45_FORGE_WIZARD_CANDIDATE.zip",
+    "sha256": "92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a",
+    "moduleId": "hiperaustralis-compendios-prototype",
+    "moduleVersion": "0.1.7-ci137qa.13.2",
+    "foundryCli": "3.0.5",
+    "itemPack": "ha-proto-items",
+    "items": 227,
+    "folders": 66,
+    "familyCounts": {
+      "Armas": 20,
+      "Defensas": 15,
+      "Equipo común": 0,
+      "Equipo cultural": 40,
+      "Instrumentos musicales": 21,
+      "Parafernalia": 22,
+      "Reliquias": 17,
+      "Rituales": 8,
+      "Territorio": 84
+    },
+    "actors": {
+      "pack": "ha-proto-actors",
+      "documents": 69,
+      "folders": 19
+    },
+    "journals": {
+      "pack": "ha-proto-journals",
+      "documents": 3,
+      "pages": 67
+    },
+    "ritualsRoute": "INCLUDED_IN_HA_PROTO_ITEMS_NOT_HIPERAUSTRALIS_RITUALES",
+    "territory": {
+      "flora": 40,
+      "fauna": 44,
+      "funga": 0,
+      "recetas": 0,
+      "bank": {
+        "flora": 15,
+        "fauna": 18,
+        "total": 33
+      },
+      "nineCore": {
+        "flora": 25,
+        "fauna": 26,
+        "total": 51
+      }
+    },
+    "team": {
+      "equipoComun": 0,
+      "equipoCultural": 40,
+      "distribution": {
+        "Mapuche": 8,
+        "Aymara": 8,
+        "Nordicos": 8,
+        "Lickanantay": 8,
+        "Chinchorro": 8,
+        "Selknam": 0
+      }
+    },
+    "relics": {
+      "total": 17,
+      "cotidianas": 8,
+      "legendarias": 9,
+      "tokicuraIncludedInLegendarias": true
+    },
+    "assets": {
+      "zipAssets": 362,
+      "itemImageReferences": 216,
+      "missingItemImageReferences": 0
+    },
+    "d3Visual": "PENDING",
+    "forgeInstalled": false
+  },
+  "sourceTimeline": {
+    "QA5": 136,
+    "QA11": 180,
+    "QA12": 220,
+    "QA13_V45": 227
+  },
+  "oldMapClarification": {
+    "file": "CI137_MAPA_RUTAS_COMPILACION_v02.json",
+    "sourceRun": 45531779657,
+    "sourceArchiveSha256": "7c642be75cfd32fb9c9dd05a3ce64d13e5e010ae21d788a27aafad2c7056ae22",
+    "sourceCounts": {
+      "items": 180,
+      "itemFolders": 11,
+      "actors": 69,
+      "actorFolders": 19,
+      "journals": 2,
+      "journalPages": 58
+    },
+    "assetPathRemaps": 227,
+    "pendingAssetPaths": 46,
+    "meaning": "Historical asset-path remapping map, not the V45 Item family routing."
+  },
+  "repositoryCaveat": {
+    "branch": "work/ci137-v45-forge-wizard-20261130",
+    "moduleFolderVersion": "0.1.7-ci137qa.5",
+    "note": "V45 exact artifact was built from exact V44 ZIP plus V24 delta using Foundry CLI 3.0.5. The branch module/ scaffold and ci137_pipeline.py remain QA5-era; do not rebuild V45 from that stale tree."
   }
 }
