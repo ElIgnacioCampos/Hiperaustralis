@@ -179,3 +179,59 @@ El checkpoint gráfico vigente indica:
 
 **Cambios al Estado Maestro:** NINGUNO.  
 **Cambios al mundo, pack, Bridge o main:** NINGUNO.
+
+
+## Addendum v02 — reconciliación aplicada al candidato acumulativo
+
+**29-11-2026 · CANDIDATO V44 · NO-INSTALL · D3 PENDIENTE**
+
+Se corrige el plan inicial: los siete IDs ausentes del compendio activo no son altas nuevas; ya existen en el pack QA13.2 exacto de 227 Items. No se crean Items ni duplicados.
+
+Se construyó el candidato acumulativo sobre el QA13.2 exacto, combinando:
+- **Defensas v23:** nueve reemplazos gráficos aprobados, con sus tres archivos QA de procedencia.
+- **Armas v43:** 18 iconos aprobados aplicados en sus rutas existentes. ARM-01 ya coincidía byte por byte y se conserva. ARM-17 Flecha permanece legado/excluida.
+- **Transparencia de fondos:** sólo el fondo del Cuchillo de hueso, expresamente aprobado, se reemplaza. Los otros 19 fondos permanecen intactos: no se trasladan candidatos de transparencia sin aprobación visual.
+
+### QA acumulativo
+
+| Control | Resultado |
+|---|---:|
+| Base QA13.2 | 378 miembros |
+| Imágenes reemplazadas | 28 |
+| Archivos QA añadidos | 5 |
+| Miembros originales intactos | 350 |
+| Total candidato | 383 |
+| Cambios a Items/Actors/Journals | 0 |
+| Cambios a module.json / LevelDB | 0 |
+| CRC ZIP completo | PASS |
+| CRC overlay | PASS |
+
+Todos los 28 assets sustituidos se verificaron en el ZIP final: WebP RGBA; 18 iconos de Armas a 256×256; fondo del Cuchillo de hueso a 512×512; cinco assets COM de Defensas a 256×256; cuatro históricos de Defensas a 512×512. Se verificaron hashes exactos de las 18 fuentes v43 y del fondo aprobado. En los nueve reemplazos de Defensas, los canales RGB permanecen idénticos y sólo cambia alfa.
+
+### Artefactos generados
+
+- Candidato completo: `HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V44_NO_INSTALL.zip`
+  - SHA-256: `278f746bd2d6b5add2ce4600ab9bc7a3a5384e44f22a2802b270ddd4dc071e48`
+  - 19.540.405 bytes · 383 miembros.
+- Overlay acumulativo: `CI137_QA13_2_ARMAS_DEFENSAS_V44_DELTA_ONLY_NO_INSTALL.zip`
+  - SHA-256: `0cad75c4f2e3736a24a026e266699c9863f07755583e496f7bf131794b5d3c93`
+  - 1.162.541 bytes · 33 miembros.
+
+### Alcance y bloqueos
+
+El candidato sólo sustituye bytes en rutas gráficas existentes y añade trazabilidad QA. No cambia rutas de Items, documentos, IDs, nombres, descripciones, propiedades, flags, referencias, carpetas, Actors, Journals, packs LevelDB, module.json, Bridge, mundo Foundry, Estado Maestro ni main.
+
+La integración runtime y D3 siguen pendientes. No instalar ni importar Bridge: la puerta Forge del candidato 6.25.1 CORE3 sigue bloqueada por alcance cuenta completa, respaldo H7 incompleto y revisión pendiente de otros mundos que usan el mismo module ID. Preservar H6.
+
+### Fuentes de autoridad
+
+- QA13.2 exacto: SHA-256 `a0edf01a87ea28285c5e821bc7fd55f4a7ca7dcf8e8a699696444194c105750b`.
+- Defensas v23: SHA-256 `701886012254d1b58e1f91e667255de083562cd6db3134d0310da90acb2170b1`; QA delta previo `CI137_QA13_2_DEFENSAS_V23_DELTA.json`.
+- Armas v43: `CI137_ARMAS19_APROBADAS_v43_NO_INSTALAR.zip`; manifiesto `MANIFEST.json`, 19 aprobadas, ARM-17 excluida.
+- Fondo Cuchillo de hueso: `02_CUCHILLO_HUESO_ALPHA_CANDIDATO_v01.webp`, SHA-256 `8fb81d2a6be510edb529e065f6dc2d92d8eaa7274939121b383573da842adb8b`, aprobado por el autor el 29-11.
+- Transparencia Armas v02: 20 fondos candidatos; sólo Cuchillo de hueso aprobado; 12 sin fallo evidente no equivalen a aprobación, cuatro requieren revisión fina y tres siguen bloqueados.
+- Preflight Hipera 7 de referencias e IDs; checkpoint de reconciliación v01.
+
+**Estado Maestro:** sin cambios.  
+**Foundry / Bridge / instalación:** sin cambios.  
+**CI137:** candidato acumulativo V44 generado; NO-INSTALL.
