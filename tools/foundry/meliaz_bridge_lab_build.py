@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -20,6 +21,7 @@ LAB = "meliaz-bridge-lab"
 VERSION = "0.24.204-lab.0"
 SOURCE_JS = ("bridge.js", "kona-token-icons.js")
 EXPECTED_COUNTS = {"bridge.js": 4, "kona-token-icons.js": 41}
+LAB_SOURCE_VERSION = "0.24.206-lab.6.25.4-core5"
 
 
 def gate(ok, why):
@@ -164,9 +166,110 @@ def build(output, report):
     print(json.dumps(result, ensure_ascii=False))
 
 
+
+def build_from_source_dir(source_dir, output, report, source_manifest):
+    """Build the versioned LAB runtime tree; never deploy or modify Foundry."""
+    source_dir=source_dir.resolve()
+    gate(source_dir.is_dir(),"LAB source directory missing")
+    gate(not output.exists(),"output already exists; use a fresh path")
+    gate(source_manifest is not None and source_manifest.is_file(),
+         "--source-manifest is required and must exist")
+    module_path=source_dir/"module.json"
+    gate(module_path.is_file(),"module.json missing from source directory")
+    module=json.loads(module_path.read_text(encoding="utf-8"))
+    gate(module.get("id")==LAB and module.get("version")==LAB_SOURCE_VERSION,
+         "unexpected LAB module identity or version")
+    gate(module.get("socket") is True and
+         module.get("esmodules")==["kona-token-icons.js","bridge.js"],
+         "LAB runtime entrypoints/socket contract changed")
+    relationships=module.get("relationships",{})
+    gate(any(x.get("id")==CANON for x in relationships.get("conflicts",[])),
+         "LAB module must conflict with stable Bridge")
+    gate(any(x.get("id")=="socketlib" for x in relationships.get("requires",[])),
+         "SocketLib relationship missing")
+    gate(any(x.get("id")=="custom-system-builder" for x in relationships.get("systems",[])),
+         "Custom System Builder relationship missing")
+    gate(not (source_dir/"packs").exists(),"LAB runtime source must not ship Compendia")
+    manifest=json.loads(source_manifest.read_text(encoding="utf-8"))
+    gate(manifest.get("module_id")==LAB and
+         manifest.get("module_version")==LAB_SOURCE_VERSION,
+         "source manifest does not match LAB module identity/version")
+    files=sorted(p for p in source_dir.rglob("*") if p.is_file())
+    declared={x["path"]:x for x in manifest.get("runtime_files",[])}
+    actual={p.relative_to(source_dir).as_posix():p for p in files}
+    gate(len(files)==manifest.get("runtime_file_count")==len(declared),
+         "runtime file count does not match source manifest")
+    gate(set(actual)==set(declared),"runtime source inventory differs from source manifest")
+    for rel,p in actual.items():
+        posix=PurePosixPath(rel)
+        gate(not p.is_symlink() and not posix.is_absolute() and
+             ".." not in posix.parts and rel==posix.as_posix(),
+             "unsafe source path "+rel)
+        raw=p.read_bytes()
+        entry=declared[rel]
+        gate(len(raw)==entry["bytes"] and sha256(raw)==entry["sha256"],
+             "runtime source SHA/size mismatch: "+rel)
+    asset="assets/codigos/SEÑALIZAR/SENALIZAR_SZ04_NORDICO_VARDA_FOUNDRY_256_lossless.webp"
+    gate(asset in actual,"canonical UTF-8 SEÑALIZAR asset path missing")
+    gate(not any("SEΓ" in rel or "SE├" in rel for rel in actual),
+         "mojibake asset path remains in runtime source")
+    js_files=[p for p in files if p.suffix in (".js",".mjs")]
+    syntax=[]
+    for p in js_files:
+        proc=subprocess.run(["node","--check",str(p)],capture_output=True,text=True)
+        gate(proc.returncode==0,
+             "Node syntax failure in "+p.relative_to(source_dir).as_posix()+": "+proc.stderr)
+        syntax.append(p.relative_to(source_dir).as_posix())
+    payload={rel:p.read_bytes() for rel,p in actual.items()}
+    output.parent.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+        for name,data in sorted(payload.items()):
+            posix=PurePosixPath(name)
+            gate(not posix.is_absolute() and ".." not in posix.parts and
+                 name==posix.as_posix(),"unsafe ZIP member path "+name)
+            info=zipfile.ZipInfo(name,date_time=(2026,11,30,0,0,0))
+            info.compress_type=zipfile.ZIP_DEFLATED
+            z.writestr(info,data)
+    with zipfile.ZipFile(output) as z:
+        gate(z.testzip() is None and len(z.namelist())==len(payload),
+             "generated LAB ZIP CRC/inventory failed")
+        built=json.loads(z.read("module.json"))
+        gate(built.get("id")==LAB and built.get("version")==LAB_SOURCE_VERSION,
+             "built module identity/version mismatch")
+        gate(not any(name.startswith("packs/") for name in z.namelist()),
+             "LAB must not ship Compendia")
+    digest=sha256(output.read_bytes())
+    output.with_suffix(output.suffix+".sha256").write_text(
+        f"{digest}  {output.name}\n",encoding="utf-8")
+    result={
+        "status":"LAB_SOURCE_DIR_BUILD_PASS__NO_DEPLOY",
+        "moduleId":LAB,"version":LAB_SOURCE_VERSION,
+        "sourceDirectory":str(source_dir),"sourceManifest":str(source_manifest),
+        "sourceArchiveSHA256":manifest.get("original_candidate_archive",{}).get("sha256"),
+        "baseArchiveSHA256":manifest.get("source_base_archive",{}).get("sha256"),
+        "moduleMembers":len(payload),"javascriptFilesSyntaxPass":len(syntax),
+        "assetFiles":sum(1 for x in payload if x.startswith("assets/")),
+        "allRuntimeFilesMatchManifest":True,"canonicalSenalizarPath":True,
+        "compendiaIncluded":False,"foundryRuntimeQA":False,
+        "forgeImport":False,"deployed":False,"zip":output.name,
+        "bytes":output.stat().st_size,"sha256":digest
+    }
+    report.parent.mkdir(parents=True,exist_ok=True)
+    report.write_bytes(json_bytes(result))
+    print(json.dumps(result,ensure_ascii=False))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--report",type=Path,required=True)
+    parser.add_argument("--source-dir",type=Path,default=None,
+                        help="Build a versioned LAB source tree instead of deriving from stable.")
+    parser.add_argument("--source-manifest",type=Path,default=None,
+                        help="SHA-256 manifest required with --source-dir.")
     args=parser.parse_args()
-    build(args.out,args.report)
+    if args.source_dir is not None:
+        build_from_source_dir(args.source_dir,args.out,args.report,args.source_manifest)
+    else:
+        gate(args.source_manifest is None,"--source-manifest requires --source-dir")
+        build(args.out,args.report)
