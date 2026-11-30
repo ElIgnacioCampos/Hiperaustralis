@@ -1,57 +1,62 @@
-# CI137 V46 — INVALIDADO · NO IMPORTAR
+# CI137 V46 — INVALIDACIÓN Y CORRECCIÓN DE RUTEO
 
 **Fecha:** 2026-11-30  
-**Estado:** INVALIDADO POR AUDITORÍA DE RUTEO · NO INSTALAR / NO IMPORTAR  
+**Estado:** INVALIDADO POR AUDITORÍA DEL ARTEFACTO V45 · NO INSTALAR / NO IMPORTAR  
 **Rama:** `work/ci137-v46-route-clean-20261130`  
-**ZIP histórico:** `HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V46_RUTEO_LIMPIO_CANDIDATE.zip`  
-**SHA-256:** `33de6a65f0a014070bc1881324fd763266eeb563c63f33d299f4c094d367c87b`
+**ZIP V46:** `HIPERAUSTRALIS_CI137_QA13_2_ARMAS_DEFENSAS_V46_RUTEO_LIMPIO_CANDIDATE.zip`  
+**SHA-256 V46:** `33de6a65f0a014070bc1881324fd763266eeb563c63f33d299f4c094d367c87b`
 
-## Motivo de invalidación
+## Motivo
 
-V46 se construyó filtrando el pack de Objetos V45 de 227 Items a sólo 35 (20 Armas + 15 Defensas). Se excluyeron 192 documentos y 215 Assets. El round-trip de los 35 documentos retenidos pasó, pero esa prueba sólo demuestra la integridad del subconjunto; **no valida que el subconjunto sea el ruteo correcto ni autoriza la exclusión del resto**.
+V46 filtró el pack de Objetos V45 de 227 Items a 35 (20 Armas + 15 Defensas), omitiendo 192 documentos y 215 Assets sin autorización. El round-trip de los 35 retenidos demuestra integridad del subconjunto, no legitimidad del ruteo. V46 no debe instalarse ni utilizarse como base.
 
-## Ruteo CI137 recuperado en GitHub
+Su manifiesto anterior también asignaba los ocho Rituales a `hiperaustralis-rituales`. Esa ruta era incorrecta: el ZIP V45 exacto contiene los ocho documentos en `ha-proto-items/Rituales`.
 
-La fuente de selección CI137 define:
+## Ruteo V45 verificado directamente
 
-- Módulo único: `hiperaustralis-compendios-prototype`.
-- Tres packs: `ha-proto-items` (único pack Item), `ha-proto-actors` y `ha-proto-journals`.
-- El pack de Objetos se organiza en nueve carpetas:
-  - Armas: 20
-  - Defensas: 8
-  - Equipo común: 40
-  - Instrumentos musicales: 21
-  - Parafernalia: 22
-  - Rituales: 8
-  - Reliquias cotidianas: 8
-  - Reliquias legendarias: 8
-  - Tokicura: 1
-- Total del manifiesto de selección: 136 Items.
-- **Los ocho Rituales están incluidos en `ha-proto-items`**; no se desvían automáticamente al módulo productivo `hiperaustralis-rituales`.
+Se recuperó el ZIP exacto V45 desde Biblioteca y se ejecutó Foundry CLI 3.0.5 para desempaquetar el pack Item.
 
-Fuentes directas:
-- `tools/foundry/ci137_pipeline.py`: `EXPECTED_FAMILY_COUNTS`, `FAMILY_FOLDER`, `FOLDERS`.
-- `manifests/ci137-selected-source-137-historical-ids.json`: 136 registros, estado D2 PASS / D3 BLOCKED.
-- `tools/foundry/assert_single_compendium.py`: exige el módulo único y exactamente tres packs, con un solo pack Item.
+- SHA-256: `92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a`.
+- `ha-proto-items`: 227 Items / 66 carpetas.
+- `ha-proto-actors`: 69 Actors / 19 carpetas.
+- `ha-proto-journals`: 3 Journals / 67 páginas.
+- Un módulo, exactamente tres packs.
+- ZIP CRC y readback: PASS. D3 visual: pendiente. Forge: no importado.
 
-## Discrepancia que aún requiere reconciliación
+| Familia | Items | Ruta |
+|---|---:|---|
+| Armas | 20 | `ha-proto-items` |
+| Defensas | 15 | `ha-proto-items` |
+| Equipo común | 0 | Carpeta vacía |
+| Equipo cultural | 40 | `ha-proto-items` |
+| Instrumentos musicales | 21 | `ha-proto-items` |
+| Parafernalia | 22 | `ha-proto-items` |
+| Reliquias | 17 | `ha-proto-items` |
+| Rituales | 8 | `ha-proto-items` |
+| Territorio | 84 | `ha-proto-items` |
+| **Total** | **227** | |
 
-El candidato V45 y su readback registran 227 Items y 66 carpetas. Su cambio fue localizado a cuatro documentos de Defensas y metadatos del módulo; los demás documentos se preservaron. Sin embargo, el `module/module.json` de la rama de fuentes consultada todavía declara QA5 y describe 136 Items. Por tanto, no se puede asumir que el ZIP V45, el manifiesto de 136 Items y el código fuente de la rama estén ya reconciliados entre sí.
+Equipo cultural: cinco culturas con ocho Items cada una; Selk’nam vacío. Territorio: 40 Flora y 44 Fauna; Funga y Recetas tienen carpetas creadas pero no Items. Reliquias: 8 cotidianas y 9 legendarias, incluyendo Tokicura.
 
-El número 227 del mapa `CI137_MAPA_RUTAS_COMPILACION_v02` corresponde a remapeos de rutas de Assets, no al conteo de Items de la selección CI137.
+## Reconciliación de los conteos
 
-## Próximo paso correcto
+- QA5: 136 Items.
+- QA11: 180 Items.
+- QA12: 220 Items.
+- QA13 / V45: 227 Items.
 
-Antes de construir V47:
-1. Resolver la autoridad entre el manifiesto CI137 de 136 Items y el pack V45 de 227 Items.
-2. Cotejar la versión exacta del módulo y el estado de los tres packs.
-3. Definir el alcance autorizado de cada familia y sus rutas de Assets; no inferir exclusiones.
-4. Reconstruir desde la fuente exacta aprobada, preservando todo documento fuera del delta autorizado.
-5. Ejecutar round-trip y D3 visual en copia aislada. No importar en Forge antes del respaldo integral.
+El manifiesto de 136 pertenece a QA5; no es el ruteo actual. La carpeta `module/` y `ci137_pipeline.py` de la rama V45 siguen en QA5, mientras que el artefacto V45 se construyó desde V44 exacto + delta V24 usando Foundry CLI 3.0.5. No reconstruir desde el árbol QA5.
+
+## Mapa v02: aclaración
+
+`CI137_MAPA_RUTAS_COMPILACION_v02.json` es un mapa antiguo de rutas de Assets, no de Items: su corte de origen tiene 180 Items, 11 carpetas, 69 Actors y 2 Journals; registra 227 remaps de Assets y 46 rutas pendientes. No equivale al pack V45. El checkpoint V45 registra 216 referencias gráficas de Items resueltas y cero faltantes.
+
+## Próximo paso
+
+Cualquier nueva versión debe partir del ZIP V45 exacto, preservar los 227 Items, 66 carpetas y los tres packs, y aplicar sólo deltas expresamente aprobados. No generar un subconjunto de Armas/Defensas ni mover Rituales. Resolver la discrepancia entre el árbol QA5 de GitHub y la cadena binaria V45 antes de automatizar nuevos builds. D3 visual en copia aislada antes de cualquier importación; respaldo integral de Forge obligatorio.
 
 ## Protección
 
-- No se modificó `main`.
-- No se modificó `hiperaustralis-rituales`, MELIAZ Bridge, el mundo Foundry ni el Estado Maestro.
 - V45 permanece intacto.
-- El ZIP V46 se conserva únicamente como evidencia del intento invalidado; no debe importarse.
+- V46 se conserva sólo como evidencia invalidada.
+- `main`, MELIAZ Bridge, `hiperaustralis-rituales`, mundo Foundry y Estado Maestro: sin cambios.
