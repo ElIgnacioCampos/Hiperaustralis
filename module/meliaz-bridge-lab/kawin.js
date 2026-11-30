@@ -36,12 +36,12 @@ export function kawinEditError(actor,changes,{locked,active,gm=false}){
   }
   return null;
 }
-export function createKawin({moduleId,busy,queueActor,escapeHtml,restPlan,roundMarker}){
+export function createKawin({moduleId,settingsNamespace=moduleId,busy,queueActor,escapeHtml,restPlan,roundMarker}){
   const KEY='kawinSessionV1', RECEIPT='kawinRecoveryV1';
   const REST_KEY='restSessionV1', REST_RECEIPT='restRecoveryV1';
   let running=false;
-  const state=()=>game.settings.get(moduleId,KEY)??{phase:'closed'};
-  const restState=()=>game.settings.get(moduleId,REST_KEY)??{phase:'closed',participants:[]};
+  const state=()=>game.settings.get(settingsNamespace,KEY)??{phase:'closed'};
+  const restState=()=>game.settings.get(settingsNamespace,REST_KEY)??{phase:'closed',participants:[]};
   const restPending=()=>restState().phase!=='closed';
   const restLocked=a=>restPending()&&restState().participants?.includes(a?.uuid);
   const gm=()=>Array.from(game.users??[]).filter(u=>u.active&&u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0];
@@ -67,7 +67,7 @@ export function createKawin({moduleId,busy,queueActor,escapeHtml,restPlan,roundM
     const tool=tools?.kawin;
     if(tool){const s=state();tool.title=s.phase==='open'?'Cerrar Kawín':s.phase==='closing'?'Completar cierre de Kawín':'Abrir Kawín';tool.icon=s.phase==='closed'?'fa-solid fa-fire':'fa-solid fa-lock-open';ui.controls.render({force:true});}
   }
-  function register(){game.settings.register(moduleId,KEY,{name:'Kawín · estado colectivo',scope:'world',config:false,type:Object,default:{phase:'closed',participants:[]},onChange:refresh});game.settings.register(moduleId,REST_KEY,{name:'Descanso · estado colectivo',scope:'world',config:false,type:Object,default:{phase:'closed',participants:[]},onChange:refresh});}
+  function register(){game.settings.register(settingsNamespace,KEY,{name:'Kawín · estado colectivo',scope:'world',config:false,type:Object,default:{phase:'closed',participants:[]},onChange:refresh});game.settings.register(settingsNamespace,REST_KEY,{name:'Descanso · estado colectivo',scope:'world',config:false,type:Object,default:{phase:'closed',participants:[]},onChange:refresh});}
   function controls(controls){
     if(!game.user?.isGM)return;
     const s=state();
@@ -96,7 +96,7 @@ export function createKawin({moduleId,busy,queueActor,escapeHtml,restPlan,roundM
         if(!await foundry.applications.api.DialogV2.confirm({window:{title:'Descanso'},content:'<p>¿Ha transcurrido al menos una noche de descanso real?</p><p>Aguante completo y Newén según Arraigo.</p>',yes:{label:'Descansar'},no:{label:'Cancelar'},rejectClose:false,modal:true}))return;
         if(!authority()||state().phase!=='closed'||restPending()||actors.some(a=>busy(a)||!restPlan(a.system?.props)))return;
         s={phase:'applying',id:foundry.utils.randomID(),participants};
-        await game.settings.set(moduleId,REST_KEY,s);
+        await game.settings.set(settingsNamespace,REST_KEY,s);
       }
       if(s.phase!=='applying'||!s.id||!Array.isArray(s.participants)||!s.participants.length)throw Error('Registro de Descanso inválido');
       const current=()=>authority()&&state().phase==='closed'&&restState().id===s.id&&restState().phase==='applying';
@@ -121,7 +121,7 @@ export function createKawin({moduleId,busy,queueActor,escapeHtml,restPlan,roundM
       if(!Array.from(game.messages??[]).some(m=>m.getFlag?.(moduleId,'restSessionId')===s.id))
         await ChatMessage.create({content:'<h3>Descanso</h3>'+results.join(''),flags:{[moduleId]:{restSessionId:s.id}}});
       if(!current())throw Error('Descanso interrumpido');
-      await game.settings.set(moduleId,REST_KEY,{phase:'closed',participants:[],last:s.id});
+      await game.settings.set(settingsNamespace,REST_KEY,{phase:'closed',participants:[],last:s.id});
     }catch(e){console.error('MELIAZ: Descanso colectivo',e);ui.notifications.error('Descanso interrumpido. Pulsa Descanso para completar la misma sesión sin duplicar recuperaciones.');}finally{running=false;refresh();}
   }
   async function combat(startOnly=false){
@@ -193,7 +193,7 @@ export function createKawin({moduleId,busy,queueActor,escapeHtml,restPlan,roundM
         if(!Array.isArray(ids)||!ids.length||!authority()||state().phase!=='closed')return;
         const actors=await Promise.all(ids.map(u=>fromUuid(u)));
         if(actors.some(a=>!isKona(a)||busy(a)||!kawinRecovery(a.system?.props))){ui.notifications.warn('Kawín: revisa los participantes, combate, acciones pendientes y recursos.');return;}
-        await game.settings.set(moduleId,KEY,{phase:'open',id:foundry.utils.randomID(),participants:[...new Set(ids)]});
+        await game.settings.set(settingsNamespace,KEY,{phase:'open',id:foundry.utils.randomID(),participants:[...new Set(ids)]});
         await ChatMessage.create({content:KAWIN_TEXT});return;
       }
       if(!['open','closing'].includes(s.phase)||!s.id)return;
@@ -202,7 +202,7 @@ export function createKawin({moduleId,busy,queueActor,escapeHtml,restPlan,roundM
       if(s.phase==='open'){
         if(!await foundry.applications.api.DialogV2.confirm({window:{title:'Cerrar Kawín'},content:'<p>Cerrar Kawín y recuperar todo el Newén y Aguante de los Kona participantes.</p>',yes:{label:'Cerrar Kawín'},no:{label:'Continuar Kawín'},rejectClose:false,modal:true}))return;
         if(!authority()||state().id!==s.id||state().phase!=='open')return;
-        await game.settings.set(moduleId,KEY,{...s,phase:'closing'});
+        await game.settings.set(settingsNamespace,KEY,{...s,phase:'closing'});
       }
       for(const a of actors)await queueActor(a,async()=>{
         if(a.getFlag(moduleId,RECEIPT)===s.id)return;
@@ -210,7 +210,7 @@ export function createKawin({moduleId,busy,queueActor,escapeHtml,restPlan,roundM
         if(!authority()||state().id!==s.id||state().phase!=='closing'||busy(a)||!plan)throw Error('Cierre de Kawín interrumpido');
         await a.update({...plan,[`flags.${moduleId}.${RECEIPT}`]:s.id});
       });
-      await game.settings.set(moduleId,KEY,{phase:'closed',participants:[],last:s.id});
+      await game.settings.set(settingsNamespace,KEY,{phase:'closed',participants:[],last:s.id});
       await ChatMessage.create({content:'<p><strong>Kawín concluido.</strong> Los Kona participantes recuperan todo su Newén y Aguante.</p>'});
     }catch(e){console.error('MELIAZ: Kawín',e);ui.notifications.error('Kawín: operación incompleta. Revisa el estado antes de continuar.');}
     finally{running=false;refresh();}
