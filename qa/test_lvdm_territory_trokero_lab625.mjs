@@ -75,7 +75,7 @@ console.log("PASS Flecha UUID candidate stays unapplied; 4+1/five lots remain ca
 assert.doesNotMatch(lvdmSource,/Actor\.create|createEmbeddedDocuments|TokenDocument/);
 assert.match(lvdmSource,/getFlag\(moduleId,TERRITORY_CONTEXT_FLAG\)/);
 assert.match(lvdmSource,/setFlag\(moduleId,TERRITORY_CONTEXT_FLAG,record\)/);
-console.log("PASS LVDM prototype performs no Actor/Token creation and chooses no persistent Foundry flag schema");
+console.log("PASS LVDM prototype performs no Actor/Token creation; scene context is persisted through the isolated D3 flag");
 
 // Non-GM does not receive write-capable LVDM controls.
 globalThis.game={user:{id:"player-1",isGM:false},users:[{id:"gm-1",isGM:true,active:true}]};
@@ -156,7 +156,7 @@ globalThis.canvas.tokens.controlled=[{actor:{uuid:"Actor.A",name:"A",hasPlayerOw
 const warnsBeforeMulti=warnCall;await lvdm.addTrokero();assert.equal(lvdm.getEncountersForScene(sceneA).length,countBeforeInvalid);assert.ok(warnCall>warnsBeforeMulti);
 console.log("PASS multiple selected tokens are rejected rather than choosing an arbitrary objective");
 
-assert.equal(manifest.version,"0.24.206-lab.6.25.4-core5-d3.11");assert.equal(manifest.compatibility.minimum,"14.370");
+assert.equal(manifest.version,"0.24.206-lab.6.25.4-core5-d3.11-context1");assert.equal(manifest.compatibility.minimum,"14.370");
 assert.ok(manifest.relationships.conflicts.some(x=>x.id==="meliaz-bridge"));
 console.log("PASS module identity, Foundry minimum and stable Bridge conflict retained");
 // A failed Scene.setFlag must not report success or permit use of volatile context.
