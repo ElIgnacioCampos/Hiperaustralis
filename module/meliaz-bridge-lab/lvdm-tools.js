@@ -24,6 +24,10 @@ const territoryLabel=code=>LVDM_TERRITORIES.find(x=>x.code===String(code))?.labe
 const seasonLabel=value=>LVDM_SEASONS.find(x=>x.value===String(value??""))?.label??"Sin especificar";
 const activeGM=()=>Array.from(game.users??[]).filter(u=>u.active&&u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0];
 const isAuthority=()=>Boolean(game.user?.isGM&&activeGM()?.id===game.user.id);
+const TERRITORY_CONTEXT_FLAG="lvdmTerritoryContextV1";
+const isValidTerritoryContext=(record,sceneUuid)=>Boolean(record&&record.version===1&&record.sceneUuid===sceneUuid&&
+  LVDM_TERRITORIES.some(x=>x.code===String(record.territoryCode))&&
+  (record.season==null||LVDM_SEASONS.some(x=>x.value===String(record.season))));
 
 export function buildLvdmToolControls(controls,{onTerritory,onTrokero,context=null}={}){
   const group=controls?.hiperaLvdm;if(!group?.tools)return false;
@@ -54,10 +58,15 @@ export function generateTrokeroPreview({territory=null,encounterId,contextSnapsh
 
 export function createLvdmTools({moduleId}){
   let busy=false;
-  const contextsByScene=new Map();
   const encountersByScene=new Map();
   const scene=()=>globalThis.canvas?.scene??null;
-  const readContext=s=>s?.uuid?contextsByScene.get(s.uuid)??null:null;
+  // Scene flags are the persistent source of truth. Encounter records remain
+  // session-only in this isolated patch; they are deliberately not migrated here.
+  const readContext=s=>{
+    if(!s?.uuid||typeof s.getFlag!=="function")return null;
+    const record=s.getFlag(moduleId,TERRITORY_CONTEXT_FLAG)??null;
+    return isValidTerritoryContext(record,s.uuid)?record:null;
+  };
   const readEncounters=s=>s?.uuid?encountersByScene.get(s.uuid)??[]:[];
   const context=()=>readContext(scene());
   const authorized=()=>game.user?.isGM&&isAuthority();
@@ -75,13 +84,22 @@ export function createLvdmTools({moduleId}){
     const seasons=LVDM_SEASONS.map(x=>`<option value="${x.value}" ${String(current.season??"")===x.value?"selected":""}>${x.label}</option>`).join("");
     let choice;
     try{choice=await foundry.applications.api.DialogV2.prompt({window:{title:"LVDM · Contexto territorial"},
-      content:`<div style="display:grid;gap:.7rem"><label><strong>Territorio</strong><select name="territory" required><option value="">Seleccionar territorio…</option>${territories}</select></label><label><strong>Temporada</strong><select name="season">${seasons}</select></label><p>La temporada es opcional. No se deduce de la fecha real ni activa filtros automáticos.</p><p><em>Prototipo de sesión: el contexto se conserva por escena mientras el módulo permanece cargado. La persistencia Foundry aún no está conectada.</em></p></div>`,
+      content:`<div style="display:grid;gap:.7rem"><label><strong>Territorio</strong><select name="territory" required><option value="">Seleccionar territorio…</option>${territories}</select></label><label><strong>Temporada</strong><select name="season">${seasons}</select></label><p>La temporada es opcional. No se deduce de la fecha real ni activa filtros automáticos.</p><p><em>El contexto se guarda en esta escena y permanece al cambiar de escena o recargar el módulo.</em></p></div>`,
       ok:{label:"Guardar contexto",callback:(_event,button)=>({territoryCode:String(button.form.elements.territory.value),season:String(button.form.elements.season.value)||null})},rejectClose:false,modal:true});}
     catch(err){console.warn("MELIAZ LVDM: selección territorial cancelada",err);return;}
     if(!choice?.territoryCode){ui.notifications.warn("Selecciona un territorio.");return;}
-    const record={version:1,sceneUuid:s.uuid,territoryCode:choice.territoryCode,season:choice.season,revision:foundry.utils.randomID(),updatedBy:game.user.id,storage:"SESSION_MOCK_ONLY"};
-    contextsByScene.set(s.uuid,record);
-    ui.notifications.info(`Contexto de sesión: ${territoryLabel(record.territoryCode)} · ${seasonLabel(record.season)}. No persiste tras recargar el módulo.`);
+    const record={version:1,sceneUuid:s.uuid,territoryCode:choice.territoryCode,season:choice.season,revision:foundry.utils.randomID(),updatedBy:game.user.id,storage:"SCENE_FLAG_V1"};
+    try{
+      if(typeof s.setFlag!=="function")throw new Error("La escena no expone setFlag.");
+      await s.setFlag(moduleId,TERRITORY_CONTEXT_FLAG,record);
+      const saved=readContext(s);
+      if(!saved||saved.revision!==record.revision)throw new Error("La escena no confirmó el contexto territorial guardado.");
+    }catch(err){
+      console.error("MELIAZ LVDM: no se pudo persistir el contexto territorial en la escena",err);
+      ui.notifications.error("No se pudo guardar el contexto territorial. No se ha iniciado ningún encuentro.");
+      return;
+    }
+    ui.notifications.info(`Contexto guardado en la escena: ${territoryLabel(record.territoryCode)} · ${seasonLabel(record.season)}.`);
     refresh();
   }
   function selectedObjective(){
