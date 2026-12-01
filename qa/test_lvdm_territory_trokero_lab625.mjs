@@ -72,22 +72,31 @@ assert.match(TROKERO_DATA.regla_lotes,/candidata/);assert.match(TROKERO_DATA.reg
 assert.match(TROKERO_DATA.regla_peso,/no interviene en Trafkintu/);
 console.log("PASS Flecha UUID candidate stays unapplied; 4+1/five lots remain candidate; Peso own separate");
 
-assert.doesNotMatch(lvdmSource,/Actor\.create|createEmbeddedDocuments|TokenDocument|\.setFlag\(|\.getFlag\(/);
+assert.doesNotMatch(lvdmSource,/Actor\.create|createEmbeddedDocuments|TokenDocument/);
+assert.match(lvdmSource,/getFlag\(moduleId,TERRITORY_CONTEXT_FLAG\)/);
+assert.match(lvdmSource,/setFlag\(moduleId,TERRITORY_CONTEXT_FLAG,record\)/);
 console.log("PASS LVDM prototype performs no Actor/Token creation and chooses no persistent Foundry flag schema");
 
 // Non-GM does not receive write-capable LVDM controls.
 globalThis.game={user:{id:"player-1",isGM:false},users:[{id:"gm-1",isGM:true,active:true}]};
-const nonGmTools=createLvdmTools({moduleId:"meliaz-bridge-lab"});
+const nonGmTools=createLvdmTools({moduleId:"meliaz-bridge-lab-d3"});
 assert.equal(nonGmTools.controls({hiperaLvdm:{tools:{}}}),false);
 console.log("PASS non-GM cannot receive LVDM Territory/Trokero controls");
 
 // Mock session memory (not Foundry flags): scene isolation, snapshots, two encounters, re-open without reroll.
-const sceneA={uuid:"Scene.A"},sceneB={uuid:"Scene.B"};
-let dialogChoice="new",territoryChoice="07",seasonChoice="",waitCall=0,warnCall=0,lastPromptContent="";
+const makeScene=uuid=>{
+ const flags={};
+ return {uuid,flags,
+  getFlag:(scope,key)=>flags?.[scope]?.[key]??null,
+  async setFlag(scope,key,value){flags[scope]??={};flags[scope][key]=structuredClone(value);return this;}
+ };
+};
+const sceneA=makeScene("Scene.A"),sceneB=makeScene("Scene.B");
+let dialogChoice="new",territoryChoice="07",seasonChoice="",waitCall=0,warnCall=0,errorCall=0,lastPromptContent="";
 const ids=["rev-A1","enc-A1","rev-A2","enc-A2","enc-A3"];
 globalThis.game={user:{id:"gm-1",isGM:true},users:[{id:"gm-1",isGM:true,active:true}]};
 globalThis.canvas={scene:sceneA,tokens:{controlled:[]}};
-globalThis.ui={notifications:{warn:()=>{warnCall++;},info:()=>{},error:()=>{}},controls:{controls:{hiperaLvdm:{tools:{}}},render:()=>{}}};
+globalThis.ui={notifications:{warn:()=>{warnCall++;},info:()=>{},error:()=>{errorCall++;}},controls:{controls:{hiperaLvdm:{tools:{}}},render:()=>{}}};
 globalThis.foundry={utils:{randomID:()=>ids.shift()},applications:{api:{DialogV2:{
  prompt:async cfg=>{
   lastPromptContent=cfg.content??"";
@@ -96,10 +105,20 @@ globalThis.foundry={utils:{randomID:()=>ids.shift()},applications:{api:{DialogV2
  },
  wait:async()=>{waitCall++;return null;}
 }}}};
-const lvdm=createLvdmTools({moduleId:"meliaz-bridge-lab"});
+const lvdm=createLvdmTools({moduleId:"meliaz-bridge-lab-d3"});
 await lvdm.chooseTerritory();
 assert.equal(lvdm.getContextForScene(sceneA).territoryCode,"07");assert.equal(lvdm.getContextForScene(sceneA).season,null);
+assert.equal(sceneA.getFlag("meliaz-bridge-lab-d3","lvdmTerritoryContextV1").storage,"SCENE_FLAG_V1");
 assert.equal(lvdm.getContextForScene(sceneB),null);
+const lvdmReloaded=createLvdmTools({moduleId:"meliaz-bridge-lab-d3"});
+assert.equal(lvdmReloaded.getContextForScene(sceneA).territoryCode,"07");
+assert.equal(lvdmReloaded.getContextForScene(sceneA).revision,"rev-A1");
+const invalidScene=makeScene("Scene.Invalid");
+await invalidScene.setFlag("meliaz-bridge-lab-d3","lvdmTerritoryContextV1",{version:1,sceneUuid:"Scene.Other",territoryCode:"07",season:null});
+assert.equal(lvdm.getContextForScene(invalidScene),null);
+const invalidTerritoryScene=makeScene("Scene.BadTerritory");
+await invalidTerritoryScene.setFlag("meliaz-bridge-lab-d3","lvdmTerritoryContextV1",{version:1,sceneUuid:"Scene.BadTerritory",territoryCode:"99",season:null});
+assert.equal(lvdm.getContextForScene(invalidTerritoryScene),null);
 const noFlagScene={uuid:"Scene.NoFlags"};assert.equal(typeof noFlagScene.setFlag,"undefined");
 await lvdm.addTrokero();
 let recs=lvdm.getEncountersForScene(sceneA);assert.equal(recs.length,1);assert.equal(recs[0].encuentroId,"enc-A1");
@@ -115,7 +134,7 @@ assert.equal(recs[1].contextSnapshot.season,"verano");
 dialogChoice=recs[0].encuentroId;const firstFrozen=JSON.stringify(recs[0]);await lvdm.addTrokero();
 assert.equal(JSON.stringify(lvdm.getEncountersForScene(sceneA)[0]),firstFrozen);assert.equal(waitCall,3);
 assert.equal(ids.length,1);
-console.log("PASS scene-isolated session context, immutable snapshots, two independent encounters and no-reroll reopen");
+console.log("PASS scene flag survives service reconstruction; scene UUID/territory validation, isolated snapshots and encounter-session behavior retained");
 
 // Selected non-player PNJ is preserved by exact Actor/Token UUID, without generating a new profile.
 globalThis.canvas.tokens.controlled=[{actor:{uuid:"Actor.PNJ",name:"Trokero existente",hasPlayerOwner:false,img:"icons/npc.webp"},document:{uuid:"Scene.A.Token.PNJ",texture:{src:"icons/npc.webp"}}}];
@@ -140,4 +159,14 @@ console.log("PASS multiple selected tokens are rejected rather than choosing an 
 assert.equal(manifest.version,"0.24.206-lab.6.25.4-core5-d3.11");assert.equal(manifest.compatibility.minimum,"14.370");
 assert.ok(manifest.relationships.conflicts.some(x=>x.id==="meliaz-bridge"));
 console.log("PASS module identity, Foundry minimum and stable Bridge conflict retained");
-console.log("TOTAL 16 PASS · local Node checks; Foundry D3 pending");
+// A failed Scene.setFlag must not report success or permit use of volatile context.
+ids.push("rev-fail");
+const failScene={uuid:"Scene.Fail",getFlag:()=>null,setFlag:async()=>{throw new Error("permission denied");}};
+globalThis.canvas.scene=failScene;
+const beforeErrors=errorCall;
+await lvdm.chooseTerritory();
+assert.equal(lvdm.getContextForScene(failScene),null);
+assert.equal(errorCall,beforeErrors+1);
+globalThis.canvas.scene=sceneA;
+console.log("PASS failed scene write is surfaced and no ephemeral context is accepted");
+console.log("TOTAL 20 PASS · local Node checks; Foundry D3 runtime still pending");
