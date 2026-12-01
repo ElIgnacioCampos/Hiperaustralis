@@ -2,7 +2,7 @@
   "schema": "MELIAZ_LAB_D3_SOURCE_MANIFEST_v01",
   "checkpoint": "MELIAZ LAB 6.25.4 CORE5 — runtime source",
   "module_id": "meliaz-bridge-lab-d3",
-  "module_version": "0.24.206-lab.6.25.4-core5-d3.10",
+  "module_version": "0.24.206-lab.6.25.4-core5-d3.11-context1",
   "source_base_archive": {
     "file": "MELIAZ_BRIDGE_LAB_0.24.206-lab.6.25_ACTUAR_LVDM_TROKEROS_TDF_NO_INSTALAR.zip",
     "sha256": "15bdbed56de7d14955e05eabc13599a40b5850821bb4dce9f3fae38d5d9bf380",
@@ -417,8 +417,8 @@
     },
     {
       "path": "bridge.js",
-      "bytes": 527480,
-      "sha256": "9a6cf0ccc7a1055186c1fbaddbe415cfe98b7ce584cfd6cf9d5016593bb23eec"
+      "bytes": 532961,
+      "sha256": "4eee71139ac48f71c974f30ea7df032227e79b5290f71379e9adb5506ca1130d"
     },
     {
       "path": "companion-tokens.js",
@@ -447,8 +447,8 @@
     },
     {
       "path": "lvdm-tools.js",
-      "bytes": 14990,
-      "sha256": "69378b0bd358e54dc999bfb22874fa4eb3c202a459ce128d6e380684c06bdbc7"
+      "bytes": 16034,
+      "sha256": "26c711fd944d3824922ecf583005b0aa483944256acfadd9d2ae4246ee06bc96"
     },
     {
       "path": "manifestation-flash.js",
@@ -457,8 +457,8 @@
     },
     {
       "path": "module.json",
-      "bytes": 1244,
-      "sha256": "c4bc8eb605091f53a0ac05700fa3108818dfc15b658c0deae782af697c20b220"
+      "bytes": 1280,
+      "sha256": "5e239d86b9f7a5538100b86a5209b11a0c033039f3f538c5d5fcefea1ce36670"
     },
     {
       "path": "round-marker.js",
