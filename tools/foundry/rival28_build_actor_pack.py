@@ -125,7 +125,7 @@ def build(base, out):
             with zipfile.ZipFile(candidate,"w",compression=zipfile.ZIP_DEFLATED) as target:
                 for info in z.infolist():
                     if not info.filename.startswith(PREFIX):
-                        target.writestr(info,z.read(info.filename))
+                        target.writestr(copy.copy(info),z.read(info.filename))
                 for rel in members:
                     target.writestr(PREFIX+rel,(pack/rel).read_bytes())
             with zipfile.ZipFile(candidate) as target:
