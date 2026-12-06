@@ -1,0 +1,143 @@
+{
+  "schema": "RIVAL29_V45_ACTOR_DELTA_PLAN_v01",
+  "status": "EXACT_SOURCE_READ_ONLY_PASS__JSON_DELTA_VALIDATED__LEVELDB_REBUILD_PENDING",
+  "base_sha256": "92403b56c4795f0a32d6d083477e35894dccaa120968e05daf54f2e6026b5d6a",
+  "sst_sha256": "3ed9e8249d6d301915c57d949f79ad2e7c25ee9084535e68c5f65f41a1c857f4",
+  "data_blocks_crc_pass": 49,
+  "actors": 69,
+  "folders": 19,
+  "preexisting_hostile_ids": [
+    "1911d58042f44382",
+    "1ad8f2de41a35138",
+    "4b9f621a9edd4de5",
+    "a09f3b40b9414588",
+    "ec547af88c2e43ab"
+  ],
+  "patches": [
+    {
+      "id": "1j2IdqIefYVmdjU8",
+      "name": "Guerrero de otra comunidad",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "1nAObZRVJtrDjg8l",
+      "name": "Jefe de partida",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "5KTErdwgVENf1dwn",
+      "name": "Combatiente defensivo",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "Dkabns46N07iK9ph",
+      "name": "Hondero",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "EuSbBbRWpyR4sc63",
+      "name": "Saqueadora",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "HmxNtPIpubUjWWrw",
+      "name": "Emboscadora",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "Pm7WRaZA8kAa49IQ",
+      "name": "Rastreadora hostil",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "Uq5wazXjptC8WxvC",
+      "name": "Lancero",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "WnDrzRXoPpZdUAIk",
+      "name": "Navegante armado",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "cUpbmbg9VSg6uMnI",
+      "name": "Piño de guerreros",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "d64s3aT9JKD0hCg9",
+      "name": "Veterana",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "dy3dsoYy8xnCIR2S",
+      "name": "Emboscador",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "iEs5Kvbosau0cujM",
+      "name": "Luchador",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "npdPcNTKe9KJ4m78",
+      "name": "Arquero",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    },
+    {
+      "id": "r0PDzwkvx9QvZTic",
+      "name": "Custodia",
+      "template": "HipRivalTpl00001",
+      "path": "prototypeToken.disposition",
+      "before": 0,
+      "after": -1
+    }
+  ],
+  "unchanged_records": 73,
+  "expected_hostile_rivals": 20,
+  "runtime_hostile_last_accredited": 6,
+  "runtime_remaining": 14,
+  "install": false
+}
