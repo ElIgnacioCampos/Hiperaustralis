@@ -1,0 +1,41 @@
+name: RIVAL30 CLI recovery
+on:
+  push:
+    branches: [work/rival-native-pack-v28-no-install]
+    paths: ['.github/workflows/rival30-cli-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate builder guards
+        run: |
+          python -m py_compile tools/foundry/rival28_build_actor_pack.py
+          python tools/foundry/rival28_build_actor_pack.py --self-test
+      - name: Recover pinned CLI only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rival-cli"
+          npm install --prefix "$RUNNER_TEMP/rival-cli" --no-audit --no-fund --no-package-lock --no-save @foundryvtt/foundryvtt-cli@3.0.5
+          node -e 'const p=require(process.argv[1]); if(p.version!=="3.0.5") process.exit(1); console.log(p.version)' "$RUNNER_TEMP/rival-cli/node_modules/@foundryvtt/foundryvtt-cli/package.json"
+          "$RUNNER_TEMP/rival-cli/node_modules/.bin/fvtt" package --help
+          mkdir -p "$RUNNER_TEMP/output"
+          tar -C "$RUNNER_TEMP/rival-cli" -czf "$RUNNER_TEMP/output/fvtt-cli-3.0.5-linux-x64.tar.gz" node_modules
+          cd "$RUNNER_TEMP/output"
+          sha256sum fvtt-cli-3.0.5-linux-x64.tar.gz > SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rival30-cli-3.0.5-linux-x64
+          path: ${{ runner.temp }}/output/*
+          if-no-files-found: error
+          retention-days: 3
